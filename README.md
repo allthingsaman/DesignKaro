@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://res.cloudinary.com/amanupadhyay1211/image/upload/f_auto,q_auto,w_600/v1795801456/Creative_Blue_Bird_Designer_Sticker_1_lczjjq.png" alt="DesignKaro mascot: a cheerful cartoon bowerbird designer in yellow sneakers, holding a fan of colour swatches, a yellow pencil and a set-square beside a website layout card, in front of its twig bower decorated with blue flowers and blue bottle caps" width="260">
+</p>
+
 # DesignKaro 🎨
 
 **Your personal UI/UX designer, inside Claude Code.** Tell it what your website is for and it designs
@@ -6,7 +10,13 @@ Either way, the result looks classy, professional and made by a person, never li
 every AI tool produces.
 
 *"Design karo" is Hinglish for "design it".* DesignKaro is part of the same family as ClipKaro (clips
-your videos) and PostKaro (posts them).
+your videos) and PostKaro (posts them). Its mascot is a bowerbird: in nature, the bowerbird is the bird
+that designs, building a little stage of twigs and arranging blue flowers and found treasures on it until
+it looks just right.
+
+> 💡 **Use it smartly:** [BE-SMART-USER.md](BE-SMART-USER.md) shows what material matters most, what to
+> type for each situation, which look and motion level fits, and what you can do for free without
+> Claude. New to all this? Start with the [user guide](docs/user-guide.md).
 
 ## What it does
 
@@ -128,8 +138,11 @@ Claude runs these for you; you can run them too (`node ~/.claude/skills/designka
 
 ## More
 
+- [BE-SMART-USER.md](BE-SMART-USER.md): use it smartly (and save your Claude usage)
+- [docs/user-guide.md](docs/user-guide.md): step by step, for beginners
 - [docs/checks.md](docs/checks.md): every check, in plain words
 - [docs/architecture.md](docs/architecture.md): how DesignKaro is built
+- [examples/](examples/): four sample sites made while testing it (all fictional)
 - [CREDITS.md](CREDITS.md): what inspired it
 - Tests: `npm test` (or `node --test "tests/*.test.mjs"`)
 

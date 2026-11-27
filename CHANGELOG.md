@@ -21,5 +21,7 @@ The first version.
 - **Tested by building four example sites** the way a user would ask for them: a writer's site, a
   developer tool's page, a cinematic conference site, and a before/after redesign of a typical AI-made
   page (86 FAIL → 0, the order form sending exactly the same data).
+- **Docs for people:** [BE-SMART-USER.md](BE-SMART-USER.md) (use it smartly), a beginner's
+  [user guide](docs/user-guide.md), and a docs index. The bowerbird mascot.
 - **Footage engine:** scroll-scrubbed video from the owner's own footage, complete without JavaScript,
   posters only under reduced motion, phone clips, smooth joins.
