@@ -32,9 +32,24 @@ const CLAIMS = [
   /(?<![\w.#-])\d+(?:\.\d+)?x\s+(?:faster|more|better|cheaper|growth|roi|return|productivity|quicker|the)\b/gi, // 5x faster
   /(?<![\w#&-])#1(?![\d\w])(?=\s+(?:rated|choice|ranked|in|app|platform|tool|best|most|for|selling)\b|\s*$)/gi, // #1 rated
   /[$€£₹]\s?\d+(?:\.\d+)?\s?(?:B|M|K|bn|mn|billion|million|Cr|crore)\+?(?![\w])/g,     // $1B, $10M+
+  /(?<![\d.,$€£₹])\d[\d,]*\+\s+(?!only\b|and\b|or\b|to\b)\p{L}[\p{L}'’-]*/gu,             // 50+ cities, 300+ cafés
+  /(?<![\d.])[1-5](?:\.\d{1,2})?\s?[★⭐]/gu,                                          // 4.9★
+  /(?<![\d.\/])[1-5]\.\d{1,2}\s?\/\s?5(?![\d.])/g,                                    // 4.9/5
+  /(?<![\d.])[1-5](?:\.\d{1,2})?\s?(?:out of 5|stars?)\b/gi,                           // 4.9 stars, 5 out of 5
+  /\brated\s+[1-5](?:\.\d{1,2})?\b/gi,                                                 // rated 4.9
+  /\b(?:join(?:ed by)?|trusted by|used by|loved by|chosen by|relied on by)\s+(?:over\s+|more than\s+)?(?:thousands|millions|hundreds|countless)\b/gi,
+  /\b(?:thousands|millions|hundreds) of (?:happy|satisfied|loyal|delighted)\b/gi,
+  /\bloved by\b/gi,
 ];
+// A block that is only a statistic: "50+", "4.9★", "98%", "3x", "12k"
+const BARE_STAT = /^\s*[$€£₹]?\d[\d,.]*\s?(?:[kKmMbB]\+?|\+|%|x|[★⭐])\s*$/u;
+// Popularity badges, as the whole text of a small element
+const BADGE = /^(most popular|best ?-?sell(?:er|ing)|best value|top[- ]rated|fan favou?rite|customer favou?rite|staff pick|#1( choice| pick)?|no\.? ?1)$/i;
 
 const GENERIC_CTA = /^(get started( now| today)?|learn more|sign up now|sign up today|click here|discover more|explore now|explore more|start now)$/i;
+
+// The element's own text (not its children's)
+const ownText = (el) => (el.children || []).filter((c) => c.type === 'text').map((c) => c.text).join(' ');
 
 function lineAt(f, block, idx) {
   const off = block.map[Math.min(idx, block.map.length - 1)];
@@ -105,6 +120,30 @@ export function check(site, add) {
       if (!hasName) add({ id: 'C2', level: 'FAIL', file: f, line: el.line, message: 'testimonial with no name', fix: 'name the real person (and their role), or leave a marked slot (data-slot="testimonial")' });
     }
 
+    const QUOTEBOX = (e) => e.tag === 'blockquote' || /testimonial|review|quote/i.test(`${e.attrs.class || ''} ${e.attrs.id || ''}`);
+    const INITIAL = /^[—–~-]?\s*\p{Lu}[\p{Ll}'’-]+\s+\p{Lu}\.(?=\s*(?:,|$))/u;
+    for (const el of f.doc.elements) {
+      const t = textOf(el);
+      if (t.length > 60 || !INITIAL.test(t) || childEls(el).some((c) => INITIAL.test(textOf(c)))) continue;
+      const box = closest(el, QUOTEBOX);
+      if (!box || closest(el, (e) => e.attrs['data-slot'] !== undefined || e.attrs['data-source'] !== undefined)) continue;
+      if ([...walkEls(box)].some((e) => e.tag === 'a' && /^https?:/.test(e.attrs.href || ''))) continue; // links to the public review
+      add({ id: 'C2', level: 'FAIL', file: f, line: el.line, message: `testimonial signed "${t.replace(/^[—–~-]\s*/, '')}": a first name and an initial looks invented`, fix: "use the customer's full name and town, with their permission, or a marked slot (data-slot=\"testimonial\")" });
+    }
+    const STRIP = /^(trusted by|as seen (in|on)|(as )?featured (in|on)|in the press|our clients|clients include|backed by|used (by|at)|(loved|chosen|relied on) by\b.*\b(at|teams|companies|brands))\b/i;
+    for (const el of f.doc.elements) {
+      const t = textOf(el);
+      if (!t || t.length > 60 || !STRIP.test(t) || childEls(el).some((c) => STRIP.test(textOf(c)))) continue;
+      const sibs = (el.parent?.children || []).filter((c) => c.type === 'el');
+      let strip = sibs[sibs.indexOf(el) + 1] || null;
+      if (!strip && el.parent) { const up = (el.parent.parent?.children || []).filter((c) => c.type === 'el'); strip = up[up.indexOf(el.parent) + 1] || null; }
+      if (!strip) continue;
+      const items = [...walkEls(strip)].filter((e) => e.tag === 'img' || e.tag === 'svg' || (!childEls(e).length && textOf(e) && textOf(e).length <= 30));
+      if (items.length < 3) continue;
+      if ([el, strip].some((e) => e.attrs['data-source'] !== undefined) || [...walkEls(strip)].some((e) => e.tag === 'a' && /^https?:/.test(e.attrs.href || ''))) continue;
+      add({ id: 'C2', level: 'WARN', file: f, line: el.line, message: `"${t}" strip of ${items.length} names or logos: a logo or press strip needs the owner's permission and proof`, fix: 'show it only with permission, linking each name to the article or case study (or add data-source="…"); otherwise remove the strip' });
+    }
+
     // C3 · emoji as icons (headings, buttons, nav, list markers, icon slots)
     const c3 = new Set();
     const emojiAt = (el, why) => {
@@ -123,6 +162,11 @@ export function check(site, add) {
       else if ((el.tag === 'a' || el.tag === 'li' || el.tag === 'button') && closest(el, (e) => e.tag === 'nav' || e.attrs.role === 'navigation')) emojiAt(el, 'the navigation');
       else if (el.tag === 'li' && EMOJI.test(t.slice(0, 3))) emojiAt(el, 'a list marker');
       else if (!childEls(el).length && t.replace(EMOJI_G, '').replace(/[\s\uFE0F\u200D]/g, '') === '' && !closest(el, (e) => e.tag === 'p')) emojiAt(el, 'an icon slot');
+      else if (EMOJI.test(ownText(el))) {
+        const chrome = closest(el, (e) => /^(footer|header|aside)$/.test(e.tag) || /^(contentinfo|banner)$/.test(e.attrs.role || ''));
+        const prose = /^(p|li|blockquote|dd|td)$/.test(el.tag) && !chrome;
+        if ((prose ? t.length < 30 : t.length < 60) || (chrome && t.length < 160)) emojiAt(el, /(^|-)(logo|brand|wordmark)(-|$)/.test(el.attrs.class || '') ? 'the logo' : chrome && chrome.tag === 'footer' ? 'the footer' : 'a short label');
+      }
     }
     for (const rule of site.rules) {
       if (rule.file !== f && !(f === site.docs[0] && rule.file.kind === 'css')) continue;
@@ -130,10 +174,11 @@ export function check(site, add) {
       if (d && EMOJI.test(d.value)) add({ id: 'C3', level: 'FAIL', file: rule.file, line: d.line, message: `emoji list marker (${d.value})`, fix: 'use a plain marker or one real icon set' });
     }
 
-    // C4 · number claims
+    // C4 · number claims, ratings, crowd claims, popularity badges
     for (const b of blocks) {
       const spans = [];
       for (const re of CLAIMS) for (const m of b.text.matchAll(re)) spans.push({ a: m.index, b: m.index + m[0].length, text: m[0].trim() });
+      if (BARE_STAT.test(b.text)) { const t = b.text.trim(); spans.push({ a: b.text.indexOf(t), b: b.text.indexOf(t) + t.length, text: t }); }
       // keep the longest of overlapping matches
       const kept = spans.sort((x, y) => (y.b - y.a) - (x.b - x.a)).filter((s, i, all) => !all.slice(0, i).some((o) => s.a < o.b && o.a < s.b)).sort((x, y) => x.a - y.a);
       if (!kept.length) continue;
@@ -143,6 +188,14 @@ export function check(site, add) {
       if ([...walkEls(b.el)].some((e) => e.tag === 'cite' || e.tag === 'sup' || e.attrs['data-source'] !== undefined) || b.el.attrs['data-source'] !== undefined || box.attrs?.['data-source'] !== undefined) continue;
       const list = [...new Set(hits)].slice(0, 3).map((h) => `"${h}"`).join(', ');
       add({ id: 'C4', level: 'WARN', file: f, line: lineAt(f, b, first), message: `${list} ${hits.length > 1 ? 'need' : 'needs'} a source`, fix: 'keep it only if it is real, and say where it comes from; otherwise remove it' });
+    }
+
+    for (const el of f.doc.elements) {
+      if (/^(a|button|option|nav|label)$/.test(el.tag) || closest(el, (e) => e.tag === 'nav' || e.tag === 'a' || e.tag === 'button')) continue;
+      const t = textOf(el);
+      if (t.length > 25 || !BADGE.test(t) || childEls(el).some((c) => textOf(c))) continue;
+      if (el.attrs['data-source'] !== undefined || closest(el, (e) => e.attrs['data-source'] !== undefined)) continue;
+      add({ id: 'C4', level: 'WARN', file: f, line: el.line, message: `badge "${t}" needs a source`, fix: 'keep it only if your sales or reviews show it, and say so; otherwise remove the badge' });
     }
 
     // C5 · generic calls to action

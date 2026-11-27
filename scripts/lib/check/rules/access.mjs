@@ -140,6 +140,20 @@ export function check(site, add) {
       if (el.tag === 'iframe' && !el.attrs.title?.trim() && !el.dyn.has('title')) add({ id: 'A7', level: 'WARN', file: f, line: el.line, message: '<iframe> without title', fix: 'add title="…" saying what it shows' });
     }
 
+    // A9 · links that go nowhere (href="#", "", javascript:void(0)), three or more on a page
+    const dead = [];
+    for (const el of els) {
+      if (el.tag !== 'a' || el.attrs.href === undefined || el.dyn.has('href') || el.dynamic) continue;
+      if (!/^\s*(#|javascript:\s*(void\s*\(?\s*0\s*\)?)?\s*;?)?\s*$/i.test(el.attrs.href)) continue;
+      const scripted = Object.keys(el.attrs).some((k) => /^(onclick|onClick|@click|v-on:click|on:click|aria-controls|aria-expanded|aria-haspopup|data-(bs-)?toggle|data-action|hx-\w+|x-on:click)$/.test(k)) || el.attrs.role === 'button';
+      if (!scripted) dead.push(el);
+    }
+    if (dead.length >= 3) {
+      const all = [...new Set(dead.map((e) => (textOf(e) || e.attrs['aria-label'] || '…').slice(0, 24)))];
+      const names = all.slice(0, 4).map((n) => `"${n}"`).join(', ');
+      add({ id: 'A9', level: 'WARN', file: f, line: dead[0].line, message: `${dead.length} links go nowhere (href="#"): ${names}${all.length > 4 ? ', …' : ''}`, fix: 'link each one to its real page, or remove it; a control that runs script is a <button>' });
+    }
+
     // A8 · main landmark, skip link
     if (isDoc) {
       if (!els.some((e) => e.tag === 'main' || e.attrs.role === 'main')) { const body = els.find((e) => e.tag === 'body'); add({ id: 'A8', level: 'WARN', file: f, line: body ? body.line : 1, message: 'no <main> landmark', fix: 'wrap the page content in <main id="main">' }); }

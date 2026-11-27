@@ -110,10 +110,11 @@ export function paletteFromCss(text) {
 const USAGE = `dk looks list                      the looks, one line each
 dk looks show <slug>               a look's full card: colours, type, shape, pictures, signature, never
 dk looks suggest "<the site>"      three looks that fit a description (skips ones used recently here)
-dk looks contrast <tokens.css>     check a palette's colour pairs against WCAG AA`;
+dk looks contrast <tokens.css>     check a palette's colour pairs against WCAG AA
+dk looks tokens <slug> [--both]    print the look's tokens.css (writes nothing, records nothing)`;
 
 export async function run(argv) {
-  const args = parseArgs(argv, ['help']);
+  const args = parseArgs(argv, ['help', 'both']);
   const [sub = 'list', ...rest] = args._;
   if (args.help || sub === 'help') { console.log(USAGE); return 0; }
   const looks = loadLooks();
@@ -139,6 +140,13 @@ export async function run(argv) {
       console.log(c.cyan('why: ') + (p.why.length ? `matches ${p.why.join(', ')}` : 'a general fit') + (p.recent ? c.dim(' · used recently on this computer') : '') + '\n');
     }
     if (picks.length < 3 && picks[0]?.score > 0) console.log(c.dim(`Only ${picks.length} look(s) fit closely. dk looks list shows all ${looks.length}; a custom look is the other way (references/looks.md).`));
+    return 0;
+  }
+  if (sub === 'tokens') {
+    const l = findLook(looks, rest[0] || '');
+    if (!l) return fail(`no look called "${rest[0] || ''}". Try: dk looks list`);
+    const { tokensCss } = await import('./init.mjs');
+    process.stdout.write(tokensCss(l, { both: !!args.both }));
     return 0;
   }
   if (sub === 'contrast') {

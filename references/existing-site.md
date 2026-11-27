@@ -15,6 +15,9 @@ a route or an integration is a failure however good it looks.
 
 ## 1. Inventory (read before you touch)
 
+- **A way back first:** if the site is not in git (or has uncommitted changes the user cares about),
+  copy it to `.designkaro/before/` before changing anything, and say so.
+
 - **Stack:** `package.json` (framework, styling, UI libraries), config files (`tailwind.config.*`, CSS
   entry with `@theme`, `postcss`), the folder layout, how pages and routes are defined, how to run it
   (`npm run dev`, a static folder, a CMS theme).
@@ -53,11 +56,30 @@ three changes that would improve the site most.
 ## 4. The plan (Improve with many files, and every Redesign)
 
 One short message: the mode, the look (kept, adjusted, or new), the files you will change and why,
-what stays untouched, how it will be checked. Wait for a yes. Never delete a page, route or component
-without it being in the approved plan.
+what stays untouched, how it will be checked. Name every section you will remove (invented reviews, a
+stats band, a link farm, a menu that is not needed) and every behaviour you must keep (forms: action,
+method, field names and validation). Wait for a yes. Never delete a page, route or component without it
+being in the approved plan.
+
+### Copy an AI builder wrote
+
+Sites made with AI builders carry claims nobody checked. Before the redesign, sort the old copy:
+- **Remove** factual claims the owner has not confirmed: numbers ("10,000+", "4.9★", "50+ cities"),
+  reviews and reviewer names, partner or press logos, awards, "most popular" badges, "trusted by
+  thousands". If the user says one is real, keep it with its source.
+- **Keep** the owner's real facts (products, prices, hours, places, contact) and make them prominent.
+- **Keep but flag** descriptive copy that might be the owner's (tasting notes, the story): list it at
+  hand-over as "from the old site, check it is yours".
 
 ## 5. Change it in their system
 
+- **Tokens on a plain-CSS site:** if their variables are few (under about 15) or mostly AI tells, take
+  the look's names: `dk init --look <slug> --out <their css folder>` writes `tokens.css` and `base.css`;
+  link them before their stylesheet and switch their rules to the new names. If they have a real,
+  widely used set, keep their names, put the look's values in them, record the mapping in `system.md`
+  (`--brand-dark → --text`), copy `base.css` in anyway unless their reset already covers the floor (focus
+  ring, reduced motion, skip link, slots), and check contrast in the browser (`dk shots`, R3);
+  `dk looks tokens <slug>` prints a look's values without writing anything.
 - **Map the look onto their tokens,** do not add a parallel set. CSS variables: change the values, add
   missing roles with their naming style. Tailwind v4: edit `@theme` in the CSS entry. Tailwind v3: edit
   `theme.extend` in the config. Sass: the variables file. Component libraries: their theme object
@@ -74,8 +96,10 @@ without it being in the approved plan.
 
 ## 6. Before and after
 
-Take shots of the same pages before and after (`--out .designkaro/shots/before` and `…/after`) and show
-them side by side with the check counts: `check: 14 FAIL · 31 WARN → 0 FAIL · 3 WARN (explained)`.
+Take shots of the same pages before and after (`--out .designkaro/shots/before` and `…/after`), look at
+both, and give the user the paths of matching pairs (`before/index/desktop-1.png` ↔
+`after/index/desktop-1.png`) with the check counts: `check: 14 FAIL · 31 WARN → 0 FAIL · 3 WARN
+(explained)`. For a redesign, finish with the fresh-eyes review (`review.md`) on the after shots.
 
 ## Frameworks: quick notes
 

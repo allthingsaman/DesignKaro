@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kaapi Works · Coffee roasted in Chikmagalur</title>
+  <meta name="description" content="Kaapi Works is a small coffee roastery in Chikmagalur, Karnataka. Roasted on Tuesdays and Fridays, shipped across India in 3–5 days.">
+  <meta name="theme-color" content="#f5ebdd">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#main" class="wordmark">Kaapi Works</a>
+      <nav aria-label="Main">
+        <ul class="nav-links" role="list">
+          <li><a href="#coffees">The coffees</a></li>
+          <li><a href="#order">Order</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <h1 id="hero-title">Coffee roasted in Chikmagalur, twice a week</h1>
+          <p class="lead">Kaapi Works is a small roastery in Chikmagalur, Karnataka. We roast on Tuesdays and Fridays and send our three coffees across India.</p>
+          <div class="hero-actions">
+            <a href="#order" class="btn">Order coffee</a>
+            <a href="#coffees" class="link-arrow">See the three coffees</a>
+          </div>
+        </div>
+
+        <dl class="facts" aria-label="Roasting and shipping">
+          <div class="fact">
+            <dt>Roast days</dt>
+            <dd>Tuesday and Friday</dd>
+          </div>
+          <div class="fact">
+            <dt>Delivery</dt>
+            <dd>3–5 days, anywhere in India</dd>
+          </div>
+          <div class="fact">
+            <dt>Shipping</dt>
+            <dd>Free on orders above ₹1,000</dd>
+          </div>
+          <div class="fact">
+            <dt>Orders and questions</dt>
+            <dd><a href="mailto:orders@kaapiworks.in">orders@kaapiworks.in</a></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <div class="container">
+      <figure class="photo" data-slot="Photo of your roaster on a roast day, or beans just out of it. Wide, 21:9 (3:2 on phones), at least 2400 × 1030 px"></figure>
+    </div>
+
+    <section class="coffees" id="coffees" aria-labelledby="coffees-title">
+      <div class="container coffees-grid">
+        <div class="coffees-intro">
+          <h2 id="coffees-title">The coffees</h2>
+          <p>Three coffees, each in a 250&nbsp;g bag.</p>
+        </div>
+
+        <ol class="price-list" role="list">
+          <li class="price-item">
+            <div class="price-line">
+              <h3>Baba Budangiri Estate</h3>
+              <span class="leader" aria-hidden="true"></span>
+              <p class="price"><span class="weight">250&nbsp;g</span> ₹520</p>
+            </div>
+            <p class="notes">Washed arabica from the Baba Budangiri hills. Bright, clean and elegant.</p>
+          </li>
+          <li class="price-item">
+            <div class="price-line">
+              <h3>Monsoon Malabar</h3>
+              <span class="leader" aria-hidden="true"></span>
+              <p class="price"><span class="weight">250&nbsp;g</span> ₹480</p>
+            </div>
+            <p class="notes">A bold, earthy cup with low acidity and a smooth, full-bodied finish.</p>
+          </li>
+          <li class="price-item">
+            <div class="price-line">
+              <h3>House Blend</h3>
+              <span class="leader" aria-hidden="true"></span>
+              <p class="price"><span class="weight">250&nbsp;g</span> ₹420</p>
+            </div>
+            <p class="notes">Our everyday blend. Balanced and chocolatey, for any brewing method.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band" aria-label="Shipping">
+      <div class="container">
+        <p class="band-line">We ship anywhere in India in 3–5 days. Shipping is free on orders above ₹1,000.</p>
+      </div>
+    </section>
+
+    <section class="order" id="order" aria-labelledby="order-title">
+      <div class="container order-grid">
+        <div class="order-intro">
+          <h2 id="order-title">Order coffee</h2>
+          <p>Fill in the form and we’ll roast your coffee and ship it to you.</p>
+          <p>Questions about an order? Write to <a href="mailto:orders@kaapiworks.in">orders@kaapiworks.in</a>.</p>
+        </div>
+
+        <form class="order-form" id="orderForm" action="/api/order" method="POST">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Full name</label>
+              <input type="text" id="name" name="name" autocomplete="name" required>
+            </div>
+            <div class="form-group">
+              <label for="email">Email address</label>
+              <input type="email" id="email" name="email" autocomplete="email" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="phone">Phone number</label>
+              <input type="tel" id="phone" name="phone" autocomplete="tel" aria-describedby="phoneHint phoneError" required>
+              <small class="hint" id="phoneHint">A 10-digit mobile number. +91 is optional.</small>
+              <small class="error-message" id="phoneError" aria-live="polite"></small>
+            </div>
+            <div class="form-group">
+              <label for="coffee">Coffee</label>
+              <select id="coffee" name="coffee" required>
+                <option value="">Choose a coffee</option>
+                <option value="baba-budangiri">Baba Budangiri Estate · ₹520</option>
+                <option value="monsoon-malabar">Monsoon Malabar · ₹480</option>
+                <option value="house-blend">House Blend · ₹420</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="quantity">Quantity (250&nbsp;g bags)</label>
+              <input type="number" id="quantity" name="quantity" min="1" max="20" value="1" required>
+            </div>
+            <div class="form-group">
+              <label for="grind">Grind</label>
+              <select id="grind" name="grind" required>
+                <option value="">Choose a grind</option>
+                <option value="whole-bean">Whole bean</option>
+                <option value="filter">Filter</option>
+                <option value="espresso">Espresso</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="address">Shipping address</label>
+            <textarea id="address" name="address" rows="3" autocomplete="street-address" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-submit">Place order</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-about">
+        <p class="wordmark">Kaapi Works</p>
+        <p>A small coffee roastery in Chikmagalur, Karnataka.</p>
+      </div>
+      <dl class="footer-facts">
+        <div>
+          <dt>Roast days</dt>
+          <dd>Tuesdays and Fridays</dd>
+        </div>
+        <div>
+          <dt>Shipping</dt>
+          <dd>Across India in 3–5 days, free above ₹1,000</dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd><a href="mailto:orders@kaapiworks.in">orders@kaapiworks.in</a></dd>
+        </div>
+      </dl>
+    </div>
+    <div class="container footer-bottom">
+      <p>© 2025 Kaapi Works. Made in India.</p>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

@@ -121,10 +121,12 @@ let SCHEME = null;
 const P = (opts) => (SCHEME ? { ...opts, colorScheme: SCHEME } : opts);
 
 // Screen-sized pieces of a long page (name-1.png, name-2.png…), so each can be read at full size.
-async function pieces(page, shot, prefix, height, max = 8) {
+async function pieces(page, shot, prefix, height, notes, max = 16) {
   const total = await page.evaluate('Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0)');
-  const n = Math.min(max, Math.ceil(total / height));
+  const all = Math.ceil(total / height);
+  const n = Math.min(max, all);
   if (n < 2) return;
+  if (all > max) notes.push(`${prefix}: ${max} of ${all} screen-sized pieces saved; the rest of the page is only in ${prefix}-full.png`);
   for (let i = 0; i < n; i++) {
     await page.scrollTo(i * height);
     await sleep(250);
@@ -183,7 +185,7 @@ async function shootPage(browser, target, outDir) {
       timedOut: page.loadTimedOut,
     };
     await shot(page, 'desktop-full.png', true);
-    await pieces(page, shot, 'desktop', DESKTOP.height);
+    await pieces(page, shot, 'desktop', DESKTOP.height, notes);
   } finally { await page.close(); }
 
   // ---- 2. 1280 × 800: is the headline and main action in the first screen?
@@ -213,7 +215,7 @@ async function shootPage(browser, target, outDir) {
       textOverflow: await phonePage.evaluate('__designkaro.textOverflow()'),
     };
     await shot(phonePage, 'phone-full.png', true);
-    await pieces(phonePage, shot, 'phone', PHONE.height);
+    await pieces(phonePage, shot, 'phone', PHONE.height, notes);
   } catch (e) { notes.push(`phone run: ${e.message}`); } finally { await phonePage.close(); }
 
   // ---- 4. Reduced motion: no scrolling, the page as it truly is.
@@ -433,8 +435,8 @@ export async function run(argv) {
   try { plan = targetsFrom(input, args.pages); } catch (e) { console.error(c.red('dk shots: ') + e.message); return 2; }
 
   const outRoot = args.out && args.out !== true ? resolve(args.out) : join(plan.project, '.designkaro', 'shots');
-  if (!(args.out && args.out !== true)) {
-    // Screenshots are working files: keep them out of the site's git history.
+  if (!(args.out && args.out !== true) || /(^|[\\/])\.designkaro([\\/]|$)/.test(outRoot)) {
+    // Screenshots are working files: keep them out of the site's git history (also for --out inside .designkaro/).
     try { mkdirSync(outRoot, { recursive: true }); if (!existsSync(join(outRoot, '.gitignore'))) writeFileSync(join(outRoot, '.gitignore'), '*\n'); } catch { /* not important */ }
   }
   const progress = process.stderr.isTTY && !args.json;

@@ -151,19 +151,19 @@ export function check(site, add) {
     for (const g of gradientsIn(resolveVars(site, decl.value))) {
       const pair = aiPairStops(g.stops);
       if (pair) add({ id: 'T2', level: 'FAIL', file, line: decl.line, anchors: [rule.line],
-        message: `purple-to-blue gradient (${pair[0].text} → ${pair[1].text})`,
+        message: `purple/indigo-to-blue gradient (${pair[0].text} → ${pair[1].text})`,
         fix: 'use one colour from the look; a gradient this shape is the loudest AI tell' });
     }
   }
   for (const rule of site.rules) {
     if (!rule.applies) continue;
     const names = twGradient(rule.applies);
-    if (names) add({ id: 'T2', level: 'FAIL', file: rule.file, line: rule.line, message: `purple-to-blue gradient (@apply ${names.join(' ')})`, fix: 'use one colour from the look; a gradient this shape is the loudest AI tell' });
+    if (names) add({ id: 'T2', level: 'FAIL', file: rule.file, line: rule.line, message: `purple/indigo-to-blue gradient (@apply ${names.join(' ')})`, fix: 'use one colour from the look; a gradient this shape is the loudest AI tell' });
   }
   for (const f of site.docs) {
     for (const el of f.doc.elements) {
       const names = twGradient(classesOf(el));
-      if (names) add({ id: 'T2', level: 'FAIL', file: f, line: el.line, message: `purple-to-blue gradient (${names.join(' ')})`, fix: 'use one colour from the look; a gradient this shape is the loudest AI tell' });
+      if (names) add({ id: 'T2', level: 'FAIL', file: f, line: el.line, message: `purple/indigo-to-blue gradient (${names.join(' ')})`, fix: 'use one colour from the look; a gradient this shape is the loudest AI tell' });
     }
   }
 

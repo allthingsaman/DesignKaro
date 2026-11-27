@@ -308,21 +308,59 @@ export function isDynamic(el) {
 // Simple selector matching (tag, #id, .class, [attr], [attr=value], descendant and child combinators).
 // State pseudo-classes (:hover, :focus...) and pseudo-elements do not match an element at rest.
 // Anything it cannot read (:is, :where, :has, +, ~) returns null: "don't know".
+// Remove pseudo-classes and pseudo-elements (with balanced arguments): "a:not(.x, .y):hover" -> "a"
+export function stripPseudo(sel) {
+  let out = '';
+  let i = 0;
+  while (i < sel.length) {
+    const ch = sel[i];
+    if (ch === '[') { const k = sel.indexOf(']', i); const stop = k < 0 ? sel.length : k + 1; out += sel.slice(i, stop); i = stop; continue; }
+    if (ch === ':') {
+      let j = i + 1;
+      if (sel[j] === ':') j++;
+      while (j < sel.length && /[\w-]/.test(sel[j])) j++;
+      if (sel[j] === '(') {
+        let depth = 0;
+        for (; j < sel.length; j++) { if (sel[j] === '(') depth++; else if (sel[j] === ')' && --depth === 0) { j++; break; } }
+      }
+      i = j;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
+// Split a selector into compounds at whitespace and '>' outside brackets and parentheses.
+function compoundsOf(sel) {
+  const out = [];
+  let cur = '', depth = 0, child = false;
+  const push = () => { if (cur) { out.push({ text: cur, child }); child = false; } cur = ''; };
+  for (const ch of sel) {
+    if (ch === '(' || ch === '[') depth++;
+    else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+    if (depth === 0 && /\s/.test(ch)) { push(); continue; }
+    if (depth === 0 && ch === '>') { push(); child = true; continue; }
+    cur += ch;
+  }
+  push();
+  return out;
+}
+
 export function matchSelector(el, selector) {
   const sel = selector.trim();
-  if (/[+~]/.test(sel.replace(/\[[^\]]*\]|\([^)]*\)/g, ''))) return null;
+  if (/[+~]/.test(stripPseudo(sel).replace(/\[[^\]]*\]/g, ''))) return null;
   if (/:(is|where|has)\(/.test(sel)) return null;
-  const parts = sel.replace(/\s*>\s*/g, ' > ').split(/\s+/).filter(Boolean);
-  const compounds = [];
-  for (let k = 0; k < parts.length; k++) {
-    if (parts[k] === '>') continue;
-    compounds.push({ text: parts[k], child: parts[k - 1] === '>' });
-  }
+  const compounds = compoundsOf(sel);
+  if (!compounds.length || compounds.some((c) => /[()]/.test(stripPseudo(c.text)))) return null;
+  const last = compounds[compounds.length - 1];
+  if (!stripPseudo(last.text) && !/::|:(hover|focus|active|visited|checked|disabled|target)/.test(last.text)) return null;
   const test = (node, comp) => {
     if (!node || node.type !== 'el') return false;
     const c = comp.text;
     if (/::|:(hover|focus|focus-visible|focus-within|active|visited|checked|disabled|target|invalid|placeholder-shown)\b/.test(c)) return false;
-    const body = c.replace(/:not\([^)]*\)/g, '').replace(/:[\w-]+(\([^)]*\))?/g, '');
+    const body = stripPseudo(c);
     const tagM = /^[a-zA-Z][\w-]*|^\*/.exec(body);
     if (tagM && tagM[0] !== '*' && tagM[0].toLowerCase() !== node.tag) return false;
     const idM = body.match(/#[\w-]+/g) || [];
@@ -341,8 +379,6 @@ export function matchSelector(el, selector) {
     }
     return true;
   };
-  if (!compounds.length) return null;
-  const last = compounds[compounds.length - 1];
   if (!test(el, last)) return false;
   let node = el;
   for (let k = compounds.length - 2; k >= 0; k--) {

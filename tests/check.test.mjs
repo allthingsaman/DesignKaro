@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkFiles, checkSources, parseFilter, formatText, run } from '../scripts/lib/check/index.mjs';
 import { parseCss } from '../scripts/lib/check/css.mjs';
-import { parseHtml, textBlocks } from '../scripts/lib/check/html.mjs';
+import { parseHtml, textBlocks, matchSelector } from '../scripts/lib/check/html.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIX = join(HERE, 'fixtures', 'check');
@@ -65,7 +65,7 @@ describe('fixtures', () => {
     const ids = new Set(r.findings.map((f) => f.id));
     const want = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F8', 'M1', 'M2', 'M3', 'M4',
       'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'A1', 'A2', 'A3',
-      'A4', 'A5', 'A6', 'A7', 'A8', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'I1', 'I2', 'I3', 'I5', 'I6', 'S1', 'S2'];
+      'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'I1', 'I2', 'I3', 'I5', 'I6', 'S1', 'S2'];
     const missing = want.filter((id) => !ids.has(id));
     assert.deepEqual(missing, [], `checks that did not fire on the slop page: ${missing.join(' ')}`);
     assert.ok(r.counts.fail > 20);
@@ -142,7 +142,14 @@ describe('dk check command', () => {
   test('text output: level, id, file:line, finding, then the arrow line, then the count', async () => {
     const r = await checkFiles([join(FIX, 'slop')]);
     const text = formatText(r);
-    assert.match(text, /^FAIL {2}T2 {2}\S+style\.css:\d+ +purple-to-blue gradient \(#667eea → #764ba2\)$/m);
+    assert.match(text, /^FAIL {2}T2 {2}\S+style\.css:\d+ +purple\/indigo-to-blue gradient \(#667eea → #764ba2\)$/m);
+    // every FAIL before every WARN, and within a level the groups in the order A C M I L F T S
+    const rows = text.split('\n').filter((l) => /^(FAIL|WARN) {2}[A-Z]\d/.test(l)).map((l) => ({ level: l.slice(0, 4), g: l[6] }));
+    const firstWarn = rows.findIndex((r) => r.level === 'WARN');
+    assert.ok(firstWarn > 0 && rows.slice(firstWarn).every((r) => r.level === 'WARN'), 'FAILs come first');
+    const rank = (g) => 'ACMILFTS'.indexOf(g);
+    for (const part of [rows.slice(0, firstWarn), rows.slice(firstWarn)]) for (let k = 1; k < part.length; k++) assert.ok(rank(part[k - 1].g) <= rank(part[k].g), `group order ${part[k - 1].g} before ${part[k].g}`);
+    assert.equal(rows[0].g, 'A');
     assert.match(text, /^ {10}→ use one colour from the look/m);
     assert.match(text, /^WARN {2}M10 \S+/m);
     assert.match(text, /^\d+ FAIL · \d+ WARN · \d+ allowed$/m);
@@ -256,6 +263,15 @@ describe('--existing and --motion', () => {
 // ---------- readers ----------
 
 describe('readers', () => {
+  test('selector matching: balanced :not(), unknown :where(), child combinator', () => {
+    const doc = parseHtml('<main><div class="a"><p class="b">x</p></div></main>');
+    const p = doc.elements.find((e) => e.tag === 'p');
+    assert.equal(matchSelector(p, '.a:not(.c, .d) > p.b'), true);
+    assert.equal(matchSelector(p, ':where([data-slot]:not(a, span, td))'), null);
+    assert.equal(matchSelector(p, ')'), null);
+    assert.equal(matchSelector(p, 'main > p'), false);
+  });
+
   test('CSS: rules, nested @media, keyframes, comments and strings, with original line numbers', () => {
     const src = `/* a { color: red } */\n.a { content: "}{;"; color: #111; }\n@media (min-width: 40em) {\n  @supports (display: grid) {\n    .b { gap: 1rem; }\n  }\n}\n@keyframes k { from { width: 0 } }\n`;
     const css = parseCss(src);
@@ -450,6 +466,24 @@ describe('F fonts and type', () => {
     await fires('F3', { 'a.css': 'html { font-size: 62.5%; }' });
     await fires('F3', { 'index.html': page('<p class="text-sm">' + 'A long paragraph of reading text that goes on for a good while. '.repeat(3) + '</p>') });
   });
+  const longP = 'Every batch is small-roasted on Tuesdays and Fridays, so the beans arrive fresh.';
+  test('F3 small text (WARN) in card and footer paragraphs on a marketing page', async () => {
+    const card = (t) => `<div class="feature-card"><h3>${t}</h3><p>${longP}</p></div>`;
+    const html = page(`<section class="features">${card('Fresh')}${card('Sourced')}${card('Shipped')}</section><footer><div class="footer-col"><p>${longP}</p></div></footer>`);
+    const f = await fires('F3', { 'index.html': html, 'a.css': '.feature-card p { font-size: 15px; }\n.footer-col p { font-size: 0.875rem; }\n.coffee-desc { font-size: 15px; }' });
+    assert.equal(f.length, 2);
+    assert.ok(f.every((x) => x.level === 'WARN' && /small text/.test(x.message)));
+    const c = await fires('F3', { 'index.html': page(`<p class="coffee-desc">${longP}</p><p>${longP}</p><p>${longP}</p>`), 'a.css': '.coffee-desc { font-size: 15px; }' });
+    assert.equal(c[0].level, 'WARN');
+    const reading = await fires('F3', { 'index.html': html, 'a.css': 'article p { font-size: 15px; }' });
+    assert.equal(reading[0].level, 'FAIL', 'reading text stays FAIL');
+  });
+  test('F3 small text not for app shells, captions, labels, author lines or 13px hints', async () => {
+    const shell = '<!doctype html><html lang="en"><head><title>App</title><script src="app.js" defer></script></head><body><main id="main" class="page"><p class="muted">Loading…</p></main></body></html>';
+    await silent('F3', { 'index.html': shell, 'a.css': '.card p { font-size: 14px; }' });
+    await silent('F3', { 'index.html': page(`<p class="hero__next">${longP}</p><div class="testimonial-author"><strong>Mira Patel</strong><span>Hamilton, a regular since the day we opened</span></div><p class="price-note">${longP}</p><p class="intro">${longP}</p>`),
+      'a.css': '.hero__next { font-size: 13px; }\n.testimonial-author span { font-size: 14px; }\n.price-note { font-size: 14px; }\n.card p { font-size: 14px; }\n:where([data-slot]:not(a, span, td)) { font-size: 14px; }' });
+  });
   test('F3 not for 16px+ text, captions at 13px, footer small print, or the 62.5% trick done right', async () => {
     await silent('F3', { 'a.css': 'p { font-size: 1.125rem; }\nsmall, figcaption, .caption { font-size: 13px; }\nfooter p { font-size: 14px; }\n.badge { font-size: 12px; }\n.card p { font-size: 14px; }\np.meta { font-size: 14px; }' });
     await silent('F3', { 'a.css': 'html { font-size: 62.5%; }\nbody { font-size: 1.8rem; }' });
@@ -491,6 +525,16 @@ describe('F fonts and type', () => {
     const f = await fires('F8', { 'a.css': '.kicker { text-transform: uppercase; letter-spacing: .15em; }', 'index.html': page('<span class="kicker">Features</span>\n<h2>Built for teams</h2>\n<span class="kicker">Pricing</span>\n<h2>Simple plans</h2>') });
     assert.equal(f.length, 2);
     await fires('F8', { 'index.html': page('<p class="text-xs uppercase tracking-widest">One</p><h2>A</h2><p class="text-xs uppercase tracking-widest">Two</p><h2>B</h2>') });
+  });
+  test('F8 capitals typed in the HTML, spaced out (px read against the font size)', async () => {
+    const html = page('<section><p class="strip-title">TRUSTED BY COFFEE LOVERS AT</p><div class="logos"><span>A</span></div></section>\n<span class="eyebrow">WHY CHOOSE US</span>\n<h2>Why people choose us</h2>');
+    const f = await fires('F8', { 'index.html': html, 'a.css': '.strip-title { font-size: 13px; letter-spacing: 3px; }\n.eyebrow { font-size: 13px; letter-spacing: 2px; }' });
+    assert.equal(f.length, 2);
+    assert.ok(f.some((x) => /TRUSTED BY/.test(x.message)));
+  });
+  test('F8 not for slight spacing on large type, logos, or one-word capitals', async () => {
+    const html = page('<header><a class="logo" href="/">KAAPI WORKS</a></header><p class="strip-title">TRUSTED BY COFFEE LOVERS AT</p><div class="logos"><span>A</span></div>\n<span class="tag">NEW</span>\n<h2>Our coffees</h2>');
+    await silent('F8', { 'index.html': html, 'a.css': '.strip-title { font-size: 32px; letter-spacing: 1px; }\n.logo { letter-spacing: 4px; }\n.tag { letter-spacing: 2px; }' });
   });
   test('F8 not for one kicker, or small text that is not spaced capitals', async () => {
     await silent('F8', { 'a.css': '.kicker { text-transform: uppercase; letter-spacing: .15em; }', 'index.html': page('<span class="kicker">Menu</span>\n<h2>Lunch</h2>\n<p class="date">3 May</p>\n<h2>Dinner</h2>') });
@@ -775,6 +819,16 @@ describe('A access', () => {
     const links = Array.from({ length: 6 }, (_, i) => `<a href="/p${i}">Page ${i}</a>`).join('');
     await fires('A8', { 'index.html': page(`<nav>${links}</nav>`) });
   });
+  test('A9 links that go nowhere, three or more', async () => {
+    const f = await fires('A9', { 'index.html': page('<footer><a href="#">Gift Cards</a><a href="#">Careers</a><a href="javascript:void(0)">Blog</a><a href="" aria-label="Instagram"><svg></svg></a></footer>') });
+    assert.equal(f[0].level, 'WARN');
+    assert.match(f[0].message, /4 links go nowhere/);
+    assert.match(f[0].message, /"Gift Cards"/);
+  });
+  test('A9 not for two, for in-page anchors, or for script controls', async () => {
+    await silent('A9', { 'index.html': page('<a href="#">Top</a><a href="#">Back</a><a href="#menu">Menu</a><a href="#hours">Hours</a><a href="#find">Find us</a>') });
+    await silent('A9', { 'index.html': page('<a href="#" aria-controls="nav" aria-expanded="false">Menu</a><a href="#" onclick="openCart()">Cart</a><a href="#" role="button">More</a><a href="#">Top</a>') });
+  });
   test('A8 not with main and a skip link', async () => {
     const links = Array.from({ length: 6 }, (_, i) => `<a href="/p${i}">Page ${i}</a>`).join('');
     await silent('A8', { 'index.html': page(`<a class="skip-link" href="#main">Skip to content</a><nav>${links}</nav>`) });
@@ -804,6 +858,20 @@ describe('C content and copy', () => {
     await fires('C2', { 'index.html': page('<div class="testimonial"><p>"This product changed how our whole team works every single day."</p></div>') });
     await fires('C2', { 'index.html': page('<footer><p>© 2025 Your Company</p></footer>') });
   });
+  test('C2 a reviewer signed "Firstname X." (FAIL) and a logo or press strip (WARN)', async () => {
+    const t = await fires('C2', { 'index.html': page('<section id="testimonials"><div class="testimonial-card"><p>"Super fresh beans and lightning-fast delivery every time."</p><strong>Priya S.</strong><span>Bangalore</span></div></section>') });
+    assert.ok(t.some((f) => f.level === 'FAIL' && /Priya S\./.test(f.message)));
+    const s = await fires('C2', { 'index.html': page('<section class="logo-strip"><p>TRUSTED BY COFFEE LOVERS AT</p><div class="logos"><span>BrewDaily</span><span>The Bean Journal</span><span>UrbanSip</span></div></section>') });
+    assert.ok(s.some((f) => f.level === 'WARN' && /permission and proof/.test(f.message)));
+    await fires('C2', { 'index.html': page('<h2>As seen in</h2><ul><li><img src="a.svg" alt="Paper A"></li><li><img src="b.svg" alt="Paper B"></li><li><img src="c.svg" alt="Paper C"></li></ul>') });
+  });
+  test('C2 not for initials outside testimonials, full names, sourced reviews, or press strips that link to the articles', async () => {
+    await silent('C2', { 'index.html': page(`<p class="byline">Photos by Dana W.</p>
+<div class="testimonial"><p>"They fixed our roof in a day and left the yard cleaner."</p><strong>Mira Patel</strong></div>
+<div class="review" data-source="Google review, 3 May 2025"><p>"Best filter coffee we have had outside Mysore."</p><strong>Anand R.</strong></div>
+<p>Trusted by our neighbours since 1987, and we would like to keep it that way.</p>
+<h2>As seen in</h2><ul><li><a href="https://paper-a.example.org/story">Paper A</a></li><li><a href="https://paper-b.example.org/story">Paper B</a></li><li><a href="https://paper-c.example.org/story">Paper C</a></li></ul>`) });
+  });
   test('C2 not for real names, the site\'s own name, marked slots, or sourced stars', async () => {
     await silent('C2', { 'index.html': page('<div class="testimonial"><p>"They fixed our roof in a day and left the yard cleaner than they found it."</p><p class="name">Mira Patel, Hamilton</p></div><div class="testimonial" data-slot="testimonial"><p>A quote from a real customer goes here, with their name.</p></div><p>★★★★★ on Google reviews</p><p>Grow your company with better bread.</p>') });
     await silent('C2', { 'index.html': page('<p>Acme Bricks has made bricks since 1921.</p>').replace('<title>A test page</title>', '<title>Acme Bricks</title>') });
@@ -816,6 +884,14 @@ describe('C content and copy', () => {
     await fires('C3', { 'index.html': page('<ul><li>✅ Free shipping</li></ul>') });
     await fires('C3', { 'index.html': page('<div class="feature"><div class="icon">⚡</div><h3>Fast</h3></div>') });
   });
+  test('C3 emoji in short UI text: badges, logos, footer lines', async () => {
+    const b = await fires('C3', { 'index.html': page('<span class="hero-badge">✨ Freshly roasted in Chikmagalur</span>') });
+    assert.match(b[0].message, /short label/);
+    const l = await fires('C3', { 'index.html': page('<footer><a href="/" class="logo">☕ Kaapi<span>Works</span></a></footer>') });
+    assert.match(l[0].message, /logo/);
+    const m = await fires('C3', { 'index.html': page('<footer><p>© 2025 Kaapi Works. All rights reserved. Made with ❤️ in India.</p></footer>') });
+    assert.match(m[0].message, /footer/);
+  });
   test('C3 not for emoji in running text, or ©, ®, ™ and ★', async () => {
     await silent('C3', { 'index.html': page('<p>We closed early on Friday 🎉 and will open at 7 tomorrow.</p><footer><p>© 2025 Bramble™ ★ Registered®</p></footer>') });
   });
@@ -824,10 +900,20 @@ describe('C content and copy', () => {
     for (const claim of ['Trusted by 10,000+ teams', 'Over 2M+ users', '99.9% uptime', '5x faster onboarding', 'The #1 rated app', 'We raised $1B', '500+ customers', '3 million users'])
       await fires('C4', { 'index.html': page(`<p>${claim}.</p>`) });
   });
+  test('C4 ratings, "N+ <noun>", bare stats, crowd claims and popularity badges', async () => {
+    for (const claim of ['4.9★ average rating', 'Rated 4.9/5 by guests', '4.9 stars on average', 'rated 4.8 by readers', '50+ Cities Served', 'Join thousands of coffee lovers', 'Trusted by millions of teams', 'Loved by designers everywhere'])
+      await fires('C4', { 'index.html': page(`<p>${claim}.</p>`) });
+    const stat = await fires('C4', { 'index.html': page('<div class="stat"><h3>50+</h3><p>Cities Served</p></div>') });
+    assert.match(stat[0].message, /"50\+"/);
+    const badge = await fires('C4', { 'index.html': page('<div class="card"><span class="badge">Most Popular</span><h3>Monsoon Malabar</h3></div>') });
+    assert.match(badge[0].message, /badge "Most Popular"/);
+    await fires('C4', { 'index.html': page('<div class="card"><span>Best Seller</span><h3>House Blend</h3></div>') });
+  });
   test('C4 not for years, prices, phone numbers, dates, versions and the like', async () => {
     await silent('C4', { 'index.html': page(`<p>Baking since 1987.</p><p>$49/month, or $490 a year. Projects from $10,000.</p>
 <p>Call +1 (416) 555-0148 or 1-800-555-0199.</p><p>Opens 12 March 2025, 7:30am.</p><p>Version 2.4.1 (v3.0 soon).</p>
-<p>Room 101, Ages 18+, 50% off, 100% cotton, 1920x1080 screens, issue #12, 4.5 stars.</p>`) });
+<p>Room 101, Ages 18+, 50% off, 100% cotton, 1920x1080 screens, issue #12, 21+ only.</p>
+<p>Open 7 days a week, 3–5 days to ship, ₹1,000 minimum.</p><nav><a href="/best-sellers">Best Seller</a></nav><h2>Most popular questions</h2>`) });
     await silent('C4', { 'index.html': page('<p>Used by 10,000+ readers <cite>(publisher\'s 2024 report)</cite>.</p>') });
   });
 

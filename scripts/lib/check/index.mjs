@@ -14,10 +14,12 @@ import * as S from './rules/system.mjs';
 
 const MODULES = [T, F, M, L, A, C, I, S];
 export const GROUPS = { T: 'Colour and surfaces', F: 'Fonts and type', M: 'Motion', L: 'Layout', A: 'Access', C: 'Content and copy', I: 'Images and loading', S: 'The design system' };
-const SIZES = { T: 8, F: 8, M: 14, L: 7, A: 8, C: 7, I: 6, S: 2 };
-export const FLOOR = new Set(['T2', 'F3', 'M3', 'M4', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'C2']);
+const SIZES = { T: 8, F: 8, M: 14, L: 7, A: 9, C: 7, I: 6, S: 2 };
+export const FLOOR = new Set(['T2', 'F3', 'M3', 'M4', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'C2']);
 export const EXISTING = new Set(['T1', 'F2', 'F4']);
 const ORDER = Object.keys(GROUPS);
+// Printed order: every FAIL first, then every WARN; within a level the most harmful groups first.
+const PRINT_ORDER = ['A', 'C', 'M', 'I', 'L', 'F', 'T', 'S'];
 const MEDIA_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.mp4', '.webm', '.mov', '.m4v', '.ogv']);
 const MAX_BYTES = 1.5 * 1024 * 1024;
 const PER_FILE_SHOWN = 6;
@@ -232,17 +234,17 @@ export function formatText(result) {
   const shown = result.findings.filter((f) => !f.allowed);
   const loc = (f) => (f.line ? `${f.file}:${f.line}` : f.file);
   const width = Math.min(40, Math.max(20, ...shown.map((f) => loc(f).length)));
-  for (const g of ORDER) {
-    const items = shown.filter((f) => f.id[0] === g);
+  const perFile = new Map();
+  for (const level of ['FAIL', 'WARN']) for (const g of PRINT_ORDER) {
+    const items = shown.filter((f) => f.id[0] === g && f.level === level)
+      .sort((a, b) => +a.id.slice(1) - +b.id.slice(1) || a.file.localeCompare(b.file) || a.line - b.line);
     if (!items.length) continue;
     out.push('', c.dim(`${g} · ${GROUPS[g]}`));
-    const perFile = new Map();
-    const hidden = new Map();
     for (const f of items) {
       const k = `${f.id}|${f.file}`;
       const n = (perFile.get(k) || 0) + 1;
       perFile.set(k, n);
-      if (n > PER_FILE_SHOWN) { hidden.set(k, (hidden.get(k) || 0) + 1); continue; }
+      if (n > PER_FILE_SHOWN) continue;
       const lvl = f.level === 'FAIL' ? c.red('FAIL') : c.yellow('WARN');
       const l = loc(f);
       out.push(`${lvl}  ${c.bold(f.id.padEnd(4))}${l.padEnd(width)} ${f.message}${f.note ? c.dim(` (${f.note})`) : ''}`);

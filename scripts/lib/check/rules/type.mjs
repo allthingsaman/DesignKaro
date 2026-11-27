@@ -1,7 +1,7 @@
 // F · Fonts and type
 import { parseFamilies, fontShorthandFamily, isGenericFamily, isSystemFamily, isIconFamily, isMonoFamily, aiFace, minFontPx, toPx, splitTop } from '../values.mjs';
 import { resolveVars, tw, classesOf } from '../context.mjs';
-import { textOf, prevEl, matchSelector } from '../html.mjs';
+import { textOf, prevEl, matchSelector, closest, stripPseudo } from '../html.mjs';
 import { where } from './colour.mjs';
 
 export const group = 'F';
@@ -86,6 +86,9 @@ function fontSources(site) {
   return out.sort((a, b) => a.fi - b.fi || a.line - b.line);
 }
 
+// Selectors for labels, captions, controls and metadata: small sizes are fine there (F3 WARN skips them)
+const LABELISH = /(^|[\s>.#_-])(small|figcaption|caption|label|labels|th|thead|button|btn|badge|tag|tags|chip|pill|eyebrow|kicker|overline|nav|navbar|menu|tab|tabs|breadcrumbs?|tooltip|toast|code|pre|kbd|price|weight|meta|date|time|byline|author|avatar|error|hint|help|counter|count|legal|copyright|fineprint|footnote|disclaimer|logo|brand|input|select|textarea|form|field|option|stat|stats|sup|sub|icon|note|notes|status)\b/i;
+
 // Is `sel` (ending in p/li/body/main) reading text? Bare, or inside page and content containers;
 // text inside a named component (.card p, .int-head p) is too uncertain to FAIL.
 const CONTENT_CLASS = /^\.(prose|content|article[\w-]*|post[\w-]*|entry[\w-]*|copy|text|body|page|container|wrap[\w-]*|main|story|blog[\w-]*|rich-?text|markdown|longform|reading)$/;
@@ -148,6 +151,8 @@ export function check(site, add) {
   const SMALLISH = /(^|[\s>])(small|figcaption|label|th)$|\.caption$/;
   const SIDE = /(^|[\s>.#-])(footer|aside|nav|small|figcaption|caption|meta|note|notes|legal|label|table|th|td|badge|tag|tags|eyebrow|kicker|fine|fineprint|footnote|disclaimer|copyright|byline|credit|credits|breadcrumb|breadcrumbs|tooltip|toast|button|btn|chip|pill|code|pre|form|dropdown|menu|sidebar)\b/i;
   let bodySet = false;
+  const failed = new Set();
+  const small = [];
   for (const rule of site.rules) {
     if (rule.token || rule.keyframes || rule.inline || rule.context.some((c) => /print/.test(c))) continue;
     for (const d of rule.decls) {
@@ -156,19 +161,45 @@ export function check(site, add) {
       else if (d.prop === 'font') { const m = /(?:^|\s)([\d.]+(?:px|rem|em|pt)|clamp\([^)]*\))(?:\s*\/|\s)/.exec(d.value); size = m ? m[1] : null; }
       if (!size) continue;
       const px = minFontPx(resolveVars(site, size), base);
+      if (px != null && px < 16) small.push({ rule, d, px });
       for (const sel of rule.selectors || []) {
         const s = sel.replace(/::?[\w-]+(\([^)]*\))?/g, '').trim();
         if (/^body$/.test(s) && px != null && px >= 16) bodySet = true;
         if (BODYISH.test(s) && readingContext(s) && !SIDE.test(s.replace(/(body|p|li|main)$/, ''))) {
           if (px != null && px < 16) {
+            failed.add(rule);
             add({ id: 'F3', level: 'FAIL', file: rule.file, line: d.line, anchors: [rule.line], message: `body text at ${+px.toFixed(1)}px in ${where(rule)}`, fix: 'set body text at 16px (1rem) or more; small sizes are for captions and labels only' });
             break;
           }
         } else if (SMALLISH.test(s) && px != null && px < 13) {
+          failed.add(rule);
           add({ id: 'F3', level: 'FAIL', file: rule.file, line: d.line, anchors: [rule.line], message: `caption text at ${+px.toFixed(1)}px in ${where(rule)}`, fix: 'keep captions and labels at 13px or more' });
           break;
         }
       }
+    }
+  }
+  // Small text outside reading containers (card text, footer paragraphs): WARN, and only on sites
+  // whose pages carry their own text (marketing pages), never on app shells filled by a script.
+  const readingSite = site.pages.some((pg) => {
+    const main = pg.doc.elements.find((e) => e.tag === 'main') || pg.doc.elements.find((e) => e.tag === 'body');
+    return main && textOf(main).length >= 200;
+  });
+  if (readingSite) {
+    for (const { rule, d, px } of small) {
+      // 13px is the caption size the spec allows: a paragraph set at 13px reads as a caption
+      if (failed.has(rule) || (px >= 13 && px < 14)) continue;
+      const sel = (rule.selectors || []).find((sl) => {
+        const s = stripPseudo(sl).trim();
+        if (!s || /[()]/.test(s) || LABELISH.test(s)) return false;
+        const last = s.split(/[\s>+~]+/).pop();
+        const tag = /^[a-z][\w-]*/i.exec(last)?.[0]?.toLowerCase();
+        if (tag && !/^(p|li|dd|blockquote)$/.test(tag)) return false;
+        // it must style real reading text on the pages: a paragraph or list item of 40+ characters
+        return site.docs.some((f) => f.doc.elements.some((e) => /^(p|li|dd|blockquote)$/.test(e.tag) && matchSelector(e, sl) === true && textOf(e).length >= 40));
+      });
+      if (!sel) continue;
+      add({ id: 'F3', level: 'WARN', file: rule.file, line: d.line, anchors: [rule.line], message: `small text: ${+px.toFixed(1)}px in ${where(rule)}`, fix: 'set reading text at 16px or more; keep smaller sizes for captions and labels (13px at least)' });
     }
   }
   if (htmlSize && htmlSize.px < 16 && !bodySet) {
@@ -263,35 +294,41 @@ export function check(site, add) {
     }
   }
 
-  // F8 · eyebrow labels
-  const spacing = (v) => {
+  // F8 · eyebrow labels (styled uppercase, or capitals typed in the HTML) with wide letter-spacing
+  const spacing = (v, fontPx) => {
     const m = /^(-?[\d.]+)(em|rem|px|ch)?$/.exec(v.trim());
     if (!m) return /^(wide|wider|widest)$/.test(v) ? 0.1 : 0;
     const x = parseFloat(m[1]);
-    return m[2] === 'px' ? x / 12 : m[2] === 'ch' ? x * 0.5 : x;
+    return m[2] === 'px' ? x / fontPx : m[2] === 'rem' ? (x * 16) / fontPx : m[2] === 'ch' ? x * 0.5 : x;
   };
   const styleOf = (el) => {
-    let upper = false, track = 0;
+    let upper = false, fontPx = null, track = 0;
+    const raw = [];
     for (const c of classesOf(el)) {
-      const { base, variants } = tw(c);
+      const { base: b, variants } = tw(c);
       if (variants.length) continue;
-      if (base === 'uppercase') upper = true;
-      const t = /^tracking-(wide|wider|widest|\[([\d.]+)(em|rem|px)\])$/.exec(base);
-      if (t) track = Math.max(track, t[1] === 'wide' ? 0.025 : t[1] === 'wider' ? 0.05 : t[1] === 'widest' ? 0.1 : spacing(`${t[2]}${t[3]}`));
+      if (b === 'uppercase') upper = true;
+      if (/^text-(xs|sm)$/.test(b)) fontPx = b === 'text-xs' ? 12 : 14;
+      const t = /^tracking-(wide|wider|widest|\[([\d.]+)(em|rem|px)\])$/.exec(b);
+      if (t) { if (t[2]) raw.push(`${t[2]}${t[3]}`); else track = Math.max(track, t[1] === 'wide' ? 0.025 : t[1] === 'wider' ? 0.05 : 0.1); }
     }
     for (const rule of site.rules) {
-      if (rule.token || rule.keyframes || rule.inline && rule.el !== el) continue;
-      const hit = rule.inline ? true : rule.selectors?.some((s) => matchSelector(el, s) === true);
+      if (rule.token || rule.keyframes || (rule.inline && rule.el !== el)) continue;
+      const hit = rule.inline ? true : rule.selectors?.some((sl) => matchSelector(el, sl) === true);
       if (!hit) continue;
       for (const d of rule.decls) {
         if (d.prop === 'text-transform' && /uppercase/.test(d.value)) upper = true;
-        if (d.prop === 'letter-spacing') track = Math.max(track, spacing(resolveVars(site, d.value)));
+        if (d.prop === 'letter-spacing') raw.push(resolveVars(site, d.value));
+        if (d.prop === 'font-size') { const px = minFontPx(resolveVars(site, d.value), base); if (px) fontPx = px; }
       }
     }
+    for (const v of raw) track = Math.max(track, spacing(v, fontPx || 16));
     return { upper, track };
   };
+  const typedCaps = (text) => /[A-Z]{2}/.test(text) && text === text.toUpperCase() && text.split(/\s+/).filter((w) => /[A-Z]/.test(w)).length >= 2;
+  const OUTSIDE = (e) => /^(nav|a|button|label|th|thead|table|form|footer|abbr|select|option|summary)$/.test(e.tag) || classesOf(e).some((c) => /^(site-|navbar-|nav-|header-|footer-)?(logo|brand|wordmark)(-(text|name|mark|type|link))?$/.test(c));
   for (const f of site.docs) {
-    const brows = [];
+    const brows = new Map();
     for (const h of f.doc.elements) {
       if (!/^h[1-6]$/.test(h.tag)) continue;
       const p = prevEl(h);
@@ -300,8 +337,20 @@ export function check(site, add) {
       if (!text || text.length > 40 || text.split(/\s+/).length > 6) continue;
       const st = styleOf(p);
       const upper = st.upper || (/[A-Z]/.test(text) && text === text.toUpperCase());
-      if (upper && st.track >= 0.05) brows.push(p);
+      if (upper && st.track >= 0.05) brows.set(p, 'above a heading');
     }
-    if (brows.length >= 2) for (const p of brows) add({ id: 'F8', level: 'WARN', file: f, line: p.line, message: `eyebrow label "${textOf(p)}" above a heading (${brows.length} on the page)`, fix: 'remove the spaced-capitals kicker; let the heading speak, or fold the word into it' });
+    // typed capitals, 2+ words, spaced out, labelling what follows (a logo strip, a list)
+    for (const el of f.doc.elements) {
+      if (brows.has(el) || !/^(span|p|div|small|strong|em|b|h5|h6)$/.test(el.tag) || closest(el, OUTSIDE)) continue;
+      const text = textOf(el);
+      if (!text || text.length > 40 || text.split(/\s+/).length > 6 || !typedCaps(text)) continue;
+      if ((el.children || []).some((c) => c.type === 'el' && textOf(c) && !/^(span|strong|em|b)$/.test(c.tag))) continue;
+      const sibs = (el.parent?.children || []).filter((c) => c.type === 'el');
+      if (!sibs[sibs.indexOf(el) + 1]) continue;
+      if (styleOf(el).track >= 0.05) brows.set(el, 'in spaced capitals');
+    }
+    if (brows.size >= 2) {
+      for (const [p, where] of brows) add({ id: 'F8', level: 'WARN', file: f, line: p.line, message: `eyebrow label "${textOf(p)}" ${where} (${brows.size} on the page)`, fix: 'remove the spaced-capitals kicker; let the heading speak, or fold the word into it' });
+    }
   }
 }

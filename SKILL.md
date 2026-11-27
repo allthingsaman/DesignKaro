@@ -145,7 +145,8 @@ and is not uploaded with the site.
 ## Existing website ([`references/existing-site.md`](references/existing-site.md))
 
 1. **Inventory:** framework, styling (Tailwind, CSS modules, plain CSS, a component library), the tokens
-   or variables they already have, fonts, pages and routes, how to run it. Start it if you can.
+   or variables they already have, fonts, pages and routes, how to run it. Start it if you can. Not in
+   git? Copy it to `.designkaro/before/` first, so there is a way back.
 2. **See it:** `dk.mjs shots <url or folder>` (with `--url` of the running dev server for a framework
    site) and `dk.mjs check <source folder> --existing`.
 3. **Audit:** the findings ranked by what hurts most: broken basics (access, overflow, contrast),
@@ -157,8 +158,10 @@ and is not uploaded with the site.
    touching many files.
 5. **Change it in their system:** their components, their class conventions, their token names (map
    the look onto them), no second styling system. Small, reviewable steps.
-6. **Before and after:** shots of the same pages before and after, side by side, plus the check
-   counts before and after.
+6. **Before and after:** shots of the same pages before and after (matching paths), plus the check
+   counts before and after. A redesign also gets the fresh-eyes review (`review.md`). Claims the old
+   site made up (numbers, reviews, logos, badges) are removed unless the user confirms them
+   (`existing-site.md` § 4).
 
 ## Words to the user
 

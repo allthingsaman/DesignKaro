@@ -11,7 +11,7 @@ real browser and checks what only a browser can see. This page lists every check
 Every line of output names the check, the file and line, what was found and what to do instead:
 
 ```
-FAIL  T2  css/site.css:42      purple-to-blue gradient (#667eea → #764ba2)
+FAIL  T2  css/site.css:42      purple/indigo-to-blue gradient (#667eea → #764ba2)
           → use one colour from the look; a gradient this shape is the loudest AI tell
 WARN  C4  index.html:88        "10,000+" needs a source
           → keep it only if it is real, and say where it comes from; otherwise remove it
@@ -72,12 +72,12 @@ an allow without one is ignored and reported (`allow without a reason`). Floor c
 |---|---|---|---|
 | F1 | FAIL | More than two font families in use, counting `font-family` values, `@font-face` families, Google Fonts links and `@import`s. A monospace family is not counted when the page shows code. | Two families at most. |
 | F2 † | WARN | An AI-default face as the main display or body face: Inter, Roboto, Poppins, Montserrat, Open Sans, Lato, Nunito, Raleway, Space Grotesk, DM Sans, Plus Jakarta Sans, Outfit, Geist, Sora, Urbanist, Playfair Display, DM Serif Display, Instrument Serif. | These are what every generator reaches for. Pick from the look's pairing, or keep the client's brand font with an allow. |
-| F3 | FAIL · Floor | Body text under 16px: `font-size` below 16px (or 1rem) on `body`, `p`, `li`, `main`, or Tailwind `text-xs`/`text-sm` on `body`/`p`. Small captions and labels (`small`, `figcaption`, `.caption`, `label`, `th`) may go to 13px. | Readability. |
+| F3 | FAIL · Floor | Body text under 16px: `font-size` below 16px (or 1rem) on `body`, `p`, `li`, `main` (bare, or inside `article`, `section`, `.prose`, `.content` and other reading containers), or Tailwind `text-xs`/`text-sm` on `body`/`p`. Small captions and labels (`small`, `figcaption`, `.caption`, `label`, `th`) may go to 13px. WARN "small text": paragraph or list text of 40+ characters set under 16px anywhere else (`.feature-card p`, `.footer-col p`), on sites whose pages carry their own text (not app shells a script fills); labels, captions, badges, prices, author and date lines are left alone, and 13px reads as caption size. | Readability. |
 | F4 † | WARN | A `font-family` literal outside a token block (other than `inherit`/`var(...)`). | Fonts come from tokens. |
 | F5 | WARN | `@font-face` without `font-display`, or a Google Fonts URL without `display=swap`. | No invisible text while fonts load. |
 | F6 | WARN | More than 4 font weights or styles loaded in total. | Each weight is a download. |
 | F7 | WARN | Body line length over 80 characters: a `p`/article column with `max-width` above `75ch`, or no measure at all on long-text containers. | Comfortable reading is 55–75 characters. |
-| F8 | WARN | Eyebrow labels: a small element right before a heading styled `text-transform: uppercase` (or Tailwind `uppercase`) with `letter-spacing` of 0.05em or more (`tracking-wider`/`tracking-widest`). | The tiny spaced-capitals kicker above every heading is a template tell. Let the heading speak. |
+| F8 | WARN | Eyebrow labels: a small element right before a heading styled `text-transform: uppercase` (or Tailwind `uppercase`), or typed in capitals, with `letter-spacing` of 0.05em or more (`tracking-wider`/`tracking-widest`; px is read against the element's own font size, 16px when unknown). Also a short label of 2+ words typed in capitals and spaced out that introduces what follows ("TRUSTED BY COFFEE LOVERS AT"). Fires when a page has two or more. | The tiny spaced-capitals kicker above every heading is a template tell. Let the heading speak. |
 
 ## M · Motion
 
@@ -122,15 +122,16 @@ an allow without one is ignored and reported (`allow without a reason`). Floor c
 | A6 | FAIL | A link or button with no text and no `aria-label`; form fields with no `<label>`, `aria-label` or `aria-labelledby`. | |
 | A7 | WARN | Link text that says nothing: "click here", "here", "read more", "learn more" alone. `<iframe>` without `title`. | |
 | A8 | WARN | No `<main>` landmark; no skip link on a page with a nav of 6+ links. | |
+| A9 | WARN | Links that go nowhere: three or more `<a>` on a page with `href="#"`, `href=""` or `javascript:void(0)` that are not script controls (no `onclick`, `aria-controls`, `aria-expanded`, `role="button"`); lists the first few. | A footer link farm and dead social icons promise pages that do not exist. Link the real page, remove the link, or use a `<button>` for a control. |
 
 ## C · Content and copy
 
 | ID | Level | Finds | Why / what to do |
 |---|---|---|---|
 | C1 | WARN | AI phrasing in visible text (case-insensitive): unlock, elevate, seamless(ly), revolutioni[sz]e, supercharge, empower, unleash, game-chang(er\|ing), cutting-edge, next-generation / next-gen, state-of-the-art, world-class, best-in-class, effortless(ly), streamline, leverage, synergy, "in today's fast-paced", "take your * to the next level", "welcome to the future", "transform your", "look no further", "whether you're a", "built for the future", "your all-in-one", "redefin(e\|ing)". | Say the plain, specific thing. |
-| C2 | FAIL · Floor | Placeholder or invented proof: lorem ipsum, "John Doe", "Jane Doe", "Jane Smith", "Acme", "Globex", "Initech", "Your Company", "Company Name", "example.com" emails shown as real contact, "★★★★★" with no source, testimonial blocks with no name. | Never invent people, companies or praise. A missing fact is a marked slot (`data-slot`). |
-| C3 | FAIL | Emoji used as icons or decoration in headings, buttons, nav, list markers or feature cards. | Use a real icon set (one family) or none. |
-| C4 | WARN | Big claims with numbers in visible text: `10,000+`, `99.9%`, `5x`, `#1`, `2M+ users`, `$1B`. | Keep only real numbers, with a source; never invent them. |
+| C2 | FAIL · Floor | Placeholder or invented proof: lorem ipsum, "John Doe", "Jane Doe", "Jane Smith", "Acme", "Globex", "Initech", "Your Company", "Company Name", "example.com" emails shown as real contact, "★★★★★" with no source, testimonial blocks with no name, a testimonial or review signed with a first name and an initial ("Priya S.", "Sarah K."). WARN: a "Trusted by / As seen in / Featured in" strip of three or more names or logos ("a logo or press strip needs the owner's permission and proof"); a strip whose items link to the articles, or that carries `data-source="…"`, passes. | Never invent people, companies or praise. A missing fact is a marked slot (`data-slot`). |
+| C3 | FAIL | Emoji used as icons or decoration in headings, buttons, nav, list markers, feature cards, or any short UI text: badges, logos, labels and footer lines (text under about 60 characters, or a footer or header line). Emoji inside a long paragraph are left alone. | Use a real icon set (one family) or none. |
+| C4 | WARN | Big claims in visible text: `10,000+`, `99.9%`, `5x`, `#1`, `2M+ users`, `$1B`, "50+ cities", a stat block that is only a number (`50+`, `98%`); ratings (`4.9★`, `4.9/5`, `4.9 stars`, "rated 4.9"); crowd claims ("Join thousands", "trusted by millions", "loved by"); popularity badges ("Most Popular", "Best Seller", "#1"). Never years, prices, phone numbers, dates or version numbers. | Keep only real numbers and badges, with a source; never invent them. |
 | C5 | WARN | Generic calls to action as the main button text: "Get started", "Learn more", "Sign up now", "Click here", "Discover more", "Explore now". | Name the action: "Book a table", "Start a free trial", "See the menu". |
 | C6 | WARN | More than two em dashes (—) in headings, or more than one em dash per 60 words of copy. | A heavy em-dash habit reads as generated text. |
 | C7 | WARN | Exclamation marks in headings or buttons; more than one in the whole page. | Confidence does not shout. |

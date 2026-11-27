@@ -14,8 +14,12 @@ The first version.
   pages by kind of site, layout, type (with Devanagari), colour, pictures, words, components and states,
   phones, motion levels, GSAP, page transitions, scroll-scrubbed footage, 3D, existing sites, stacks,
   and a fresh-eyes review.
-- **`dk` tool** (Node 22+, no dependencies): `looks`, `init`, `check` (static checks for AI tells, access,
-  motion safety, type, layout, copy and loading), `shots` (desktop, phone, reduced-motion and
-  no-JavaScript screenshots with browser checks), `footage` (encode, joins check, demo), `doctor`.
+- **`dk` tool** (Node 22+, no dependencies): `looks`, `init`, `check` (61 static checks for AI tells,
+  access, motion safety, type, layout, copy and loading), `shots` (desktop, phone, reduced-motion,
+  no-JavaScript and dark screenshots, screen-sized pieces, 12 browser checks), `slots` (the material still
+  to give), `footage` (encode, joins check, demo), `doctor`.
+- **Tested by building four example sites** the way a user would ask for them: a writer's site, a
+  developer tool's page, a cinematic conference site, and a before/after redesign of a typical AI-made
+  page (86 FAIL → 0, the order form sending exactly the same data).
 - **Footage engine:** scroll-scrubbed video from the owner's own footage, complete without JavaScript,
   posters only under reduced motion, phone clips, smooth joins.

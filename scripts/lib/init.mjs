@@ -119,10 +119,13 @@ const USAGE = `dk init --look <slug> [--out <folder>] [--both] [--tailwind] [--f
   --out <folder>  where the two files go, e.g. css
   --both          also write the look's other colour scheme (dark or light), used when the device asks for it
   --tailwind      also print a Tailwind v4 @theme block that maps the tokens
-  --force         replace tokens.css and base.css if they exist`;
+  --force         replace tokens.css and base.css if they exist
+  --no-history    do not record the look as used on this computer (for tests and trials)
+
+  To only read a look's values, use: dk looks tokens <slug>`;
 
 export async function run(argv) {
-  const args = parseArgs(argv, ['both', 'tailwind', 'force', 'help']);
+  const args = parseArgs(argv, ['both', 'tailwind', 'force', 'help', 'no-history']);
   if (args.help || args._[0] === 'help') { console.log(USAGE); return 0; }
   if (!args.look) return fail('say which look: dk init --look <slug>   (dk looks list shows them; dk init --help for the options)');
   const looks = loadLooks();
@@ -151,6 +154,6 @@ export async function run(argv) {
   console.log(`<meta name="theme-color" content="${theme}">`);
   if (args.tailwind) console.log('\nTailwind v4 (in your main CSS, after @import "tailwindcss"):\n\n' + tailwindTheme(look));
   if (look.fonts.display.family === 'Rozha One' || look.slug === 'saffron') console.log(c.dim('\nThis look sets Hindi (Devanagari) as well as English: write lang="hi" on Hindi passages.'));
-  remember(look.slug, process.cwd());
+  if (!args['no-history']) remember(look.slug, process.cwd());
   return 0;
 }

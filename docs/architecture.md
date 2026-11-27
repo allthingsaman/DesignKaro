@@ -28,7 +28,7 @@ list from `docs/checks.md`).
 
 | Command | Module | What it does |
 |---|---|---|
-| `dk looks [list\|show <slug>\|suggest "<words>"]` | `lib/looks.mjs` | Lists the looks, shows one, suggests three for a brief (avoids looks used recently on this computer, kept in `~/.designkaro/history.json`). |
+| `dk looks [list\|show <slug>\|suggest "<words>"\|tokens <slug>\|contrast <file>]` | `lib/looks.mjs` | Lists the looks, shows one, suggests three for a brief (avoids looks used recently on this computer, kept in `~/.designkaro/history.json`), prints a look's tokens without writing anything, checks a palette's contrast. |
 | `dk init --look <slug> [--out <dir>] [--custom] [--tailwind]` | `lib/init.mjs` | Writes `tokens.css` (the look's tokens, light and dark) and `base.css` (from `assets/base.css`) into the project, prints the font `<link>` tags and records the look in the history. `--tailwind` also prints a Tailwind v4 `@theme` block mapping the tokens. |
 | `dk check <paths> [options]` | `lib/check/index.mjs` + `lib/check/rules/*.mjs` | The static checks in `docs/checks.md` (groups T, F, M, L, A, C, I, S). |
 | `dk shots <file\|folder\|url> [--out <dir>] [--pages a.html,b.html] [--dark]` | `lib/shots.mjs` (uses `lib/browser.mjs`, `lib/serve.mjs`) | Screenshots (plus screen-sized pieces of long pages) and the R checks; `--dark` asks for the dark colour scheme. |
