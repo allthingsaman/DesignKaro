@@ -1,0 +1,275 @@
+/* Frame & Motion 2027 · the site's own styles, on top of tokens.css and base.css.
+   Values come from tokens.css; decisions are written down in .designkaro/system.md. */
+
+/* ---------- Header ---------- */
+.site-header { border-bottom: var(--rule) solid var(--line); }
+.site-header__inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "mark action" "nav nav";
+  align-items: center;
+  gap: var(--space-xs) var(--space-l);
+  padding-block: var(--space-s);
+}
+.wordmark {
+  grid-area: mark;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1;
+  text-decoration: none;
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+}
+.site-nav { grid-area: nav; }
+.site-nav ul { display: flex; gap: var(--space-l); }
+.site-nav a {
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  color: var(--text-2); text-decoration: none;
+}
+.site-nav a:hover { color: var(--accent); }
+.site-header__action { grid-area: action; }
+
+@media (min-width: 40rem) {
+  .site-header__inner {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "mark nav action";
+    min-height: 4.5rem;
+  }
+  .site-nav ul { justify-content: flex-end; gap: var(--space-xl); }
+}
+
+/* SplitText's line masks are one line box tall; at this tight leading Gloock's descenders (g, y) hang
+   below it and would be cut off. The masks reach 0.15em further down without moving anything. */
+:where(.hero__title, [data-title-reveal]) .line-mask { padding-bottom: 0.15em; margin-bottom: -0.15em; }
+
+/* ---------- Hero: a title card ---------- */
+/* Held back for at most 2 s while GSAP loads (the inline script in <head> adds .motion-wait). */
+html.motion-wait .hero__title, html.motion-wait [data-hero-after] { visibility: hidden; }
+.hero__inner {
+  display: grid;
+  gap: var(--space-xl);
+  padding-block: var(--space-2xl) var(--space-xl);
+}
+.hero__title {
+  font-size: var(--step-6);
+  line-height: 1;
+  text-wrap: wrap;            /* the lines are broken by hand; SplitText keeps them */
+  max-width: none;
+}
+.hero__facts {
+  display: grid;
+  gap: var(--space-s) var(--space-xl);
+  align-items: end;
+}
+.hero__date {
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  max-width: none;
+}
+.hero__place { color: var(--text-2); font-size: var(--step-1); line-height: 1.35; max-width: 22em; }
+.hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-l); }
+.hero__link {
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  color: var(--text);
+}
+
+/* The speakers, set like the billing block at the foot of a film poster */
+.billing {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-m) var(--space-l);
+  padding-top: var(--space-l);
+  border-top: var(--rule) solid var(--line-2);
+}
+.billing li { display: grid; gap: var(--space-3xs); max-width: none; }
+.billing__role { color: var(--text-2); font-size: var(--step--1); }
+.billing__name { font-family: var(--font-display); font-size: var(--step-2); line-height: 1.1; }
+
+@media (min-width: 40rem) {
+  .billing { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 60rem) {
+  .hero__inner { padding-block: var(--space-3xl) var(--space-2xl); gap: var(--space-2xl); }
+  .hero__facts { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .hero__place { padding-bottom: 0.35em; }
+  .billing { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* ---------- Programme ---------- */
+/* Without motion (no JavaScript, reduced motion, phones) it is a ruled call sheet, day by day. */
+.programme__pane { padding-block: calc(var(--section) / 2); }
+.programme__head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: var(--space-xs) var(--space-xl);
+  margin-bottom: var(--space-2xl);
+}
+.programme__note { color: var(--text-2); }
+
+.programme__days { display: grid; gap: var(--space-3xl) var(--space-xl); }
+.day__name {
+  font-size: var(--step-2);
+  padding-bottom: var(--space-s);
+  border-bottom: var(--rule) solid var(--line-2);
+}
+.shot {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr);
+  column-gap: var(--space-m);
+  padding-block: var(--space-m);
+  border-bottom: var(--rule) solid var(--line);
+  max-width: none;
+}
+.shot__time {
+  grid-row: span 2;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--accent);
+}
+.shot__title { font-size: var(--step-2); line-height: 1.15; }
+.shot__who { color: var(--text-2); margin-top: var(--space-2xs); }
+
+@media (min-width: 60rem) {
+  .programme__days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* With motion, 40rem and wider: the sequence. js/motion.js adds .is-sequenced and pins the section;
+   one session at a time fills the viewer while a playhead steps along the time ruler. */
+.programme.is-sequenced .programme__pane {
+  height: 100svh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-xl);
+  padding-block: var(--space-2xl);
+}
+.programme.is-sequenced .programme__head { margin-bottom: 0; align-items: baseline; }
+.programme.is-sequenced .programme__head h2 { font-size: var(--step-3); }
+.programme.is-sequenced .programme__days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.programme.is-sequenced .day {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-l);
+}
+.programme.is-sequenced .day__name {
+  border-bottom: 0; padding-bottom: 0;
+  font-family: var(--font-body); font-size: var(--step-1); color: var(--text-2);
+}
+.programme.is-sequenced .shots { display: grid; align-items: center; }
+.programme.is-sequenced .shot {
+  grid-area: 1 / 1;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  align-items: end;
+  column-gap: var(--space-xl);
+  border: 0;
+  padding: 0;
+}
+.programme.is-sequenced .shot__time {
+  grid-column: 1 / span 4;
+  grid-row: 1 / span 2;
+  font-size: var(--step-6);
+  line-height: 0.8;
+  color: var(--text);
+}
+.programme.is-sequenced .shot__title { grid-column: 5 / -1; font-size: var(--step-4); line-height: 1.05; }
+.programme.is-sequenced .shot__who { grid-column: 5 / -1; font-size: var(--step-1); margin-top: var(--space-s); }
+@media (max-width: 59.99rem) {
+  /* Narrow tablets: the time sits above the title instead of beside it. */
+  .programme.is-sequenced .shot__time { grid-column: 1 / -1; grid-row: auto; margin-bottom: var(--space-m); }
+  .programme.is-sequenced .shot__title, .programme.is-sequenced .shot__who { grid-column: 1 / -1; }
+}
+
+/* The time ruler, like the timeline of an edit: drawn by js/motion.js for the eye only (aria-hidden);
+   the list above is the content. One hour scale, a track per day, a marker at each start time, and a
+   playhead across both days. Start times only: end times are not known, so no blocks with lengths. */
+.ruler { --label: 4.5rem; position: relative; display: grid; gap: var(--space-xs); }
+.ruler__scale, .ruler__row { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); align-items: end; column-gap: var(--space-m); }
+.ruler__scale .ruler__track { height: 1.25rem; border: 0; background: none; }
+.ruler__day { color: var(--text-2); font-size: var(--step--1); line-height: 1; }
+.ruler__track {
+  position: relative; height: 1.75rem;
+  border-bottom: var(--rule) solid var(--line-2);
+  background: repeating-linear-gradient(to right, var(--line-2) 0 1px, transparent 1px 6.25%) left bottom / 100% 0.375rem no-repeat;
+}
+.ruler__hour {
+  position: absolute; bottom: 0; left: var(--at); transform: translateX(-50%);
+  color: var(--text-3); font-size: var(--step--1); line-height: 1; font-variant-numeric: tabular-nums;
+}
+.ruler__mark {
+  position: absolute; bottom: 0.5rem; left: var(--at);
+  width: 0.625rem; height: 0.625rem; margin-left: -0.3125rem;
+  background: var(--line-2);
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+.ruler__mark.is-done { background: var(--text-3); }
+.ruler__mark.is-current { background: var(--accent); }
+.ruler__playhead {
+  position: absolute; top: calc(1.25rem + var(--space-xs)); bottom: 0; left: calc(var(--label) + var(--space-m)); right: 0;
+  pointer-events: none;
+}
+.ruler__head { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--accent); }
+
+/* ---------- Tickets ---------- */
+.tickets__inner { display: grid; gap: var(--space-2xl); }
+.tickets__head { display: grid; gap: var(--space-m); }
+.tickets__head p { color: var(--text-2); }
+.tickets__head a { color: var(--on-band); }
+.tickets__table th, .tickets__table td { border-color: color-mix(in oklch, var(--on-band) 22%, var(--band)); vertical-align: baseline; }
+.tickets__table thead th { color: var(--text-2); font-weight: var(--weight-body); font-size: var(--step--1); }
+.tickets__table tbody th { font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--step-3); line-height: 1.1; }
+.tickets__table tbody td { padding-block: var(--space-l); }
+.tickets__table tbody th { padding-block: var(--space-l); }
+.tickets__price-head, .tickets__price { text-align: end; }
+.tickets__price { font-family: var(--font-display); font-size: var(--step-3); white-space: nowrap; }
+.tickets__buy { text-align: end; width: 1%; padding-right: 0; }
+.tickets__buy .btn { white-space: nowrap; }
+
+@media (max-width: 47.99rem) {
+  /* Phones: each ticket becomes a small block, so nothing scrolls sideways. */
+  .tickets__table thead { display: none; }   /* each row says what it is: name, includes, price, buy */
+  .tickets__table, .tickets__table tbody, .tickets__table tr, .tickets__table th, .tickets__table td { display: block; }
+  .tickets__table tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs) var(--space-m);
+    padding-block: var(--space-l);
+    border-bottom: var(--rule) solid color-mix(in oklch, var(--on-band) 22%, var(--band));
+  }
+  .tickets__table tbody th, .tickets__table tbody td { border: 0; padding: 0; }
+  .tickets__table tbody th { grid-column: 1; }
+  .tickets__price { grid-column: 2; grid-row: 1; }
+  .tickets__table td:nth-child(2) { grid-column: 1 / -1; color: var(--text-2); }
+  .tickets__buy { grid-column: 1 / -1; width: auto; text-align: start; }
+}
+
+/* ---------- Venue ---------- */
+.venue__inner { display: grid; gap: var(--space-2xl); align-items: start; }
+.venue__text { display: grid; gap: var(--space-m); align-content: start; }
+.venue__address { font-family: var(--font-display); font-size: var(--step-2); line-height: 1.1; }
+.venue__travel { color: var(--text-2); font-size: var(--step-1); }
+.venue__map { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+@media (min-width: 60rem) {
+  .venue__inner { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-xl); }
+  .venue__text { grid-column: 1 / span 5; }
+  .venue__photo { grid-column: 6 / -1; }
+}
+
+/* ---------- Write to us, footer ---------- */
+.write { border-top: var(--rule) solid var(--line); }
+.write__title { font-size: var(--step-2); color: var(--text-2); font-family: var(--font-body); }
+.write__mail { font-family: var(--font-display); font-size: var(--step-4); line-height: 1.1; max-width: none; }
+.write__mail a { text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
+
+.site-footer { border-top: var(--rule) solid var(--line); color: var(--text-2); font-size: var(--step--1); }
+.site-footer__inner { display: grid; gap: var(--space-m); padding-block: var(--space-xl); }
+.site-footer__name { font-family: var(--font-display); font-size: var(--step-1); color: var(--text); }
+.site-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+@media (min-width: 40rem) {
+  .site-footer__inner { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+}
+
+/* base.css turns on smooth scrolling for in-page links; with GSAP pinning and snapping the programme
+   it fights ScrollTrigger's own scrolling (gsap.md § Performance), so it is off while motion runs. */
+html.motion:focus-within { scroll-behavior: auto; }

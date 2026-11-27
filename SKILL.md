@@ -131,7 +131,9 @@ Then build, unless the user asked to see the plan first. They can redirect at an
    errors, tap targets), saved in `<site>/.designkaro/shots/<page>/`. **Open the screenshots and look at
    them** with a designer's eye: hierarchy, spacing, alignment, crop, rhythm, what feels generic. Long
    pages also come as screen-sized pieces (`desktop-1.png`, `phone-1.png`…): read those, not the tall
-   full-page files. A site with a dark version: run it again with `--dark`. Fix what you see.
+   full-page files. A site with a dark version: run it again with `--dark`. Pinned or scrubbed sections can
+   be caught mid-fade in the pieces: judge those from a settled screenshot. Fix what you see; a browser
+   (R) finding that stays cannot carry a `dk-allow`: explain it at hand-over.
 3. For a whole site, ask a fresh helper for a review with [`references/review.md`](references/review.md)
    (it sees only the screenshots and the brief) and act on its verdict.
 

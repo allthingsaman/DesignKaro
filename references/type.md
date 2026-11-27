@@ -40,7 +40,8 @@ ratio on phones, a larger one on desktop). Use it, do not invent sizes.
 
 - `--step--1` captions, labels, legal · `--step-0` body · `--step-1` lead text, small headings ·
   `--step-2` h3 · `--step-3` large h3 / small h2 · `--step-4` h2 · `--step-5` h1 · `--step-6` one hero
-  display line per site, at most, and only for 1 to 5 words; a full-sentence hero uses `--step-5`.
+  display line per site, at most: short lines (about 5 words per line, 3 lines at most, broken by hand
+  at natural pauses); a longer sentence hero uses `--step-5`.
 - One display size per page used once; most section heads at `--step-4` or `--step-3`.
 - Contrast by extremes: a light display (300 to 400) beside regular text, or a heavy display (700 to
   800) beside light text. Three weights across the site at most.

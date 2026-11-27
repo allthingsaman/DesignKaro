@@ -1,7 +1,7 @@
 // dk init --look <slug> [--out <dir>] [--both] [--tailwind] [--force]
 // Writes tokens.css (the look as CSS custom properties) and base.css (the floor) into a project.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { join, resolve, relative, sep } from 'node:path';
+import { join, resolve, relative, sep, dirname, basename } from 'node:path';
 import { parseArgs, c, fail, SKILL_DIR } from './util.mjs';
 import { loadLooks, findLook, remember } from './looks.mjs';
 import { oklchToHex } from './colour.mjs';
@@ -110,6 +110,18 @@ export function tailwindTheme(look) {
   return `@theme inline {\n${map}\n  --font-display: var(--font-display);\n  --font-body: var(--font-body);\n  --radius-sm: var(--radius-1);\n  --radius-md: var(--radius-2);\n  --radius-lg: var(--radius-3);\n}\n`;
 }
 
+// The site's own folder, whatever folder dk runs in: the nearest of --out and the two folders above it
+// that holds index.html, package.json or .designkaro/; else the parent of a css/styles folder; else --out.
+export function siteRootOf(out) {
+  let d = out;
+  for (let i = 0; i < 3; i++) {
+    if (['index.html', 'package.json', '.designkaro'].some((n) => existsSync(join(d, n)))) return d;
+    if (dirname(d) === d) break;
+    d = dirname(d);
+  }
+  return /^(css|styles?|assets|static|public)$/i.test(basename(out)) ? dirname(out) : out;
+}
+
 const USAGE = `dk init --look <slug> [--out <folder>] [--both] [--tailwind] [--force]
 
   Writes tokens.css (the look's colours, fonts, sizes, spacing and timing) and base.css (the floor)
@@ -142,9 +154,10 @@ export async function run(argv) {
   }
   const url = googleUrl(look);
   const theme = oklchToHex(look.light.bg);
-  // Paths as seen from the folder dk was run in (where the pages usually are).
-  const rel = (name) => (relative(process.cwd(), join(out, name)) || name).split(sep).join('/');
-  console.log(`\nPut these in the <head> of every page in ${process.cwd()} (adjust the paths for pages in sub-folders), in this order:\n`);
+  // Paths as seen from the site's own folder (where its pages are).
+  const root = siteRootOf(out);
+  const rel = (name) => (relative(root, join(out, name)) || name).split(sep).join('/');
+  console.log(`\nPut these in the <head> of every page in ${root} (adjust the paths for pages in sub-folders), in this order:\n`);
   if (url) {
     console.log('<link rel="preconnect" href="https://fonts.googleapis.com">');
     console.log('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
@@ -154,6 +167,6 @@ export async function run(argv) {
   console.log(`<meta name="theme-color" content="${theme}">`);
   if (args.tailwind) console.log('\nTailwind v4 (in your main CSS, after @import "tailwindcss"):\n\n' + tailwindTheme(look));
   if (look.fonts.display.family === 'Rozha One' || look.slug === 'saffron') console.log(c.dim('\nThis look sets Hindi (Devanagari) as well as English: write lang="hi" on Hindi passages.'));
-  if (!args['no-history']) remember(look.slug, process.cwd());
+  if (!args['no-history']) remember(look.slug, root);
   return 0;
 }

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frame &amp; Motion 2027 · 13–14 March, Dockyard Hall, Mumbai</title>
+  <meta name="description" content="Frame &amp; Motion 2027: two days about motion design and filmmaking, 13 and 14 March 2027 at Dockyard Hall, Mazgaon, Mumbai. Programme, tickets and venue.">
+  <meta name="theme-color" content="#100c0a">
+  <script>
+    // The headline is revealed by js/motion.js once GSAP has loaded. Until then (2 s at most) it is held
+    // back, so it is not drawn once, hidden and drawn again. No JavaScript, reduced motion or a slow or
+    // blocked CDN: it shows as written.
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("motion-wait");
+      setTimeout(() => document.documentElement.classList.remove("motion-wait"), 2000);
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/SplitText.min.js" defer></script>
+  <script src="js/motion.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="wordmark" href="#top">Frame &amp; Motion</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul role="list">
+          <li><a href="#programme">Programme</a></li>
+          <li><a href="#venue">Venue</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--quiet site-header__action" href="#tickets">Get tickets</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__inner">
+        <h1 class="hero__title" id="hero-title">Two days about<br> motion design<br> and filmmaking.</h1>
+
+        <div class="hero__facts" data-hero-after>
+          <p class="hero__date">
+            <time datetime="2027-03-13">13</time>–<time datetime="2027-03-14">14</time>&nbsp;March 2027
+          </p>
+          <p class="hero__place">Saturday and Sunday<br> Dockyard Hall, Mazgaon, Mumbai</p>
+          <p class="hero__actions">
+            <a class="btn" href="#tickets">Get tickets</a>
+            <a class="hero__link" href="#programme">See the programme</a>
+          </p>
+        </div>
+
+        <ul class="billing" role="list" aria-label="Speakers" data-hero-after>
+          <li><span class="billing__role">Film editor</span> <span class="billing__name">Anya Rao</span></li>
+          <li><span class="billing__role">Motion designer</span> <span class="billing__name">Kabir Shah</span></li>
+          <li><span class="billing__role">Director</span> <span class="billing__name">Ira Menon</span></li>
+          <li><span class="billing__role">Colourist</span> <span class="billing__name">Dev Malhotra</span></li>
+          <li><span class="billing__role">Animator</span> <span class="billing__name">Sana Q.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="programme" id="programme" aria-labelledby="programme-title">
+      <div class="container programme__pane">
+        <div class="programme__head">
+          <h2 id="programme-title">Programme</h2>
+          <p class="programme__note">Start times, Mumbai time.</p>
+        </div>
+
+        <div class="programme__days">
+          <section class="day" aria-labelledby="day-1">
+            <h3 class="day__name" id="day-1">Day 1 · <time datetime="2027-03-13">Saturday 13 March</time></h3>
+            <ol class="shots" role="list">
+              <li class="shot">
+                <time class="shot__time" datetime="2027-03-13T10:00+05:30">10:00</time>
+                <h4 class="shot__title">Opening</h4>
+              </li>
+              <li class="shot">
+                <time class="shot__time" datetime="2027-03-13T10:30+05:30">10:30</time>
+                <h4 class="shot__title">Cutting on the beat</h4>
+                <p class="shot__who">Anya Rao, film editor</p>
+              </li>
+              <li class="shot">
+                <time class="shot__time" datetime="2027-03-13T12:00+05:30">12:00</time>
+                <h4 class="shot__title">Type that moves</h4>
+                <p class="shot__who">Kabir Shah, motion designer</p>
+              </li>
+              <li class="shot">
+                <time class="shot__time" datetime="2027-03-13T14:30+05:30">14:30</time>
+                <h4 class="shot__title">Making the title sequence for Lal&nbsp;Mitti</h4>
+                <p class="shot__who">Ira Menon, director</p>
+              </li>
+              <li class="shot">
+                <time class="shot__time" datetime="2027-03-13T16:30+05:30">16:30</time>
+                <h4 class="shot__title">Screening night</h4>
+              </li>
+            </ol>
+          </section>
+
+          <section class="day" aria-labelledby="day-2">
+            <h3 class="day__name" id="day-2">Day 2 · <time datetime="2027-03-14">Sunday 14 March</time></h3>
+            <ol class="shots" role="list">
+              <li class="shot">
+                <time class="shot__time" datetime="2027-03-14T10:00+05:30">10:00</time>
+                <h4 class="shot__title">Colour in the edit</h4>
+                <p class="shot__who">Dev Malhotra, colourist</p>
+              </li>
+              <li class="shot">
+                <time class="shot__time" datetime="2027-03-14T11:30+05:30">11:30</time>
+                <h4 class="shot__title">Rigging for small studios</h4>
+                <p class="shot__who">Sana Q., animator</p>
+              </li>
+              <li class="shot">
+                <time class="shot__time" datetime="2027-03-14T14:00+05:30">14:00</time>
+                <h4 class="shot__title">Workshops</h4>
+                <p class="shot__who">Limited seats</p>
+              </li>
+              <li class="shot">
+                <time class="shot__time" datetime="2027-03-14T17:00+05:30">17:00</time>
+                <h4 class="shot__title">Closing</h4>
+              </li>
+            </ol>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="tickets section band" id="tickets" aria-labelledby="tickets-title">
+      <div class="container tickets__inner">
+        <div class="tickets__head">
+          <h2 id="tickets-title" data-title-reveal>Tickets</h2>
+          <p>Questions about tickets: <a href="mailto:hello@framemotion.in">hello@framemotion.in</a></p>
+        </div>
+        <table class="tickets__table">
+          <caption class="visually-hidden">Ticket prices for Frame &amp; Motion 2027</caption>
+          <thead>
+            <tr>
+              <th scope="col">Ticket</th>
+              <th scope="col">Includes</th>
+              <th scope="col" class="tickets__price-head">Price</th>
+              <th scope="col"><span class="visually-hidden">Buy</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Student</th>
+              <td><span data-slot="what the Student ticket includes: one day or both, the screening night, proof of student status">To be confirmed</span></td>
+              <td class="tickets__price">₹2,500</td>
+              <td class="tickets__buy"><a class="btn btn--quiet" data-slot="link to buy the Student ticket">Buy<span class="visually-hidden"> a Student ticket</span></a></td>
+            </tr>
+            <tr>
+              <th scope="row">Standard</th>
+              <td><span data-slot="what the Standard ticket includes: one day or both, the screening night">To be confirmed</span></td>
+              <td class="tickets__price">₹4,500</td>
+              <td class="tickets__buy"><a class="btn btn--quiet" data-slot="link to buy the Standard ticket">Buy<span class="visually-hidden"> a Standard ticket</span></a></td>
+            </tr>
+            <tr>
+              <th scope="row">Two days + workshop</th>
+              <td>Both days and a workshop seat (Sunday, 14:00; seats are limited)</td>
+              <td class="tickets__price">₹7,500</td>
+              <td class="tickets__buy"><a class="btn btn--quiet" data-slot="link to buy the Two days + workshop ticket">Buy<span class="visually-hidden"> a Two days + workshop ticket</span></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="venue section" id="venue" aria-labelledby="venue-title">
+      <div class="container venue__inner">
+        <div class="venue__text">
+          <h2 id="venue-title" data-title-reveal>Dockyard Hall</h2>
+          <p class="venue__address">Mazgaon, Mumbai</p>
+          <p class="venue__travel">10 minutes from Dockyard&nbsp;Road station.</p>
+          <p><a class="venue__map" data-slot="map link for Dockyard Hall (Google Maps or similar)">Open the map</a></p>
+        </div>
+        <figure class="venue__photo" data-slot="Photo of Dockyard Hall: the hall set up for talks, or the entrance at dusk; 3:2, at least 2400 × 1600 px" style="aspect-ratio: 3 / 2"></figure>
+      </div>
+    </section>
+
+    <section class="write section" aria-labelledby="write-title">
+      <div class="container">
+        <h2 class="write__title" id="write-title">Write to us</h2>
+        <p class="write__mail"><a href="mailto:hello@framemotion.in">hello@<wbr>framemotion.in</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p class="site-footer__name">Frame &amp; Motion 2027</p>
+      <p>13–14 March 2027<br> Dockyard Hall, Mazgaon, Mumbai</p>
+      <p><a href="mailto:hello@framemotion.in">hello@framemotion.in</a></p>
+    </div>
+  </footer>
+</body>
+</html>

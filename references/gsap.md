@@ -56,6 +56,27 @@ Because `.motion` is added by this file, after GSAP loaded, a blocked CDN leaves
 Under reduced motion nothing runs and the CSS end state shows. Never hide content with `gsap.set()` or a
 top-level `gsap.from()` outside this block.
 
+**The hero headline without a flash.** The browser paints the page before deferred scripts run, so a
+headline that GSAP then hides and reveals shows, vanishes and replays. Hold only that headline back,
+briefly, from the `<head>`, and let the motion script release it:
+
+```html
+<script>
+  // Hide the hero headline until motion.js has split it; never under reduced motion, never over 2 s.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('motion-wait');
+    setTimeout(() => document.documentElement.classList.remove('motion-wait'), 2000);
+  }
+</script>
+```
+```css
+html.motion-wait .hero h1 { visibility: hidden; }
+```
+In `motion.js`, check at the start whether the guard already let go (`const late =
+!document.documentElement.classList.contains('motion-wait')`); if it did, skip the intro rather than
+replay it. Otherwise remove `motion-wait` inside `onSplit`, right after creating the tween, and give that
+tween `lazy: false`. With a blocked CDN the headline appears after 2 seconds.
+
 ## Defaults that look made by hand
 
 - Durations 0.12 / 0.22 / 0.42 s for small, medium and large moves; 0.6 to 0.8 s for a reveal including
@@ -73,13 +94,22 @@ top-level `gsap.from()` outside this block.
 **1. Masked line reveal** (the hero headline or one statement; the page's main reveal):
 ```js
 SplitText.create(".hero h1", {
-  type: "lines", mask: "lines", autoSplit: true,
-  onSplit: (self) => gsap.from(self.lines, { yPercent: 100, duration: 0.7, stagger: 0.07, ease: "expo.out" }),
+  type: "lines", mask: "lines", linesClass: "line", autoSplit: true,
+  onSplit: (self) => {
+    const tween = gsap.from(self.lines, { yPercent: 115, duration: 0.7, stagger: 0.07, ease: "expo.out", lazy: false });
+    document.documentElement.classList.remove("motion-wait");     // see "without a flash" above
+    return tween;
+  },
 });
+```
+```css
+/* Each mask is one line box tall; at display leading it cuts the descenders of g, y, p. Give it room. */
+.hero h1 .line-mask { padding-bottom: 0.15em; margin-bottom: -0.15em; }
 ```
 Return the tween from `onSplit` so it re-syncs when fonts load or the width changes. SplitText adds the
 right ARIA by itself (`aria: "auto"`). Turn off `text-wrap: balance` on that heading (`text-wrap: wrap`)
-and break lines with a `<br>` at the natural pause instead.
+and break lines with a `<br>` at the natural pause instead. Check the last frame of the reveal in a
+screenshot: no letter may be clipped.
 
 **2. Pinned chapter** (a real sequence; the site's one scroll story; 40rem and wider):
 ```js
@@ -87,14 +117,26 @@ mm.add("(prefers-reduced-motion: no-preference) and (min-width: 40rem)", () => {
   const steps = gsap.utils.toArray(".chapter__step");
   const tl = gsap.timeline({
     defaults: { ease: "none" },
-    scrollTrigger: { trigger: ".chapter", start: "top top", end: () => "+=" + innerHeight * steps.length * 0.8,
-      pin: true, scrub: 0.5, snap: { snapTo: "labels", duration: { min: 0.2, max: 0.5 } }, invalidateOnRefresh: true },
+    scrollTrigger: { trigger: ".chapter", start: "top top", end: () => "+=" + innerHeight * steps.length,
+      pin: true, scrub: 0.5, refreshPriority: 1, invalidateOnRefresh: true,
+      snap: { snapTo: "labelsDirectional", inertia: false, duration: { min: 0.2, max: 0.5 } } },
   });
-  steps.forEach((el, i) => tl.addLabel("s" + i).from(el, { autoAlpha: 0.2, y: 12 }, ">"));
+  steps.forEach((el, i) => tl.addLabel("s" + i).from(el, { opacity: 0.2, y: 12 }, ">"));
 });
 ```
+These settings were measured with real wheel and keyboard input: `"labels"` snaps a slow scroller back
+to the step it left (they never get past step one), snap inertia overshoots so Page Down skips steps,
+and less than one screen of scroll per step is shorter than Chrome's Page Down (87.5% of the screen). With
+`labelsDirectional`, `inertia: false` and one screen per step, Page Down, Space, the arrow keys and every
+wheel gesture move exactly one step.
+
 Animate the children, never the pinned element itself. Put the ScrollTrigger on the timeline, never on
-tweens inside it. Create ScrollTriggers in page order.
+tweens inside it. Create ScrollTriggers in page order; when `matchMedia` rebuilds a pin after a resize,
+`refreshPriority: 1` on the pin keeps the triggers after it in the right place. For a "one at a time"
+viewer (each step replaces the last), fade with `opacity`, not `autoAlpha`: `autoAlpha: 0` sets
+`visibility: hidden`, which hides the other steps from screen readers. Keep the sequence short (a pinned
+section of more than six or seven screens is tiring) and give a way past it (a link to the next section).
+`dk shots` pieces can catch a pinned section mid-fade: judge those parts from settled screenshots.
 
 **3. Flip a layout change** (filter, sort, grid ↔ list):
 ```js
@@ -144,7 +186,8 @@ Never ScrollSmoother or Locomotive Scroll: they move the whole page with transfo
 - Animate `x`, `y`, `yPercent`, `scale`, `rotation`, `autoAlpha`; never layout properties.
 - `quickTo` for pointer-driven values, never a new tween on every `pointermove`.
 - Grids of reveals: `ScrollTrigger.batch` with `once: true`.
-- No `scroll-behavior: smooth` and no `content-visibility: auto` near ScrollTriggers.
+- No `scroll-behavior: smooth` and no `content-visibility: auto` near ScrollTriggers (`base.css` sets
+  none; do not add it on a GSAP page).
 - `ScrollTrigger.config({ ignoreMobileResize: true })` so the phone address bar does not re-layout.
 - Remove `markers: true` and never ship GSDevTools (`dk check` M5).
 - Single-page apps: `mm.revert()` (or `useGSAP` scope cleanup) on route change.

@@ -377,6 +377,7 @@ export function pageLib() {
         const s = cs(el);
         if (/(auto|scroll)/.test(s.overflowX) || s.textOverflow === 'ellipsis') continue;
         if (s.visibility !== 'visible' || op(el) < 0.1) continue;
+        if (clippedAway(el, el.getBoundingClientRect())) continue; // screen-reader-only text (1px, clipped)
         let scroller = false;
         for (let a = el.parentElement; a && a !== D.body; a = a.parentElement) if (/(auto|scroll)/.test(cs(a).overflowX)) { scroller = true; break; }
         if (scroller) continue;

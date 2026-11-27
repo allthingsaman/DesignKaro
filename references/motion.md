@@ -18,9 +18,10 @@ in `.designkaro/system.md` (`motion: quiet`) and read by `dk check`.
 
 Start from the look card's level (most looks are quiet; Ledger, Monograph and Linen are still; Night is
 cinematic). Go one level up only when the user asks for animation, "premium", "scroll story", "like an
-award site"; one level down when they ask for calm. On phones,
-drop one level (cinematic keeps its scroll story only if it is the footage engine; pinned GSAP chapters
-become plain stacked sections under 40rem).
+award site"; one level down when they ask for calm. On phones (under 40rem): cinematic keeps its hero
+entrance and its short reveals, but pinned and scrubbed GSAP chapters become plain stacked sections;
+scrubbed footage keeps its phone version. The quiet rule "nothing in the first screen is revealed" does
+not bind a cinematic hero headline, which uses the flash-free recipe in `gsap.md`.
 
 ## Timing and easing (tokens)
 
@@ -126,6 +127,12 @@ Without support the section shows all steps; under 40rem drop the extra height (
   @keyframes unveil { from { clip-path: inset(12% 0 0 0); transform: scale(1.04); } }
 } }
 ```
+
+## Smooth jumps to anchors (optional)
+
+`base.css` leaves scrolling to the browser. On a page without GSAP, smooth jumps to in-page links are
+fine: `@media (prefers-reduced-motion: no-preference) { html:focus-within { scroll-behavior: smooth; } }`.
+Never on a page with ScrollTrigger.
 
 ## Quiet level: a header that steps aside
 

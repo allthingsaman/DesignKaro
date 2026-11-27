@@ -1,0 +1,74 @@
+/* DesignKaro · look: night (Night) · 2026-11-27
+   Dark luxury and culture: warm black, warm white type, brass hairlines, a high-contrast serif, photography with real light.
+   Change the site's colours and fonts here, and only here. */
+
+:root {
+  --scheme: dark;
+  --bg: oklch(16% 0.008 60);
+  --bg-2: oklch(20% 0.009 60);
+  --bg-3: oklch(24% 0.01 60);
+  --text: oklch(92% 0.012 85);
+  --text-2: oklch(79% 0.012 85);
+  --text-3: oklch(68% 0.012 80);
+  --line: oklch(29% 0.01 60);
+  --line-2: oklch(52% 0.03 75);
+  --accent: oklch(76% 0.09 80);
+  --on-accent: oklch(18% 0.01 60);
+  --band: oklch(23% 0.04 25);
+  --on-band: oklch(92% 0.012 85);
+  --focus: var(--accent);
+
+  --font-display: 'Gloock', 'Bodoni 72', Didot, Georgia, serif;
+  --font-body: 'Hanken Grotesk', system-ui, 'Segoe UI', sans-serif;
+  --font-ui: 'Hanken Grotesk', system-ui, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --weight-display: 400;
+  --weight-body: 400;
+  --weight-strong: 500;
+
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: clamp(1.275rem, 1.1992rem + 0.337vw, 1.5024rem);
+  --step-2: clamp(1.53rem, 1.3319rem + 0.881vw, 2.1244rem);
+  --step-3: clamp(1.836rem, 1.4467rem + 1.73vw, 3.0038rem);
+  --step-4: clamp(2.2032rem, 1.5218rem + 3.028vw, 4.2474rem);
+  --step-5: clamp(2.4437rem, 1.2564rem + 5.277vw, 6.0059rem);
+  --step-6: clamp(2.7625rem, 0.8526rem + 8.489vw, 8.4923rem);
+  --leading-body: 1.6;
+  --leading-display: 1.05;
+  --leading-tight: 1.2;
+  --tracking-display: -0.01em;
+  --measure: 29.5em;  /* about 66 characters of this look's text face */
+
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-s: 0.75rem;
+  --space-m: 1rem;
+  --space-l: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
+  --space-5xl: 8rem;
+  --section: clamp(4rem, 2.3333rem + 7.407vw, 9rem);
+  --gutter: clamp(1rem, 0.3333rem + 2.963vw, 3rem);
+  --container: 80rem;
+
+  --radius-1: 0;
+  --radius-2: 0.125rem;
+  --radius-3: 0.125rem;
+  --shadow: none;
+  --rule: 1px;
+
+  --dur-1: 120ms;  /* press, tick, colour */
+  --dur-2: 220ms;  /* hover, menu, tooltip */
+  --dur-3: 420ms;  /* drawer, modal, accordion */
+  --dur-4: 700ms;  /* an entrance reveal, stagger included */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-heavy: cubic-bezier(0.16, 1, 0.3, 1);  /* big moves: hero, page change */
+
+  --z-raised: 10; --z-sticky: 100; --z-overlay: 200; --z-modal: 300; --z-toast: 400;
+}

@@ -47,7 +47,9 @@ h3 { font-size: var(--step-2); line-height: var(--leading-tight); }
 h4 { font-size: var(--step-1); line-height: var(--leading-tight); }
 
 p, li, dd, blockquote, figcaption { text-wrap: pretty; }
-p, li, dd, blockquote { max-width: var(--measure); }
+/* Reading width for running text. List items used as grid cells are not capped; a text list inside
+   an article gets the measure from its container. */
+:where(p, dd, blockquote) { max-width: var(--measure); }
 strong, b { font-weight: var(--weight-strong); }
 small, figcaption, .caption { font-size: var(--step--1); color: var(--text-2); }
 
@@ -134,10 +136,6 @@ hr { border: 0; border-top: var(--rule) solid var(--line); margin: 0; }
   opacity: 1; transform: none;
   transition: opacity var(--dur-4) var(--ease-out), transform var(--dur-4) var(--ease-out);
   transition-delay: calc(var(--i, 0) * 60ms);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html:focus-within { scroll-behavior: smooth; }
 }
 
 /* Motion off: CSS animation and transitions end at once. (Script-driven motion must check this itself.) */

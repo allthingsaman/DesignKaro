@@ -127,9 +127,11 @@ async function pieces(page, shot, prefix, height, notes, max = 16) {
   const n = Math.min(max, all);
   if (n < 2) return;
   if (all > max) notes.push(`${prefix}: ${max} of ${all} screen-sized pieces saved; the rest of the page is only in ${prefix}-full.png`);
+  // Scroll-driven sections (GSAP ScrollTrigger scrub and snap) need time to settle after each jump.
+  const settle = (await page.evaluate('typeof window.ScrollTrigger !== "undefined"').catch(() => false)) ? 1100 : 250;
   for (let i = 0; i < n; i++) {
     await page.scrollTo(i * height);
-    await sleep(250);
+    await sleep(settle);
     await shot(page, `${prefix}-${i + 1}.png`, false);
   }
   await page.scrollTo(0);

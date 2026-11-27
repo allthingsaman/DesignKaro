@@ -1,12 +1,12 @@
 // Looks: every palette passes WCAG AA, every look is complete, suggest and init behave.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { loadLooks, suggest, paletteFromCss } from '../scripts/lib/looks.mjs';
-import { tokensCss, typeScale, googleUrl } from '../scripts/lib/init.mjs';
+import { tokensCss, typeScale, googleUrl, siteRootOf } from '../scripts/lib/init.mjs';
 import { auditPalette, contrast, oklchToHex } from '../scripts/lib/colour.mjs';
 
 const looks = loadLooks();
@@ -75,6 +75,19 @@ test('the two largest steps are capped on phones so a long word fits 360px', () 
   const phoneMin = (v) => Number(/clamp\(([\d.]+)rem/.exec(v)[1]) * 16;
   assert.ok(phoneMin(s[6]) <= 19 * 2.6 + 0.01);
   assert.ok(phoneMin(s[5]) <= 19 * 2.3 + 0.01);
+});
+
+test('the feel the user names outweighs the kind of site', () => {
+  assert.equal(suggest(looks, 'conference about motion design and filmmaking, cinematic and dark')[0].look.slug, 'night');
+});
+
+test('init finds the site folder from a css folder, wherever dk runs', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dk-root-'));
+  try {
+    assert.equal(siteRootOf(join(dir, 'css')), dir);                     // a css folder: its parent
+    writeFileSync(join(dir, 'index.html'), '<!doctype html>');
+    assert.equal(siteRootOf(join(dir, 'assets', 'styles')), dir);         // two levels down, index.html above
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('suggest ignores what the brief says the site does not have', () => {

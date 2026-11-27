@@ -40,7 +40,10 @@ const SYNONYMS = {
   nonprofit: ['ngo', 'charity', 'foundation', 'trust'], writer: ['author', 'essays', 'books', 'poet'],
   creator: ['streaming', 'stream', 'streams', 'youtube', 'videos', 'content', 'vlogger', 'vlog', 'clips', 'shorts', 'reels'],
   gaming: ['games', 'game', 'gta', 'minecraft', 'valorant', 'bgmi', 'fortnite', 'esport'],
+  cinema: ['film', 'films', 'filmmaking', 'filmmaker', 'movie', 'movies', 'screening', 'cinematography'],
 };
+// Words that describe the feel the user wants: when they name one, it counts as much as the kind of site.
+const FEEL = new Set(['dark', 'light', 'minimal', 'bold', 'warm', 'calm', 'luxury', 'cinematic', 'elegant', 'playful', 'technical', 'editorial', 'soft', 'quiet', 'loud', 'classic', 'modern', 'moody', 'bright', 'festive', 'poster', 'premium', 'gentle', 'serious']);
 // 'bakeries' -> 'bakery', 'cafes' -> 'cafe', 'architects' -> 'architect'
 const stem = (w) => (w.endsWith('ies') && w.length > 4 ? w.slice(0, -3) + 'y' : w.endsWith('es') && w.length > 5 && !w.endsWith('ses') ? w.slice(0, -2) : w.endsWith('s') && !w.endsWith('ss') && w.length > 3 ? w.slice(0, -1) : w);
 // Words after "no", "not", "without", "don't have" (up to the next comma or full stop) are left out:
@@ -70,7 +73,7 @@ export function suggest(looks, brief, recent = []) {
       const best = l.bestFor.find((b) => hit(w, b));
       if (best) { score += 3 * weight; why.push(from ? `${w} (from "${from}")` : best); continue; }
       const tag = l.tags.find((t) => hit(w, t));
-      if (tag) { score += 2 * weight; why.push(from ? `${w} (from "${from}")` : tag); continue; }
+      if (tag) { score += (FEEL.has(tag) ? 3 : 2) * weight; why.push(from ? `${w} (from "${from}")` : tag); continue; }
       if (feel.some((f) => hit(w, f))) score += weight;
     }
     const used = recent.indexOf(l.slug);
