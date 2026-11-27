@@ -1,0 +1,32 @@
+/* The look's tokens: every colour, face, size and radius lives here. */
+:root {
+  --paper: #f4f0e8;
+  --paper-raised: #fbf8f2;
+  --ink: #1d1b18;
+  --ink-muted: #5c564d;
+  --line: #d9d1c3;
+  --accent: #7a3e1d;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Source Sans 3", system-ui, sans-serif;
+
+  --step-0: 1.125rem;
+  --step-1: 1.35rem;
+  --step-3: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  --measure: 65ch;
+  --container: 72rem;
+  --radius: 6px;
+  --shadow: 0 1px 2px rgb(29 27 24 / 0.08), 0 4px 12px rgb(29 27 24 / 0.06);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171512;
+    --paper-raised: #201d19;
+    --ink: #eee8dc;
+    --ink-muted: #b3aa9b;
+    --line: #3a352e;
+    --accent: #e0a36f;
+  }
+}

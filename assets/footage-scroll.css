@@ -1,0 +1,188 @@
+/* footage-scroll.css · layout and states for footage-scroll.js (DesignKaro's scrubbed footage).
+
+   Three states:
+   - Plain: no JavaScript, reduced motion, or before the script runs. The parts are stacked, each
+     with its poster picture and its text, fully readable. Join clips and the stage are hidden.
+   - Live (.is-live, added by the engine): a sticky stage shows the footage. On wide screens the
+     text scrolls beside it; on phones and narrow windows (or with data-layout="over") the footage
+     fills the screen and the text scrolls over it on a panel.
+   - The layers inside the stage, one per clip, faded by the engine with opacity only.
+
+   Colours and sizes come from the --footage-* tokens below. Their defaults fall back to the site's
+   DesignKaro tokens (--bg, --text, --focus, --gutter ...) and live in @layer footage, so any
+   --footage-* value set in the site's own CSS wins. */
+
+@layer footage {
+  :root {
+    --footage-bg: var(--bg, Canvas);
+    --footage-bg-2: var(--bg-2, var(--footage-bg));
+    --footage-text: var(--text, CanvasText);
+    --footage-focus: var(--focus, Highlight);
+    --footage-panel: color-mix(in oklab, var(--footage-bg) 92%, transparent);
+    --footage-gap: var(--gutter, clamp(1rem, 4vw, 3rem));
+    --footage-space: var(--space-l, 2rem);
+    --footage-radius: var(--radius-2, 0px);
+    --footage-text-width: 38%;    /* the text column beside the footage on wide screens */
+    --footage-measure: 32rem;     /* the widest a part's text gets */
+    --footage-aspect: 1.7778;     /* the footage's width / height; the engine sets it from the clip */
+    --footage-position: 50% 50%;  /* the point of the picture that stays in view when it is cropped */
+  }
+}
+
+/* ---------- Plain: stacked parts, poster and text ---------- */
+
+.footage { position: relative; }
+.footage > .footage__stage,
+.footage > [data-join] { display: none; }
+
+.footage__part {
+  display: grid;
+  gap: var(--footage-space);
+  align-items: center;
+  padding: var(--footage-space) var(--footage-gap);
+}
+.footage__poster { display: block; margin: 0; }
+.footage__poster img,
+img.footage__poster {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--footage-radius);
+  background: var(--footage-bg-2);
+}
+.footage__text { max-width: var(--footage-measure); }
+.footage__text > * + * { margin-block-start: 0.75em; }
+
+@media (min-width: 56rem) {
+  .footage:not(.is-live) > .footage__part { grid-template-columns: var(--footage-text-width) 1fr; }
+  .footage:not(.is-live) .footage__poster { order: 2; }
+}
+
+/* ---------- Skip link and focus ---------- */
+
+.footage__skip {
+  position: absolute;
+  top: 0;
+  left: var(--footage-gap);
+  z-index: 2;
+  padding: 0.5em 0.75em;
+  background: var(--footage-bg);
+  color: var(--footage-text);
+}
+.footage__skip:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.footage__end { display: block; }
+.footage :focus-visible,
+.footage__end:focus-visible { outline: 2px solid var(--footage-focus); outline-offset: 3px; }
+
+/* ---------- Live: the sticky stage ---------- */
+
+/* The stage is one screen tall and sticks while the parts scroll past. Its negative bottom margin
+   lets the first part start half a screen below the stage's top; the tail after the last part is
+   the same half screen, so the stage stays put for exactly the parts' total length. */
+.footage.is-live { display: block; }
+.footage.is-live::after { content: ""; display: block; height: 50vh; height: 50svh; }
+
+.footage.is-live > .footage__stage {
+  display: grid;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  width: calc(100% - var(--footage-text-width));
+  height: 100vh;
+  height: 100svh;
+  margin: 0 0 -50vh auto;
+  margin-bottom: -50svh;
+  padding: var(--footage-gap) var(--footage-gap) var(--footage-gap) 0;
+}
+.footage.is-live .footage__frame {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, calc((100vh - 2 * var(--footage-gap)) * var(--footage-aspect)));
+  width: min(100%, calc((100svh - 2 * var(--footage-gap)) * var(--footage-aspect)));
+  aspect-ratio: var(--footage-aspect);
+  margin-inline: auto;
+  border-radius: var(--footage-radius);
+  background: var(--footage-bg-2);
+}
+
+/* One layer per clip: the poster underneath, the video on top once it has shown a real frame. */
+.footage__layer { position: absolute; inset: 0; }
+.footage__layer > img,
+.footage__layer > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--footage-position);
+}
+.footage__layer > video { opacity: 0; }
+.footage__layer.is-ready > video { opacity: 1; }
+.footage__layer.is-ready > img { visibility: hidden; }
+
+/* The parts and joins: the engine sets their heights (their scroll lengths). */
+.footage.is-live > .footage__part,
+.footage.is-live > [data-join] {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  margin-block: 0;
+  padding-block: 0;
+}
+.footage.is-live > [data-join] { display: block; }
+.footage.is-live > .footage__part {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: var(--footage-text-width);
+  padding-inline: var(--footage-gap);
+}
+.footage.is-live > .footage__part:focus-within { opacity: 1 !important; }
+
+/* The stage shows the pictures now; the part's own poster stays for screen readers only. */
+.footage.is-live .footage__poster {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Live, footage under the text: phones, narrow windows, data-layout="over" ---------- */
+
+@media (max-width: 56rem), (orientation: portrait) and (pointer: coarse) {
+  .footage.is-live > .footage__stage { width: 100%; padding: 0; }
+  .footage.is-live .footage__frame { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+  .footage.is-live > .footage__part { width: auto; }
+  .footage.is-live .footage__text {
+    padding: var(--footage-space);
+    background: var(--footage-panel);
+    color: var(--footage-text);
+    border-radius: var(--footage-radius);
+  }
+}
+.footage.is-live[data-layout="over"] > .footage__stage { width: 100%; padding: 0; }
+.footage.is-live[data-layout="over"] .footage__frame { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.footage.is-live[data-layout="over"] > .footage__part { width: auto; }
+.footage.is-live[data-layout="over"] .footage__text {
+  padding: var(--footage-space);
+  background: var(--footage-panel);
+  color: var(--footage-text);
+  border-radius: var(--footage-radius);
+}
+
+/* Belt and braces: the engine never loads video under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .footage__layer > video { display: none; }
+}

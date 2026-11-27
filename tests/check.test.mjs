@@ -1,0 +1,933 @@
+// Tests for `dk check` (scripts/lib/check). Run: node --test tests/
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { checkFiles, checkSources, parseFilter, formatText, run } from '../scripts/lib/check/index.mjs';
+import { parseCss } from '../scripts/lib/check/css.mjs';
+import { parseHtml, textBlocks } from '../scripts/lib/check/html.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const FIX = join(HERE, 'fixtures', 'check');
+
+// ---------- helpers ----------
+
+const page = (body = '', head = '') => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A test page</title>
+${head}
+</head>
+<body>
+<main>
+<h1>A test page</h1>
+${body}
+</main>
+</body>
+</html>`;
+
+async function check(sources, opts = {}) {
+  const r = await checkSources(sources, opts);
+  assert.deepEqual(r.errors, [], 'no rule may crash');
+  return r;
+}
+const of = (r, id) => r.findings.filter((f) => f.id === id && !f.allowed);
+async function fires(id, sources, opts) {
+  const r = await check(sources, opts);
+  const f = of(r, id);
+  assert.ok(f.length > 0, `${id} should fire; got ${r.findings.map((x) => x.id).join(' ') || 'nothing'}`);
+  return f;
+}
+async function silent(id, sources, opts) {
+  const r = await check(sources, opts);
+  assert.deepEqual(of(r, id).map((f) => `${f.file}:${f.line} ${f.message}`), [], `${id} should not fire`);
+  return r;
+}
+const lineOf = (text, needle) => text.slice(0, text.indexOf(needle)).split('\n').length;
+
+async function quietly(fn) {
+  const log = console.log, err = console.error;
+  const out = [];
+  console.log = (...a) => out.push(a.join(' '));
+  console.error = (...a) => out.push(a.join(' '));
+  try { return { code: await fn(), out: out.join('\n') }; } finally { console.log = log; console.error = err; }
+}
+
+// ---------- the fixtures ----------
+
+describe('fixtures', () => {
+  test('the slop page triggers most checks', async () => {
+    const r = await checkFiles([join(FIX, 'slop')]);
+    assert.deepEqual(r.errors, []);
+    const ids = new Set(r.findings.map((f) => f.id));
+    const want = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F8', 'M1', 'M2', 'M3', 'M4',
+      'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'A1', 'A2', 'A3',
+      'A4', 'A5', 'A6', 'A7', 'A8', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'I1', 'I2', 'I3', 'I5', 'I6', 'S1', 'S2'];
+    const missing = want.filter((id) => !ids.has(id));
+    assert.deepEqual(missing, [], `checks that did not fire on the slop page: ${missing.join(' ')}`);
+    assert.ok(r.counts.fail > 20);
+  });
+
+  test('the slop page: the named tells are found where they are', async () => {
+    const r = await checkFiles([join(FIX, 'slop')]);
+    const css = readFileSync(join(FIX, 'slop', 'style.css'), 'utf8');
+    const html = readFileSync(join(FIX, 'slop', 'index.html'), 'utf8');
+    const js = readFileSync(join(FIX, 'slop', 'app.js'), 'utf8');
+    const at = (id, file, line) => r.findings.find((f) => f.id === id && f.file.endsWith(file) && f.line === line);
+    assert.ok(at('T2', 'style.css', lineOf(css, 'linear-gradient(135deg, #667eea')), 'T2 on the gradient line');
+    assert.match(at('T2', 'style.css', lineOf(css, 'linear-gradient(135deg, #667eea')).message, /#667eea → #764ba2/);
+    assert.ok(at('T3', 'style.css', lineOf(css, '-webkit-background-clip: text')), 'T3 on the clip line');
+    assert.ok(at('M1', 'style.css', lineOf(css, 'transition: all')), 'M1 on transition: all');
+    assert.ok(at('M2', 'style.css', lineOf(css, 'from { width: 0; }')), 'M2 on the width keyframe');
+    assert.ok(at('M4', 'style.css', lineOf(css, '.reveal { opacity: 0')), 'M4 on the unscoped reveal');
+    assert.ok(at('M5', 'app.js', lineOf(js, 'markers: true')), 'M5 on markers: true');
+    assert.ok(at('M4', 'app.js', lineOf(js, "gsap.from('.hero h1'")), 'M4 on gsap.from');
+    assert.ok(at('M6', 'index.html', lineOf(html, 'gsap@3/dist/gsap.min.js')), 'M6 on gsap@3');
+    assert.ok(at('M8', 'index.html', lineOf(html, 'vanta@latest')), 'M8 on Vanta');
+    assert.ok(r.findings.some((f) => f.id === 'M8' && /AOS/.test(f.message)), 'M8 on AOS');
+    assert.ok(at('A2', 'style.css', lineOf(css, '.btn:focus { outline: none; }')), 'A2 on outline: none');
+    assert.ok(at('A3', 'index.html', lineOf(html, '<img src="hero.png"')), 'A3 on the img without alt');
+    assert.ok(at('A4', 'index.html', lineOf(html, '<html>')), 'A4 on <html> without lang');
+    assert.ok(at('A5', 'index.html', lineOf(html, '<h1>Why choose us?</h1>')), 'A5 on the second h1');
+    assert.ok(at('C1', 'index.html', lineOf(html, 'Unlock Seamless Productivity')), 'C1 on the hero line');
+    assert.ok(at('C2', 'index.html', lineOf(html, 'Lorem ipsum')), 'C2 on lorem ipsum');
+    assert.ok(at('C2', 'index.html', lineOf(html, 'John Doe')), 'C2 on John Doe');
+    assert.ok(at('C4', 'index.html', lineOf(html, '10,000+')), 'C4 on 10,000+');
+    assert.ok(at('C5', 'index.html', lineOf(html, 'Get Started')), 'C5 on Get Started');
+    assert.ok(at('I3', 'index.html', lineOf(html, 'pravatar')), 'I3 on pravatar');
+    assert.ok(at('L4', 'index.html', lineOf(html, '<div class="grid">')), 'L4 on the card row');
+    assert.ok(at('F1', 'style.css', 1), 'F1 where the third family (Montserrat) comes in');
+  });
+
+  test('the clean page has no FAIL and no WARN', async () => {
+    const r = await checkFiles([join(FIX, 'clean')]);
+    assert.deepEqual(r.errors, []);
+    assert.deepEqual(r.findings.map((f) => `${f.level} ${f.id} ${f.file}:${f.line} ${f.message}`), []);
+    assert.equal(r.files, 4, 'the linked css and js are read too');
+  });
+
+  test('checking the folder of both keeps each site apart', async () => {
+    const r = await checkFiles([FIX]);
+    assert.equal(r.findings.filter((f) => f.file.includes('/clean/')).length, 0);
+    assert.ok(r.sites.length >= 2);
+  });
+});
+
+// ---------- the command ----------
+
+describe('dk check command', () => {
+  test('exit codes: 1 on FAIL, 0 when clean, 2 on bad usage', async () => {
+    assert.equal((await quietly(() => run([join(FIX, 'slop')]))).code, 1);
+    assert.equal((await quietly(() => run([join(FIX, 'clean')]))).code, 0);
+    assert.equal((await quietly(() => run([]))).code, 2);
+    assert.equal((await quietly(() => run([join(FIX, 'clean'), '--motion', 'wild']))).code, 2);
+    assert.equal((await quietly(() => run([join(FIX, 'nope')]))).code, 2);
+    assert.equal((await quietly(() => run([join(FIX, 'clean'), '--only', 'R1']))).code, 2);
+    assert.equal((await quietly(() => run([join(FIX, 'clean'), '--skip', 'Q2']))).code, 2);
+  });
+
+  test('--json prints the findings and counts', async () => {
+    const { code, out } = await quietly(() => run([join(FIX, 'slop'), '--json']));
+    assert.equal(code, 1);
+    const data = JSON.parse(out);
+    assert.ok(Array.isArray(data.findings));
+    assert.equal(typeof data.counts.fail, 'number');
+    const f = data.findings.find((x) => x.id === 'T2');
+    for (const k of ['id', 'level', 'file', 'line', 'message', 'fix']) assert.ok(k in f, `finding has ${k}`);
+  });
+
+  test('text output: level, id, file:line, finding, then the arrow line, then the count', async () => {
+    const r = await checkFiles([join(FIX, 'slop')]);
+    const text = formatText(r);
+    assert.match(text, /^FAIL {2}T2 {2}\S+style\.css:\d+ +purple-to-blue gradient \(#667eea → #764ba2\)$/m);
+    assert.match(text, /^ {10}→ use one colour from the look/m);
+    assert.match(text, /^WARN {2}M10 \S+/m);
+    assert.match(text, /^\d+ FAIL · \d+ WARN · \d+ allowed$/m);
+  });
+
+  test('--only and --skip take groups and checks', async () => {
+    const only = await checkFiles([join(FIX, 'slop')], { only: 'T,M4' });
+    assert.ok(only.findings.length > 0);
+    assert.ok(only.findings.every((f) => f.id[0] === 'T' || f.id === 'M4'));
+    const skip = await checkFiles([join(FIX, 'slop')], { skip: 'C,T1' });
+    assert.ok(skip.findings.every((f) => f.id[0] !== 'C' && f.id !== 'T1'));
+    assert.deepEqual([...parseFilter('t, m4', '--only').set], ['T', 'M4']);
+    assert.match(parseFilter('R2', '--only').error, /dk shots/);
+    assert.match(parseFilter('M15', '--only').error, /unknown/);
+  });
+});
+
+// ---------- allows, --existing, --motion ----------
+
+describe('allows', () => {
+  const inter = (comment) => ({ 'site.css': `${comment}\n:root { --font-body: "Inter", sans-serif; }\n` });
+
+  test('a WARN with a reason is allowed and counted', async () => {
+    const r = await check(inter('/* dk-allow F2: Inter is the client\'s brand font */'));
+    const f = r.findings.find((x) => x.id === 'F2');
+    assert.equal(f.allowed, true);
+    assert.equal(f.reason, "Inter is the client's brand font");
+    assert.equal(r.counts.allowed, 1);
+    assert.equal(r.counts.warn, 0);
+  });
+
+  test('an allow on the same line works', async () => {
+    const r = await check({ 'site.css': ':root { --font-body: "Inter", sans-serif; } /* dk-allow F2: the brand font */\n' });
+    assert.equal(r.findings.find((x) => x.id === 'F2').allowed, true);
+  });
+
+  test('an allow without a reason is ignored and reported', async () => {
+    const r = await check(inter('/* dk-allow F2 */'));
+    assert.ok(r.findings.some((x) => x.id === 'F2' && !x.allowed && /Inter/.test(x.message)));
+    assert.ok(r.findings.some((x) => x.id === 'F2' && /has no reason/.test(x.message)));
+    assert.equal(r.counts.allowed, 0);
+  });
+
+  test('an allow two lines up does not count', async () => {
+    const r = await check({ 'site.css': '/* dk-allow F2: brand font */\n\n:root { --font-body: "Inter", sans-serif; }\n' });
+    assert.equal(r.counts.allowed, 0);
+  });
+
+  test('an allow above a rule covers the declarations inside it', async () => {
+    const r = await check({ 'site.css': '/* dk-allow M10: toggled off by script after the intro */\n.intro {\n  will-change: transform;\n}\n' });
+    assert.equal(r.findings.find((x) => x.id === 'M10').allowed, true);
+  });
+
+  test('HTML and JS comments work, and several ids in one allow', async () => {
+    const html = page('<!-- dk-allow C4, C1: from the 2025 annual report, page 12 -->\n<p>Unlock 10,000+ customers.</p>');
+    const r = await check({ 'index.html': html });
+    assert.ok(r.findings.filter((x) => x.id === 'C4' || x.id === 'C1').every((x) => x.allowed));
+    const js = "// dk-allow M7: the playful look's one spring, on the main button\ngsap.to('.cta', { scale: 1.05, ease: 'back.out(2)' });\n";
+    const r2 = await check({ 'app.js': js });
+    assert.equal(r2.findings.find((x) => x.id === 'M7').allowed, true);
+  });
+
+  test('dk-allow-file covers the whole file', async () => {
+    const css = '/* dk-allow-file M10: every tile animates on load */\n.a { will-change: transform; }\n.b { will-change: opacity; }\n';
+    const r = await check({ 'site.css': css });
+    assert.equal(r.counts.allowed, 2);
+  });
+
+  test('Floor checks ignore allows', async () => {
+    const html = page('<!-- dk-allow A7: the design wants it -->\n<a href="/story">Read more</a>');
+    const r = await check({ 'index.html': html });
+    const f = r.findings.find((x) => x.id === 'A7');
+    assert.ok(f && !f.allowed);
+    assert.match(f.note, /Floor/);
+    const r2 = await check({ 'site.css': '/* dk-allow T2: the client insists */\n.x { background: linear-gradient(#667eea, #764ba2); }\n' });
+    assert.ok(r2.findings.some((x) => x.id === 'T2' && !x.allowed && x.level === 'FAIL'));
+  });
+
+  test('a FAIL cannot be allowed away (only WARNs)', async () => {
+    const r = await check({ 'site.css': '/* dk-allow M1: it is fine */\n.x { transition: all .2s; }\n' });
+    const f = r.findings.find((x) => x.id === 'M1');
+    assert.ok(!f.allowed && f.level === 'FAIL');
+    assert.match(f.note, /only a WARN/);
+  });
+});
+
+describe('--existing and --motion', () => {
+  test('--existing drops T1 from FAIL to WARN, and then it can be allowed', async () => {
+    const css = '.card { color: #333; }\n/* dk-allow T1: their brand red, kept as it is */\n.logo { color: #c00; }\n';
+    const plain = await check({ 'site.css': css });
+    assert.ok(of(plain, 'T1').every((f) => f.level === 'FAIL'));
+    const ex = await check({ 'site.css': css }, { existing: true });
+    assert.ok(ex.findings.filter((f) => f.id === 'T1').every((f) => f.level === 'WARN'));
+    assert.equal(ex.findings.find((f) => f.id === 'T1' && f.line === 3).allowed, true);
+  });
+
+  test('--existing leaves other FAILs alone', async () => {
+    const r = await check({ 'site.css': '.x { transition: all .2s; }' }, { existing: true });
+    assert.equal(of(r, 'M1')[0].level, 'FAIL');
+  });
+
+  test('the motion level comes from the option, then system.md, then quiet', async () => {
+    const css = '@keyframes rise { from { opacity: 0 } to { opacity: 1 } }\n.a { animation: rise .4s; }\n@media (prefers-reduced-motion: reduce) { .a { animation: none } }\n';
+    await silent('M14', { 'site.css': css });
+    await fires('M14', { 'site.css': css }, { motion: 'still' });
+    await fires('M14', { 'site.css': css }, { system: 'look: paper\nmotion: still\n' });
+    await silent('M14', { 'site.css': css }, { system: 'motion: still\n', motion: 'quiet' });
+  });
+});
+
+// ---------- readers ----------
+
+describe('readers', () => {
+  test('CSS: rules, nested @media, keyframes, comments and strings, with original line numbers', () => {
+    const src = `/* a { color: red } */\n.a { content: "}{;"; color: #111; }\n@media (min-width: 40em) {\n  @supports (display: grid) {\n    .b { gap: 1rem; }\n  }\n}\n@keyframes k { from { width: 0 } }\n`;
+    const css = parseCss(src);
+    const a = css.rules.find((r) => r.selector === '.a');
+    assert.equal(a.line, 2);
+    assert.deepEqual(a.decls.map((d) => d.prop), ['content', 'color']);
+    const b = css.rules.find((r) => r.selector === '.b');
+    assert.equal(b.line, 5);
+    assert.deepEqual(b.context, ['@media (min-width: 40em)', '@supports (display: grid)']);
+    assert.equal(css.keyframes[0].name, 'k');
+    assert.equal(css.rules.find((r) => r.keyframes === 'k').decls[0].line, 8);
+  });
+
+  test('SCSS nesting resolves & and parents', () => {
+    const css = parseCss('.card {\n  color: #000;\n  &:hover { color: #111; }\n  .title { margin: 0; }\n  // a comment { }\n}\n', { scss: true });
+    assert.deepEqual(css.rules.map((r) => r.selector), ['.card', '.card:hover', '.card .title']);
+    assert.equal(css.rules[1].decls[0].line, 3);
+  });
+
+  test('a <style> block in HTML keeps file line numbers', async () => {
+    const html = page('', '<style>\n  .x {\n    color: #123456;\n  }\n</style>');
+    const f = await fires('T1', { 'index.html': html });
+    assert.equal(f[0].line, lineOf(html, 'color: #123456'));
+  });
+
+  test('HTML: implicit closes and text blocks', () => {
+    const doc = parseHtml('<ul><li>One<li>Two</ul><p>A <b>bold</b> move<p>Next');
+    assert.deepEqual(doc.elements.filter((e) => e.tag === 'li').map((e) => e.children.length), [1, 1]);
+    assert.deepEqual(textBlocks(doc).map((b) => b.text.trim()), ['One', 'Two', 'A bold move', 'Next']);
+  });
+
+  test('JSX: className, text and expressions; generics are not tags', async () => {
+    const jsx = `import { useState } from 'react';\nexport default function Hero() {\n  const [a] = useState<string>('');\n  return (\n    <section className="transition-all">\n      <h2>Unlock {a} growth</h2>\n      <img src="/x.png" />\n    </section>\n  );\n}\n`;
+    const r = await check({ 'Hero.tsx': jsx });
+    assert.equal(of(r, 'M1')[0].line, 5);
+    assert.equal(of(r, 'C1')[0].line, 6);
+    assert.equal(of(r, 'A3')[0].line, 7);
+  });
+
+  test('Vue and Svelte: template and style blocks', async () => {
+    const vue = '<template>\n  <div class="card">\n    <img src="a.png">\n  </div>\n</template>\n<script setup>\nconst x = 1;\n</script>\n<style scoped>\n.card { color: #333; }\n</style>\n';
+    const r = await check({ 'Card.vue': vue });
+    assert.equal(of(r, 'T1')[0].line, 10);
+    assert.equal(of(r, 'A3')[0].line, 3);
+    const svelte = '<script>\n  let n = 0;\n</script>\n<button on:click={() => n++}>{n}</button>\n<style>\n  button { transition: all .2s; }\n</style>\n';
+    const r2 = await check({ 'Counter.svelte': svelte });
+    assert.equal(of(r2, 'M1')[0].line, 6);
+    assert.equal(of(r2, 'A6').length, 0, 'a button with an expression inside has a name we cannot read');
+  });
+
+  test('broken input never crashes', async () => {
+    const r = await check({
+      'a.css': '}}} .x { color: ; ;; } @media { .y { } /* never closed',
+      'b.html': '<div <p class=">< <img src= <a href="x"',
+      'c.scss': '.a { &:hover { #{$x}: 1 } @include foo; $v: #fff',
+      'd.jsx': 'const x = a < b ? <div>{c}</div> : null; const y = `${<p>}`;',
+      'e.js': 'gsap.to(".a", { width: ',
+    });
+    assert.ok(Array.isArray(r.findings));
+  });
+});
+
+// ---------- T · colour ----------
+
+describe('T colour and surfaces', () => {
+  test('T1 literal colour outside the tokens', async () => {
+    const f = await fires('T1', { 'a.css': '.card {\n  color: #333;\n}' });
+    assert.equal(f[0].level, 'FAIL');
+    assert.equal(f[0].line, 2);
+    await fires('T1', { 'index.html': page('<p style="color: rebeccapurple">x</p>') });
+    await fires('T1', { 'index.html': page('<div class="bg-[#1a1a2e] p-4">x</div>') });
+  });
+  test('T1 not inside token blocks, nor for transparent / currentColor / inherit / derived colours', async () => {
+    await silent('T1', { 'a.css': `:root { --ink: #222; --paper: oklch(98% 0.01 90); }
+@media (prefers-color-scheme: dark) { :root { --ink: #eee; } }
+[data-theme="dark"] { --ink: #eee; }
+:root:not([data-theme="light"]) { --ink: #eee; }
+.theme-forest { --accent: #2f5d3a; }
+@theme { --color-brand: #123456; }
+.card { color: var(--ink); background: transparent; border: 1px solid currentColor; fill: inherit;
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / .2); outline-color: color-mix(in oklab, var(--ink), white 20%); }
+.btn { --btn-bg: #fff; font-family: "Gold", serif; animation-name: red; }
+@media print { body { color: #000; } }` });
+  });
+  test('T1 SVG fill attributes are WARN, currentColor is fine', async () => {
+    const f = await fires('T1', { 'index.html': page('<svg><path fill="#ff0000" d="M0 0"/></svg>') });
+    assert.equal(f[0].level, 'WARN');
+    await silent('T1', { 'index.html': page('<svg><path fill="currentColor" stroke="none" d="M0 0"/></svg>') });
+  });
+
+  test('T2 the purple-to-blue gradient (hex, hsl, tokens, Tailwind)', async () => {
+    await fires('T2', { 'a.css': '.hero { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }' });
+    await fires('T2', { 'a.css': '.hero { background-image: linear-gradient(hsl(270 70% 55%), hsl(220 80% 55%)); }' });
+    await fires('T2', { 'a.css': ':root { --a: #8b5cf6; --b: #3b82f6; }\n.x { background: linear-gradient(var(--a), var(--b)); }' });
+    await fires('T2', { 'a.css': '.x { background: radial-gradient(circle, oklch(0.6 0.2 300), oklch(0.6 0.15 250)); }' });
+    await fires('T2', { 'index.html': page('<div class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">x</div>') });
+  });
+  test('T2 not for warm, dark, or blue-to-cyan gradients', async () => {
+    await silent('T2', { 'a.css': `.a { background: linear-gradient(#f6d365, #fda085); }
+.b { background: linear-gradient(#0b0b1a, #1a1033); }
+.c { background: linear-gradient(90deg, #2563eb, #06b6d4); }
+.d { background: linear-gradient(to bottom, rgb(0 0 0 / 0), rgb(0 0 0 / .6)); }` });
+    await silent('T2', { 'index.html': page('<div class="bg-gradient-to-r from-amber-200 to-orange-300">x</div>') });
+  });
+
+  test('T3 gradient text', async () => {
+    await fires('T3', { 'a.css': '.t { background: linear-gradient(90deg, #e66, #36c); -webkit-background-clip: text; color: transparent; }' });
+    await fires('T3', { 'index.html': page('<h2 class="bg-clip-text text-transparent bg-gradient-to-r from-pink-500 to-yellow-500">x</h2>') });
+  });
+  test('T3 not for image text or a padding-box clip', async () => {
+    await silent('T3', { 'a.css': '.t { background: url(stone.jpg); background-clip: text; }\n.u { background: linear-gradient(#fff, #eee); background-clip: padding-box; }' });
+  });
+
+  test('T4 coloured glow: WARN, FAIL on a dark page', async () => {
+    const f = await fires('T4', { 'a.css': '.c { box-shadow: 0 0 40px rgba(139, 92, 246, .6); }' });
+    assert.equal(f[0].level, 'WARN');
+    const g = await fires('T4', { 'a.css': 'body { background: #0b0b0b; }\n.c { box-shadow: 0 0 40px rgba(139, 92, 246, .6); }' });
+    assert.equal(g[0].level, 'FAIL');
+    await fires('T4', { 'index.html': page('<div class="shadow-lg shadow-cyan-500/50">x</div>') });
+  });
+  test('T4 not for neutral or small shadows', async () => {
+    await silent('T4', { 'a.css': '.c { box-shadow: 0 10px 30px rgba(0, 0, 0, .2); }\n.d { box-shadow: 0 0 4px #8b5cf6; }\n.e:focus-visible { box-shadow: 0 0 0 3px #8b5cf6; }' });
+  });
+
+  test('T5 glass cards', async () => {
+    await fires('T5', { 'a.css': '.card { backdrop-filter: blur(12px); }' });
+    await fires('T5', { 'index.html': page('<div class="rounded-xl backdrop-blur-md bg-white/10">x</div>') });
+  });
+  test('T5 not for a sticky header or a dialog backdrop', async () => {
+    await silent('T5', { 'a.css': '.site-header { position: sticky; top: 0; backdrop-filter: blur(12px); }\ndialog::backdrop { backdrop-filter: blur(4px); }\nnav { -webkit-backdrop-filter: blur(8px); }' });
+    await silent('T5', { 'index.html': page('<header class="sticky top-0 backdrop-blur">x</header>') });
+  });
+
+  test('T6 blobs', async () => {
+    await fires('T6', { 'a.css': '.x { filter: blur(80px); }' });
+    await fires('T6', { 'index.html': page('<div class="hero-blob" aria-hidden="true"></div>') });
+    await fires('T6', { 'a.css': '.o1 { position: absolute; background: radial-gradient(#f0f, transparent); }\n.o2 { position: absolute; background: radial-gradient(#0ff, transparent); }' });
+  });
+  test('T6 not for small blurs or a "spotlight" section with content', async () => {
+    await silent('T6', { 'a.css': '.x { filter: blur(4px); }\n.v { background: radial-gradient(#fff, #eee); }' });
+    await silent('T6', { 'index.html': page('<section class="spotlight"><h2>Customer spotlight</h2><p>Mira runs the shop.</p></section>') });
+  });
+
+  test('T7 palette too big', async () => {
+    await fires('T7', { 'a.css': ':root { --a: #111; --b: #222; --c: #333; --d: #444; --e: #555; --f: #666; --g: #777; --h: #888; --i: #999; }' });
+    await fires('T7', { 'a.css': '.a { color: #e11d48; }\n.b { color: #16a34a; }\n.c { color: #2563eb; }' });
+  });
+  test('T7 not for a small palette with state colours', async () => {
+    await silent('T7', { 'a.css': ':root { --paper: #f4f0e8; --ink: #1d1b18; --muted: #5c564d; --line: #d9d1c3; --accent: #7a3e1d; --accent-2: #2f5d3a; --success: #1a7f37; --danger: #c62828; --warning: #b26a00; }' });
+  });
+
+  test('T8 pure white on pure black', async () => {
+    await fires('T8', { 'a.css': 'body { background: #000; color: #fff; }' });
+    await fires('T8', { 'a.css': ':root { --bg: #000000; --text: #ffffff; }' });
+  });
+  test('T8 not for near-black and off-white', async () => {
+    await silent('T8', { 'a.css': 'body { background: #111214; color: #f2f0eb; }\n:root { --bg: #111214; --text: #f2f0eb; }' });
+  });
+});
+
+// ---------- F · fonts ----------
+
+const gf = (q) => `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${q}&display=swap">`;
+
+describe('F fonts and type', () => {
+  test('F1 more than two families', async () => {
+    const f = await fires('F1', { 'index.html': page('', gf('family=Fraunces:wght@600&family=Source+Sans+3:wght@400')), 'a.css': 'h3 { font-family: "Lora", serif; }' });
+    assert.match(f[0].message, /3 font families/);
+  });
+  test('F1 not for two families plus a monospace on a page with code, or system stacks', async () => {
+    await silent('F1', { 'index.html': page('<pre><code>npm i</code></pre>', gf('family=Fraunces:wght@600&family=Source+Sans+3:wght@400')), 'a.css': ':root { --font-mono: "JetBrains Mono", monospace; }\ncode { font-family: var(--font-mono); }\nbutton { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }' });
+  });
+
+  test('F2 an AI-default face as the main face', async () => {
+    await fires('F2', { 'a.css': ':root { --font-body: "Inter", sans-serif; }' });
+    await fires('F2', { 'index.html': page('', gf('family=Poppins:wght@600')) });
+  });
+  test('F2 not when the AI face is only a fallback', async () => {
+    await silent('F2', { 'a.css': ':root { --font-body: "Söhne", "Inter", Roboto, sans-serif; }\nbody { font-family: system-ui, -apple-system, Roboto, sans-serif; }' });
+  });
+
+  test('F3 body text under 16px', async () => {
+    await fires('F3', { 'a.css': 'p { font-size: 14px; }' });
+    await fires('F3', { 'a.css': 'body { font-size: 0.875rem; }' });
+    await fires('F3', { 'a.css': 'article p { font-size: clamp(0.8rem, 1vw, 1rem); }' });
+    await fires('F3', { 'a.css': '.prose li { font-size: 15px; }' });
+    await fires('F3', { 'a.css': 'figcaption { font-size: 11px; }' });
+    await fires('F3', { 'a.css': 'html { font-size: 62.5%; }' });
+    await fires('F3', { 'index.html': page('<p class="text-sm">' + 'A long paragraph of reading text that goes on for a good while. '.repeat(3) + '</p>') });
+  });
+  test('F3 not for 16px+ text, captions at 13px, footer small print, or the 62.5% trick done right', async () => {
+    await silent('F3', { 'a.css': 'p { font-size: 1.125rem; }\nsmall, figcaption, .caption { font-size: 13px; }\nfooter p { font-size: 14px; }\n.badge { font-size: 12px; }\n.card p { font-size: 14px; }\np.meta { font-size: 14px; }' });
+    await silent('F3', { 'a.css': 'html { font-size: 62.5%; }\nbody { font-size: 1.8rem; }' });
+    await silent('F3', { 'index.html': page('<p class="text-sm">Posted 3 May</p>') });
+  });
+
+  test('F4 font-family outside the tokens', async () => {
+    await fires('F4', { 'a.css': '.x { font-family: "Lora", serif; }' });
+  });
+  test('F4 not for tokens, var(), inherit, or system monospace stacks', async () => {
+    await silent('F4', { 'a.css': ':root { --font-body: "Lora", serif; }\nbody { font-family: var(--font-body); }\ncode { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }\nbutton { font: inherit; }\n.icon { font-family: "Material Symbols Outlined"; }' });
+  });
+
+  test('F5 font-display', async () => {
+    await fires('F5', { 'a.css': '@font-face { font-family: X; src: url(x.woff2) format("woff2"); }' });
+    await fires('F5', { 'index.html': page('', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces">') });
+  });
+  test('F5 not when font-display / display=swap is there', async () => {
+    await silent('F5', { 'a.css': '@font-face { font-family: X; src: url(x.woff2); font-display: swap; }', 'index.html': page('', gf('family=Fraunces')) });
+  });
+
+  test('F6 more than four weights', async () => {
+    await fires('F6', { 'index.html': page('', gf('family=Fraunces:wght@300;400;500;600;700;800')) });
+  });
+  test('F6 not for four styles, a variable range counts once', async () => {
+    await silent('F6', { 'index.html': page('', gf('family=Fraunces:wght@300..900&family=Source+Sans+3:ital,wght@0,400;0,600;1,400')) });
+  });
+
+  test('F7 line length', async () => {
+    await fires('F7', { 'a.css': 'p { max-width: 90ch; }' });
+    await fires('F7', { 'index.html': page('<p>' + 'This sentence is long enough to need a reading width on any wide screen. '.repeat(5) + '</p>') });
+  });
+  test('F7 not with a measure', async () => {
+    await silent('F7', { 'a.css': 'p { max-width: 65ch; }', 'index.html': page('<p>' + 'This sentence is long enough to need a reading width on any wide screen. '.repeat(5) + '</p>') });
+    await silent('F7', { 'a.css': '.container { max-width: 1200px; }' });
+  });
+
+  test('F8 eyebrow labels above headings', async () => {
+    const f = await fires('F8', { 'a.css': '.kicker { text-transform: uppercase; letter-spacing: .15em; }', 'index.html': page('<span class="kicker">Features</span>\n<h2>Built for teams</h2>\n<span class="kicker">Pricing</span>\n<h2>Simple plans</h2>') });
+    assert.equal(f.length, 2);
+    await fires('F8', { 'index.html': page('<p class="text-xs uppercase tracking-widest">One</p><h2>A</h2><p class="text-xs uppercase tracking-widest">Two</p><h2>B</h2>') });
+  });
+  test('F8 not for one kicker, or small text that is not spaced capitals', async () => {
+    await silent('F8', { 'a.css': '.kicker { text-transform: uppercase; letter-spacing: .15em; }', 'index.html': page('<span class="kicker">Menu</span>\n<h2>Lunch</h2>\n<p class="date">3 May</p>\n<h2>Dinner</h2>') });
+  });
+});
+
+// ---------- M · motion ----------
+
+describe('M motion', () => {
+  test('M1 transition: all, implicit all, transition-all', async () => {
+    await fires('M1', { 'a.css': '.a { transition: all .3s ease; }' });
+    await fires('M1', { 'a.css': '.a { transition: .3s ease-in-out; }' });
+    await fires('M1', { 'index.html': page('<a class="transition-all" href="/x">x</a>') });
+  });
+  test('M1 not for named properties', async () => {
+    await silent('M1', { 'a.css': '.a { transition: transform .2s ease, opacity .2s; }\n.b { transition: none; }\n.c { transition-property: color, background-color; }' });
+  });
+
+  test('M2 layout animation (transition, keyframes, GSAP)', async () => {
+    await fires('M2', { 'a.css': '.a { transition: width .3s; }' });
+    await fires('M2', { 'a.css': '@keyframes open { from { height: 0 } to { height: 200px } }' });
+    await fires('M2', { 'a.js': "gsap.to('.panel', { height: 200, duration: .4 });" });
+    await fires('M2', { 'b.js': "const intro = gsap.timeline();\nintro.from('.hero', { top: 40 });" });
+  });
+  test('M2 not for transform and opacity', async () => {
+    await silent('M2', { 'b.js': "import { gsap } from 'gsap';\nconst items = Array.from({ length: 3, width: 2 });" });
+    await silent('M2', { 'a.css': '.a { transition: transform .3s; }\n@keyframes rise { from { transform: translateY(8px) } to { transform: none } }', 'a.js': "gsap.to('.p', { x: 100, opacity: 1, scrollTrigger: { start: 'top top', end: 'bottom top' } });" });
+  });
+
+  test('M3 motion with no reduced-motion handling', async () => {
+    await fires('M3', { 'a.css': '@keyframes spin { to { transform: rotate(1turn) } }\n.s { animation: spin 1s; }' });
+    await fires('M3', { 'a.js': "gsap.to('.hero', { y: -20 });" });
+    await fires('M3', { 'a.css': '.card { transition: transform .4s; }\n.card:hover { transform: translateY(-4px); }' });
+  });
+  test('M3 not when reduced motion is handled, or for short colour transitions', async () => {
+    await silent('M3', { 'a.css': '@keyframes spin { to { transform: rotate(1turn) } }\n.s { animation: spin 1s; }\n@media (prefers-reduced-motion: reduce) { .s { animation: none; } }' });
+    await silent('M3', { 'a.js': "const mm = gsap.matchMedia();\nmm.add('(prefers-reduced-motion: no-preference)', () => { gsap.to('.hero', { y: -20 }); });" });
+    await silent('M3', { 'a.css': '.link { transition: color .15s; }\n.btn { transition: transform .12s; }' });
+    await silent('M3', { 'App.jsx': "import { MotionConfig } from 'motion/react';\nexport const App = ({ children }) => <MotionConfig reducedMotion=\"user\">{children}</MotionConfig>;", 'Card.jsx': "import { motion } from 'motion/react';\nexport const Card = () => <motion.div animate={{ y: 0 }}>Hi</motion.div>;" });
+  });
+
+  test('M4 content hidden until script runs', async () => {
+    await fires('M4', { 'a.css': '.reveal { opacity: 0; }' });
+    await fires('M4', { 'a.css': '[data-aos] { opacity: 0; }' });
+    await fires('M4', { 'a.css': '.fade-up { visibility: hidden; }' });
+    await fires('M4', { 'a.js': "gsap.from('.card', { opacity: 0, y: 30 });" });
+  });
+  test('M4 not when scoped under a script class, or for non-reveal selectors', async () => {
+    await silent('M4', { 'a.css': '.js .reveal { opacity: 0; }\nhtml.motion-ok .fade-in { opacity: 0; }\n.modal { opacity: 0; }\n@media (scripting: enabled) { .reveal { opacity: 0; } }\n.reveal.is-visible { opacity: 1; }' });
+    await silent('M4', { 'a.js': "document.documentElement.classList.add('js');\ngsap.from('.card', { opacity: 0 });" });
+  });
+
+  test('M5 debug left in', async () => {
+    await fires('M5', { 'a.js': "ScrollTrigger.create({ trigger: '.a', markers: true });" });
+    await fires('M5', { 'a.js': 'GSDevTools.create();' });
+    await fires('M5', { 'a.js': "gsap.to('.a', { x: 10, onUpdate: () => { console.log('tick'); } });" });
+  });
+  test('M5 not for markers: false or logging outside callbacks', async () => {
+    await silent('M5', { 'a.js': "ScrollTrigger.create({ trigger: '.a', markers: false });\nconsole.log('ready');" });
+  });
+
+  test('M6 unpinned CDN versions', async () => {
+    await fires('M6', { 'index.html': page('<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" defer></script>') });
+    await fires('M6', { 'index.html': page('<script src="https://unpkg.com/lenis/dist/lenis.min.js" defer></script>') });
+    await fires('M6', { 'a.js': "import x from 'https://esm.sh/motion@latest';" });
+  });
+  test('M6 not for exact versions', async () => {
+    await silent('M6', { 'index.html': page('<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>\n<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js" defer></script>\n<script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer></script>') });
+  });
+
+  test('M7 overshoot', async () => {
+    await fires('M7', { 'a.js': "gsap.to('.a', { y: 0, ease: 'elastic.out(1, 0.3)' });" });
+    await fires('M7', { 'a.css': '.a { transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }' });
+    await fires('M7', { 'a.jsx': "import { motion } from 'motion/react';\nconst t = { type: 'spring', bounce: 0.4 };" });
+  });
+  test('M7 not for settling eases', async () => {
+    await silent('M7', { 'a.js': "gsap.to('.a', { y: 0, ease: 'power2.out' });", 'a.css': '.a { transition: transform .3s cubic-bezier(.2, .7, .2, 1); }' });
+  });
+
+  test('M8 banned libraries', async () => {
+    const f = await fires('M8', { 'index.html': page('<div data-aos="fade-up">x</div>') });
+    assert.equal(f[0].level, 'FAIL');
+    await fires('M8', { 'index.html': page('<script src="https://cdn.jsdelivr.net/npm/typed.js@2.1.0/dist/typed.umd.js" defer></script>') });
+    await fires('M8', { 'a.js': "const scroll = new LocomotiveScroll({ el: document.querySelector('main') });" });
+    const t = await fires('M8', { 'index.html': page('<div class="card" data-tilt>x</div>') });
+    assert.equal(t[0].level, 'WARN');
+  });
+  test('M8 not for look-alike names', async () => {
+    await silent('M8', { 'index.html': page('<p>Chaos and typed notes.</p><script src="/js/vantage.js" defer></script>') });
+  });
+
+  test('M9 endless animation', async () => {
+    await fires('M9', { 'a.css': '.dot { animation: pulse 2s infinite; }' });
+    await fires('M9', { 'index.html': page('<svg class="animate-bounce"></svg><span class="animate-ping">New</span>') });
+  });
+  test('M9 not for loaders or a marquee with a pause', async () => {
+    await silent('M9', { 'a.css': '.spinner { animation: spin 1s linear infinite; }\n.marquee__track { animation: scroll 30s linear infinite; }\n.marquee:hover .marquee__track { animation-play-state: paused; }\n.skeleton { animation: shimmer 1.5s infinite; }' });
+  });
+
+  test('M10 will-change in a class rule', async () => {
+    await fires('M10', { 'a.css': '.card { will-change: transform; }' });
+  });
+  test('M10 not for auto or a state class', async () => {
+    await silent('M10', { 'a.css': '.card { will-change: auto; }\n.card.is-animating { will-change: transform; }' });
+  });
+
+  test('M11 parallax', async () => {
+    await fires('M11', { 'index.html': page('<div data-speed="0.8">x</div>') });
+    await fires('M11', { 'a.css': '.hero { background-attachment: fixed; }' });
+    await fires('M11', { 'a.js': "window.addEventListener('scroll', () => { bg.style.transform = `translateY(${window.scrollY * 0.5}px)`; });" });
+  });
+  test('M11 not for a plain background or a fixed-position element', async () => {
+    await silent('M11', { 'a.css': '.hero { background: url(a.jpg) center / cover no-repeat; }\n.bar { position: fixed; }', 'a.js': "window.addEventListener('scroll', () => header.classList.toggle('is-scrolled', window.scrollY > 10));" });
+  });
+
+  test('M12 cursor tricks', async () => {
+    await fires('M12', { 'a.css': 'body { cursor: none; }' });
+    await fires('M12', { 'a.js': "document.addEventListener('mousemove', (e) => { dot.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`; });" });
+  });
+  test('M12 not for pointer cursors or a spotlight variable', async () => {
+    await silent('M12', { 'a.css': '.btn { cursor: pointer; }', 'a.js': "card.addEventListener('pointermove', (e) => { card.style.setProperty('--x', e.offsetX + 'px'); });" });
+  });
+
+  test('M13 smooth scrolling ignoring the setting', async () => {
+    await fires('M13', { 'a.css': 'html { scroll-behavior: smooth; }' });
+  });
+  test('M13 not when guarded or reset for reduced motion', async () => {
+    await silent('M13', { 'a.css': '@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }' });
+    await silent('M13', { 'a.css': 'html { scroll-behavior: smooth; }\n@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }' });
+  });
+
+  test('M14 the motion budget for each level', async () => {
+    await fires('M14', { 'a.js': "const mm = gsap.matchMedia(); mm.add('(prefers-reduced-motion: no-preference)', () => gsap.to('.a', { x: 1 }));" }, { motion: 'quiet' });
+    await fires('M14', { 'a.css': '.reveal { transition: transform .5s; }\n@media (prefers-reduced-motion: reduce) { * { transition: none; } }' }, { motion: 'still' });
+    await fires('M14', { 'a.js': "gsap.matchMedia();\nScrollTrigger.create({ pin: true });\nScrollTrigger.create({ pin: true });" }, { motion: 'cinematic' });
+    await fires('M14', { 'a.css': '.js .fade-up { opacity: 0 }\n.js .slide-in { opacity: 0 }\n@media (prefers-reduced-motion: reduce) {}' }, { motion: 'quiet' });
+  });
+  test('M14 not within budget', async () => {
+    await silent('M14', { 'a.js': "gsap.matchMedia();\nScrollTrigger.create({ pin: true });" }, { motion: 'cinematic' });
+    await silent('M14', { 'a.css': '.js [data-reveal] { opacity: 0; transition: opacity .6s; }\n.js [data-reveal].is-in { opacity: 1; }' }, { motion: 'quiet' });
+  });
+});
+
+// ---------- L · layout ----------
+
+describe('L layout', () => {
+  test('L1 overflow-x hidden on the page, 100vw', async () => {
+    await fires('L1', { 'a.css': 'body { overflow-x: hidden; }' });
+    await fires('L1', { 'a.css': '.full { width: 100vw; }' });
+    await fires('L1', { 'index.html': page('<div class="w-screen">x</div>') });
+  });
+  test('L1 not for clip, or 100vw on a fixed overlay', async () => {
+    await silent('L1', { 'a.css': 'body { overflow-x: clip; }\n.overlay { position: fixed; inset: 0; width: 100vw; }\n.table-wrap { overflow-x: hidden; }' });
+  });
+
+  test('L2 no capped container', async () => {
+    await fires('L2', { 'index.html': page('<p>x</p>'), 'a.css': 'body { margin: 0; }' });
+  });
+  test('L2 not with a container', async () => {
+    await silent('L2', { 'index.html': page('<p>x</p>'), 'a.css': '.wrap { max-width: 70rem; margin-inline: auto; }' });
+    await silent('L2', { 'index.html': page('<div class="max-w-5xl mx-auto">x</div>') });
+  });
+
+  test('L3 centred everything', async () => {
+    await fires('L3', { 'a.css': '.a { text-align: center }\n.b { text-align: center }\n.c { text-align: center }\n.d { text-align: center }\n.e { text-align: left }' });
+  });
+  test('L3 not for one centred moment', async () => {
+    await silent('L3', { 'a.css': '.hero { text-align: center }\n.a { text-align: left }\n.b { text-align: left }\n.c { text-align: start }' });
+  });
+
+  const card = (title, icon = '<svg viewBox="0 0 24 24"><path d="M0 0"/></svg>') => `<div class="feature">${icon}<h3>${title}</h3><p>A short line about ${title.toLowerCase()}.</p></div>`;
+  test('L4 the three-card feature row', async () => {
+    await fires('L4', { 'index.html': page(`<section><h2>Features</h2><div class="grid">${card('Fast')}${card('Secure')}${card('Simple')}</div></section>`) });
+    await fires('L4', { 'index.html': page(`<div class="grid">${card('Fast', '<span>⚡</span>')}${card('Secure', '<span>🔒</span>')}${card('Simple', '<span>✨</span>')}${card('Open', '<span>📂</span>')}</div>`) });
+  });
+  test('L4 in JSX with icons from an icon package', async () => {
+    const card = (I, t) => `<div className="p-6 rounded-xl"><${I} className="w-6 h-6" /><h3>${t}</h3><p>Short line about ${t}.</p></div>`;
+    await fires('L4', { 'F.jsx': `import { Zap, Lock, Star } from 'lucide-react';\nexport const F = () => (\n  <section className="grid">${card('Zap', 'Fast')}${card('Lock', 'Safe')}${card('Star', 'Loved')}</section>\n);` });
+  });
+  test('L4 not for a 3-item nav or footer, or photo cards', async () => {
+    await silent('L4', { 'index.html': page(`<nav><ul><li><a href="/a"><svg></svg>A</a></li><li><a href="/b"><svg></svg>B</a></li><li><a href="/c"><svg></svg>C</a></li></ul></nav>
+<footer><div class="cols">${card('Company')}${card('Support')}${card('Legal')}</div></footer>
+<div class="team"><div class="person"><img src="a.jpg" alt="Ana" width="400" height="400"><h3>Ana</h3><p>Baker</p></div><div class="person"><img src="b.jpg" alt="Ben" width="400" height="400"><h3>Ben</h3><p>Barista</p></div><div class="person"><img src="c.jpg" alt="Cy" width="400" height="400"><h3>Cy</h3><p>Owner</p></div></div>`) });
+  });
+
+  test('L5 100vh without svh', async () => {
+    await fires('L5', { 'a.css': '.hero { min-height: 100vh; }' });
+    await fires('L5', { 'index.html': page('<section class="h-screen">x</section>') });
+  });
+  test('L5 not with an svh version', async () => {
+    await silent('L5', { 'a.css': '.hero { min-height: 100vh; min-height: 100svh; }\n.a { height: 20vh; }' });
+    await silent('L5', { 'index.html': page('<section class="h-screen h-svh">x</section>') });
+  });
+
+  test('L6 a card inside a card', async () => {
+    await fires('L6', { 'a.css': '.card { border: 1px solid var(--line); border-radius: 8px; }', 'index.html': page('<div class="card"><div class="card">x</div></div>') });
+    await fires('L6', { 'index.html': page('<div class="rounded-xl border p-6"><div class="rounded-lg shadow p-4">x</div></div>') });
+  });
+  test('L6 not for a button or badge inside a card', async () => {
+    await silent('L6', { 'a.css': '.card { border: 1px solid var(--line); border-radius: 8px; }\n.btn { border: 1px solid; border-radius: 6px; }', 'index.html': page('<div class="card"><a class="btn" href="/x">Go</a><span class="badge rounded border">New</span></div>') });
+  });
+
+  test('L7 too many radii or shadows', async () => {
+    await fires('L7', { 'a.css': '.a { border-radius: 4px }\n.b { border-radius: 8px }\n.c { border-radius: 12px }\n.d { border-radius: 20px }' });
+    await fires('L7', { 'a.css': '.a { box-shadow: 0 1px 2px #0001 }\n.b { box-shadow: 0 4px 8px #0002 }\n.c { box-shadow: 0 10px 30px #0003 }' });
+  });
+  test('L7 not for circles, pills and focus rings', async () => {
+    await silent('L7', { 'a.css': '.a { border-radius: 6px }\n.b { border-radius: 12px }\n.avatar { border-radius: 50% }\n.pill { border-radius: 9999px }\n.c { box-shadow: var(--shadow) }\n:focus-visible { box-shadow: 0 0 0 3px blue }\n.d { box-shadow: inset 0 0 0 1px var(--line) }' });
+  });
+});
+
+// ---------- A · access ----------
+
+describe('A access', () => {
+  test('A1 no focus-visible style anywhere', async () => {
+    const f = await fires('A1', { 'index.html': page('<a href="/menu">See the menu</a>') });
+    assert.equal(f[0].level, 'FAIL');
+  });
+  test('A1 not with a focus-visible style', async () => {
+    await silent('A1', { 'index.html': page('<a href="/menu">See the menu</a>'), 'a.css': ':focus-visible { outline: 2px solid var(--accent); }' });
+    await silent('A1', { 'index.html': page('<a class="focus-visible:ring-2" href="/menu">See the menu</a>') });
+  });
+
+  test('A2 outline removed without a replacement', async () => {
+    await fires('A2', { 'a.css': '.btn:focus { outline: none; }' });
+    await fires('A2', { 'a.css': 'button { outline: 0; }' });
+    await fires('A2', { 'index.html': page('<button class="focus:outline-none">Send</button>') });
+  });
+  test('A2 not for the :not(:focus-visible) pattern or a replaced family', async () => {
+    await silent('A2', { 'a.css': ':focus:not(:focus-visible) { outline: none; }\n.btn:focus { outline: none; }\n.btn:focus-visible { outline: 2px solid; }\n.input:focus { outline: none; box-shadow: 0 0 0 3px var(--focus); }' });
+    await silent('A2', { 'index.html': page('<button class="focus:outline-none focus-visible:ring-2">Send</button>') });
+  });
+
+  test('A3 images without alt, icon-only buttons', async () => {
+    await fires('A3', { 'index.html': page('<img src="a.jpg" width="10" height="10">') });
+    await fires('A3', { 'index.html': page('<a href="/x"><svg viewBox="0 0 1 1"><path d="M0 0"/></svg></a>') });
+  });
+  test('A3 not for alt="" or named icons', async () => {
+    await silent('A3', { 'index.html': page('<img src="a.jpg" alt="">\n<button aria-label="Close"><svg></svg></button>\n<a href="/x"><svg><title>Home</title></svg></a>') });
+  });
+
+  test('A4 lang, viewport, title', async () => {
+    const f = await fires('A4', { 'index.html': '<!doctype html><html><head></head><body><h1>x</h1></body></html>' });
+    assert.equal(f.length, 3);
+  });
+  test('A4 not for a complete page or a fragment', async () => {
+    await silent('A4', { 'index.html': page(), 'partial.html': '<div class="x"><p>Fragment</p></div>' });
+  });
+
+  test('A5 one h1, no skipped levels', async () => {
+    await fires('A5', { 'index.html': '<!doctype html><html lang="en"><head><title>x</title></head><body><main><h2>x</h2></main></body></html>' });
+    const two = await fires('A5', { 'index.html': page('<h1>Again</h1>') });
+    assert.equal(two[0].level, 'FAIL');
+    const skip = await fires('A5', { 'index.html': page('<h2>Two</h2><h4>Four</h4>') });
+    assert.equal(skip[0].level, 'WARN');
+  });
+  test('A5 not for good order, nor for components', async () => {
+    await silent('A5', { 'index.html': page('<h2>Two</h2><h3>Three</h3><h2>Two</h2>'), 'Card.jsx': 'export const C = () => <div><h3>Card</h3></div>;' });
+  });
+
+  test('A6 nameless links and fields', async () => {
+    await fires('A6', { 'index.html': page('<a href="/x"></a>') });
+    await fires('A6', { 'index.html': page('<input type="email" placeholder="Email">') });
+    await fires('A6', { 'index.html': page('<a href="/x"><img src="a.png" alt=""></a>') });
+  });
+  test('A6 not for labelled fields and named controls', async () => {
+    await silent('A6', { 'index.html': page('<label for="e">Email</label><input id="e" type="email">\n<label>Name <input type="text"></label>\n<input type="search" aria-label="Search">\n<input type="hidden" name="t">\n<button type="submit">Send</button>\n<a href="/x" aria-label="Home"></a>\n<a href="/y"><img src="logo.svg" alt="Bramble Bakery"></a>\n<a href="/post" tabindex="-1" aria-hidden="true"><img src="p.jpg" alt=""></a>') });
+    await silent('A6', { 'Link.jsx': 'export const L = ({ children }) => <a href="/x">{children}</a>;' });
+  });
+
+  test('A7 vague link text, untitled iframes', async () => {
+    await fires('A7', { 'index.html': page('<a href="/story">Read more</a>') });
+    await fires('A7', { 'index.html': page('<iframe src="https://example.org/map"></iframe>') });
+  });
+  test('A7 not for descriptive links or titled iframes', async () => {
+    await silent('A7', { 'index.html': page('<a href="/story">Read the case study</a><a href="/more" aria-label="More recipes">More</a><iframe title="Map to the bakery" src="x"></iframe>') });
+  });
+
+  test('A8 main landmark and skip link', async () => {
+    await fires('A8', { 'index.html': '<!doctype html><html lang="en"><head><title>x</title></head><body><h1>x</h1></body></html>' });
+    const links = Array.from({ length: 6 }, (_, i) => `<a href="/p${i}">Page ${i}</a>`).join('');
+    await fires('A8', { 'index.html': page(`<nav>${links}</nav>`) });
+  });
+  test('A8 not with main and a skip link', async () => {
+    const links = Array.from({ length: 6 }, (_, i) => `<a href="/p${i}">Page ${i}</a>`).join('');
+    await silent('A8', { 'index.html': page(`<a class="skip-link" href="#main">Skip to content</a><nav>${links}</nav>`) });
+  });
+});
+
+// ---------- C · copy ----------
+
+describe('C content and copy', () => {
+  test('C1 AI phrasing, on the right line', async () => {
+    const html = page('<p>We bake bread.</p>\n<p>Unlock seamless\n  growth with our next-gen platform.</p>');
+    const f = await fires('C1', { 'index.html': html });
+    assert.equal(f[0].line, lineOf(html, 'Unlock seamless'));
+    assert.match(f[0].message, /"unlock", "seamless", "next-gen"/);
+    await fires('C1', { 'index.html': page("<p>In today’s fast-paced world, take your business to the next level.</p>") });
+  });
+  test('C1 not for plain copy', async () => {
+    await silent('C1', { 'index.html': page('<p>The lock on the side door opens with the brass key. We bake from 7am.</p><script>const unlock = 1;</script>') });
+  });
+
+  test('C2 placeholders and invented proof', async () => {
+    await fires('C2', { 'index.html': page('<p>Lorem ipsum dolor sit amet.</p>') });
+    await fires('C2', { 'index.html': page('<p>Jane Doe, Marketing lead</p>') });
+    await fires('C2', { 'index.html': page('<p>Trusted by Acme and Globex.</p>') });
+    await fires('C2', { 'index.html': page('<a href="mailto:hello@example.com">Write to us</a>') });
+    await fires('C2', { 'index.html': page('<div class="review"><p>★★★★★</p><p>Best purchase of my life, would buy again.</p></div>') });
+    await fires('C2', { 'index.html': page('<div class="testimonial"><p>"This product changed how our whole team works every single day."</p></div>') });
+    await fires('C2', { 'index.html': page('<footer><p>© 2025 Your Company</p></footer>') });
+  });
+  test('C2 not for real names, the site\'s own name, marked slots, or sourced stars', async () => {
+    await silent('C2', { 'index.html': page('<div class="testimonial"><p>"They fixed our roof in a day and left the yard cleaner than they found it."</p><p class="name">Mira Patel, Hamilton</p></div><div class="testimonial" data-slot="testimonial"><p>A quote from a real customer goes here, with their name.</p></div><p>★★★★★ on Google reviews</p><p>Grow your company with better bread.</p>') });
+    await silent('C2', { 'index.html': page('<p>Acme Bricks has made bricks since 1921.</p>').replace('<title>A test page</title>', '<title>Acme Bricks</title>') });
+  });
+
+  test('C3 emoji as icons', async () => {
+    await fires('C3', { 'index.html': page('<h2>🚀 Launch faster</h2>') });
+    await fires('C3', { 'index.html': page('<button>Send ✉️</button>') });
+    await fires('C3', { 'index.html': page('<nav><a href="/">🏠 Home</a></nav>') });
+    await fires('C3', { 'index.html': page('<ul><li>✅ Free shipping</li></ul>') });
+    await fires('C3', { 'index.html': page('<div class="feature"><div class="icon">⚡</div><h3>Fast</h3></div>') });
+  });
+  test('C3 not for emoji in running text, or ©, ®, ™ and ★', async () => {
+    await silent('C3', { 'index.html': page('<p>We closed early on Friday 🎉 and will open at 7 tomorrow.</p><footer><p>© 2025 Bramble™ ★ Registered®</p></footer>') });
+  });
+
+  test('C4 big number claims', async () => {
+    for (const claim of ['Trusted by 10,000+ teams', 'Over 2M+ users', '99.9% uptime', '5x faster onboarding', 'The #1 rated app', 'We raised $1B', '500+ customers', '3 million users'])
+      await fires('C4', { 'index.html': page(`<p>${claim}.</p>`) });
+  });
+  test('C4 not for years, prices, phone numbers, dates, versions and the like', async () => {
+    await silent('C4', { 'index.html': page(`<p>Baking since 1987.</p><p>$49/month, or $490 a year. Projects from $10,000.</p>
+<p>Call +1 (416) 555-0148 or 1-800-555-0199.</p><p>Opens 12 March 2025, 7:30am.</p><p>Version 2.4.1 (v3.0 soon).</p>
+<p>Room 101, Ages 18+, 50% off, 100% cotton, 1920x1080 screens, issue #12, 4.5 stars.</p>`) });
+    await silent('C4', { 'index.html': page('<p>Used by 10,000+ readers <cite>(publisher\'s 2024 report)</cite>.</p>') });
+  });
+
+  test('C5 generic calls to action', async () => {
+    await fires('C5', { 'index.html': page('<a class="btn btn-primary" href="/signup">Get started</a>') });
+    await fires('C5', { 'index.html': page('<button>Learn more →</button>') });
+  });
+  test('C5 not for named actions', async () => {
+    await silent('C5', { 'index.html': page('<button>Book a table</button><a class="button" href="/menu">See the menu</a><a href="/about">Learn more about our flour</a>') });
+  });
+
+  test('C6 em dashes', async () => {
+    await fires('C6', { 'index.html': page('<h2>Fast — really fast</h2><h2>Safe — really safe</h2><h2>Easy — really easy</h2>') });
+    await fires('C6', { 'index.html': page('<p>Bread — the good kind — every day — no matter what.</p>') });
+  });
+  test('C6 not for a rare aside', async () => {
+    await silent('C6', { 'index.html': page('<p>' + 'We bake every morning and the bread is ready at seven. '.repeat(8) + 'Our rye — made with a 40-year-old starter — sells out first.</p>') });
+  });
+
+  test('C7 exclamation marks', async () => {
+    await fires('C7', { 'index.html': page('<h2>We are open!</h2>') });
+    await fires('C7', { 'index.html': page('<p>Fresh bread! Hot coffee! Come by.</p>') });
+  });
+  test('C7 not for one in running text', async () => {
+    await silent('C7', { 'index.html': page('<p>The rye is back!</p><p>Open from 7am.</p>') });
+  });
+});
+
+// ---------- I · images ----------
+
+describe('I images and loading', () => {
+  test('I1 the hero image', async () => {
+    const f = await fires('I1', { 'index.html': page('<img src="hero.jpg" alt="The shop" width="1600" height="900" loading="lazy">') });
+    assert.match(f[0].message, /lazy/);
+    await fires('I1', { 'index.html': page('<img src="hero.jpg" alt="The shop" width="1600" height="900">') });
+  });
+  test('I1 not with fetchpriority, or for a logo', async () => {
+    await silent('I1', { 'index.html': page('<img class="logo" src="logo.svg" alt="Bramble" width="120" height="40"><img src="hero.jpg" alt="The shop" width="1600" height="900" fetchpriority="high"><h2>Menu</h2><img src="b.jpg" alt="Bread" width="800" height="600" loading="lazy">') });
+  });
+
+  test('I2 images without a size', async () => {
+    await fires('I2', { 'index.html': page('<img src="a.jpg" alt="Bread">') });
+  });
+  test('I2 not with width/height, an aspect-ratio rule, or Tailwind aspect', async () => {
+    await silent('I2', { 'index.html': page('<img src="a.jpg" alt="A" width="800" height="600"><figure class="photo"><img src="b.jpg" alt="B"></figure><div class="aspect-video"><img class="w-full h-full object-cover" src="c.jpg" alt="C"></div>'), 'a.css': '.photo img { aspect-ratio: 4 / 3; width: 100%; }' });
+  });
+
+  test('I3 fake people and hotlinked stock', async () => {
+    const f = await fires('I3', { 'index.html': page('<img src="https://i.pravatar.cc/150?img=3" alt="x">') });
+    assert.equal(f[0].level, 'FAIL');
+    await fires('I3', { 'a.css': '.hero { background: url(https://source.unsplash.com/random/1600x900); }' });
+    const w = await fires('I3', { 'index.html': page('<img src="https://images.unsplash.com/photo-123?w=800" alt="x">') });
+    assert.equal(w[0].level, 'WARN');
+  });
+  test('I3 not for the site\'s own images', async () => {
+    await silent('I3', { 'index.html': page('<img src="img/team/mira.webp" alt="Mira at the oven" width="600" height="800">') });
+  });
+
+  test('I4 heavy media files', async () => {
+    await fires('I4', { 'index.html': page() }, { media: [{ path: 'img/hero.jpg', size: 900 * 1024 }] });
+    await fires('I4', { 'index.html': page() }, { media: [{ path: 'media/intro.mp4', size: 6 * 1024 * 1024 }] });
+  });
+  test('I4 not for files within budget', async () => {
+    await silent('I4', { 'index.html': page() }, { media: [{ path: 'img/hero.avif', size: 300 * 1024 }, { path: 'media/loop.mp4', size: 3 * 1024 * 1024 }] });
+  });
+
+  test('I5 render-blocking scripts in head', async () => {
+    await fires('I5', { 'index.html': page('', '<script src="js/app.js"></script>') });
+  });
+  test('I5 not for defer, async, modules or body scripts', async () => {
+    await silent('I5', { 'index.html': page('<script src="js/late.js"></script>', '<script src="js/a.js" defer></script><script src="js/b.js" async></script><script type="module" src="js/c.js"></script><script type="application/ld+json">{}</script><script>document.documentElement.className="js"</script>') });
+  });
+
+  test('I6 decorative 3D or canvas', async () => {
+    await fires('I6', { 'index.html': page('<canvas id="hero-bg" aria-hidden="true"></canvas>') });
+    await fires('I6', { 'index.html': page('', '<script type="module" src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"></script>') });
+  });
+  test('I6 not for a chart canvas, or allowed 3D with a still image', async () => {
+    await silent('I6', { 'index.html': page('<canvas id="sales-chart" role="img" aria-label="Sales by month"></canvas>') });
+    await silent('I6', { 'index.html': page('<div class="viewer"><canvas class="webgl"></canvas><img src="still.webp" alt="The chair" width="800" height="800"></div>', '<script type="module" src="js/three.module.js"></script>') }, { system: 'look: studio\n3d: yes\n' });
+  });
+});
+
+// ---------- S · system ----------
+
+describe('S the design system', () => {
+  const header = (extra = '') => `<header class="site-header"><a href="/">Home</a><a href="/about"${extra}>About</a></header>`;
+  // the site header sits before <main>
+  const page = (top = '', head = '') => `<!doctype html>\n<html lang="en">\n<head>\n<title>Page</title>\n${head}\n</head>\n<body>\n${top}\n<main>\n<h1>Page</h1>\n</main>\n</body>\n</html>`;
+  test('S1 several pages and no system.md', async () => {
+    await fires('S1', { 'index.html': page(header()), 'about.html': page(header()) });
+  });
+  test('S1 not with a system file, or for one page', async () => {
+    await silent('S1', { 'index.html': page(header()), 'about.html': page(header()) }, { system: 'look: paper\nmotion: quiet\n' });
+    await silent('S1', { 'index.html': page(header()) });
+  });
+  test('S1 pages on different token files', async () => {
+    await fires('S1', { 'index.html': page('', '<link rel="stylesheet" href="css/tokens.css">'), 'about.html': page('', '<link rel="stylesheet" href="css/tokens-old.css">') }, { system: 'motion: quiet\n' });
+  });
+
+  test('S2 headers that differ', async () => {
+    const f = await fires('S2', { 'index.html': page(header()), 'about.html': page('<header class="site-header"><a href="/">Home</a><a href="/blog">Blog</a></header>') }, { system: 'motion: quiet' });
+    assert.ok(f[0].file === 'about.html');
+  });
+  test('S2 not when only the current-page marker changes', async () => {
+    await silent('S2', { 'index.html': page(header(' class="active" aria-current="page"')), 'about.html': page(header()) }, { system: 'motion: quiet' });
+  });
+});

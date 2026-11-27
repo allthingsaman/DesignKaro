@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bramble Bakery · Bread and lunch on Kerr Street</title>
+  <meta name="description" content="A neighbourhood bakery on Kerr Street: sourdough from 7am, soup and sandwiches at lunch.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the menu</a>
+  <header class="site-header">
+    <div class="wrap">
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#hours">Hours</a></li>
+          <li><a href="#order">Order a cake</a></li>
+          <li><a href="#find">Find us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap">
+      <div>
+        <h1>Bread from 7am, soup by noon</h1>
+        <p>We bake sourdough, rye and two kinds of focaccia every morning in the oven you can see from the counter. At lunch there is one soup, three sandwiches and whatever pastry is left.</p>
+        <a class="button" href="#menu">See today's menu</a>
+      </div>
+      <img src="img/counter.webp" alt="The bakery counter at 7am, loaves cooling on wooden racks" width="1200" height="800" fetchpriority="high">
+    </section>
+
+    <section class="wrap" id="menu" data-reveal>
+      <h2>Lunch, Tuesday to Saturday</h2>
+      <p>The soup changes daily. Sandwiches come on bread from that morning's bake, and we stop serving when the bread runs out, usually around half past two.</p>
+      <table class="menu-table">
+        <caption>Lunch menu and prices</caption>
+        <thead><tr><th scope="col">Dish</th><th scope="col">Price</th></tr></thead>
+        <tbody>
+          <tr><td>Soup of the day with a heel of rye</td><td>$9</td></tr>
+          <tr><td>Ham, mustard butter and pickles on sourdough</td><td>$12</td></tr>
+          <tr><td>Roast squash, ricotta and chilli honey on focaccia</td><td>$11.50</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="wrap" id="hours" data-reveal>
+      <h2>Hours and the counter</h2>
+      <p>Open Tuesday to Saturday, 7am to 3pm. Closed Sunday and Monday, and for two weeks every August while the oven is serviced.</p>
+      <div class="note">
+        <h3>Ordering a celebration cake</h3>
+        <p>Call us at +1 (416) 555-0148 at least four days ahead, or come by the counter. Cakes for 8 people start at $48.</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="find" data-reveal>
+      <h2>Find us</h2>
+      <p>214 Kerr Street, two doors down from the library. The 47 bus stops right outside.</p>
+      <img src="img/front.webp" alt="The green shopfront of the bakery with a bench outside" width="1200" height="700" loading="lazy">
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Bramble Bakery, 214 Kerr Street. Baking here since 1987.</p>
+    </div>
+  </footer>
+</body>
+</html>

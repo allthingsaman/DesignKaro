@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean page (test fixture)</title>
+<link rel="icon" href="ok.svg" type="image/svg+xml">
+<!-- A small page that passes every browser check. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; color: #1c1c1c; background: #fbfaf7; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 32px 20px; }
+  nav { display: flex; gap: 8px; }
+  nav a, .button { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 14px; color: #1c1c1c; }
+  .button { background: #1d3b2f; color: #fff; border-radius: 6px; text-decoration: none; }
+  .note { color: #555; }
+  img { display: block; max-width: 100%; height: auto; }
+  .reveal { transition: opacity .3s; }
+  .js .reveal:not(.on) { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .js .reveal:not(.on) { opacity: 1; } }
+</style>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Main"><a href="#menu">Menu</a><a href="#visit">Visit</a></nav>
+  <main>
+    <h1>Corner Bakery</h1>
+    <p>Bread from the wood oven every morning from seven, and coffee until the loaves run out.</p>
+    <p><a class="button" href="#visit">See opening hours</a></p>
+    <img src="ok.svg" alt="" width="320" height="120">
+    <section id="menu" class="reveal">
+      <h2>Menu</h2>
+      <p class="note">Sourdough, rye and a seeded loaf. Read the <a href="#allergens">allergen list</a> before you order.</p>
+    </section>
+    <section id="visit">
+      <h2>Visit</h2>
+      <p>12 Mill Street. Open Tuesday to Sunday.</p>
+    </section>
+  </main>
+</div>
+<script>
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) e.target.classList.add('on');
+  });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>

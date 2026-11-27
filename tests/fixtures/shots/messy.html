@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messy page (test fixture)</title>
+<!-- A page with one of each problem the browser checks look for. Every R check except R11 should fire. -->
+<style>
+  @font-face { font-family: "Missing Serif"; src: url("fonts/missing.woff2") format("woff2"); }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #222; background: #fff; }
+  nav a { font-size: 12px; padding: 0 2px; }                 /* R7: tiny tap targets */
+  .hero { padding: 860px 24px 40px; }                        /* R2: headline below the fold */
+  h2 { font-family: "Missing Serif", serif; }                 /* R9: web font that never loads */
+  .faint { color: #c4c4c4; }                                  /* R3: low contrast */
+  .wide { width: 600px; height: 24px; background: #eee; }    /* R1: sideways scroll at 390px */
+  .cut { width: 120px; overflow: hidden; white-space: nowrap; } /* R8: text cut off */
+  .reveal { opacity: 0; transition: opacity .3s; }            /* R4, R5: hidden until a script shows it */
+  .reveal.on { opacity: 1; }
+  .icon { width: 24px; height: 24px; padding: 0; }            /* R7 */
+</style>
+</head>
+<body>
+<nav><a href="#a">Home</a> <a href="#b">Menu</a> <a href="#c">Visit</a></nav>
+<main>
+  <section class="hero">
+    <h1>A headline far below the fold</h1>
+    <p class="faint">This grey sentence is too light to read comfortably on white.</p>
+    <button class="icon" aria-label="Close">x</button>
+  </section>
+  <div class="wide"></div>
+  <p class="cut">This line is much too long for its narrow box</p>
+  <img src="missing.png" alt="A missing picture" width="80" height="80">
+  <section>
+    <h2>Our story</h2>
+    <p class="reveal">This paragraph only appears when a script adds a class while you scroll. With JavaScript off it never shows, and with reduced motion it waits for a scroll that never comes.</p>
+    <p class="reveal">So does this one: the opening hours, the address, the phone number and the way to book a table are all hidden behind the same reveal effect, which is exactly what the checks must catch.</p>
+    <p class="reveal">And a third paragraph, so that most of the words on this page depend on the script.</p>
+  </section>
+</main>
+<script>
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) e.target.classList.add('on');
+  });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  window.notAFunction(); // R6: a console error
+</script>
+</body>
+</html>
