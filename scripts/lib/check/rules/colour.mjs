@@ -274,12 +274,25 @@ export function check(site, add) {
       }
     }
   }
+  // A designed palette has many roles (paper and its steps, inks, lines, accent, band, the text on
+  // them) but few hues: tints of one neutral plus one or two signals. So count hue families among the
+  // colourful tokens (neutrals and their steps are free), and only the total when it is very large.
   for (const theme of ['light', 'dark']) {
     const cols = [...themes[theme].values()];
-    if (cols.length > 7) {
-      const at = cols[7];
-      const which = themes.dark.size ? `the ${theme}-mode tokens` : 'the tokens';
-      add({ id: 'T7', level: 'WARN', file: at.file, line: at.line, message: `${cols.length} colours in ${which} (${quote(cols.map((c) => c.text), 4)})`, fix: 'keep the palette small: paper, ink, a muted ink, a line colour and one or two accents' });
+    const which = themes.dark.size ? `the ${theme}-mode tokens` : 'the tokens';
+    const families = [];
+    for (const col of cols) {
+      const parsed = findColours(col.text)[0]?.colour;
+      if (!parsed || !isSaturated(parsed, 0.3)) continue;
+      const { h } = rgbToHsl(parsed);
+      if (!families.some((f) => Math.min(Math.abs(f.h - h), 360 - Math.abs(f.h - h)) < 30)) families.push({ h, ...col });
+    }
+    if (families.length > 3) {
+      const at = families[3];
+      add({ id: 'T7', level: 'WARN', file: at.file, line: at.line, message: `${families.length} colour families in ${which} (${quote(families.map((c) => c.text), 4)})`, fix: 'keep the palette small: tinted neutrals plus one or two signal colours' });
+    } else if (cols.length > 16) {
+      const at = cols[16];
+      add({ id: 'T7', level: 'WARN', file: at.file, line: at.line, message: `${cols.length} colours in ${which} (${quote(cols.map((c) => c.text), 4)})`, fix: 'keep the palette small: paper and its steps, inks, lines, and one or two signals' });
     }
   }
   const hues = [];

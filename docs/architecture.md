@@ -31,7 +31,8 @@ list from `docs/checks.md`).
 | `dk looks [list\|show <slug>\|suggest "<words>"]` | `lib/looks.mjs` | Lists the looks, shows one, suggests three for a brief (avoids looks used recently on this computer, kept in `~/.designkaro/history.json`). |
 | `dk init --look <slug> [--out <dir>] [--custom] [--tailwind]` | `lib/init.mjs` | Writes `tokens.css` (the look's tokens, light and dark) and `base.css` (from `assets/base.css`) into the project, prints the font `<link>` tags and records the look in the history. `--tailwind` also prints a Tailwind v4 `@theme` block mapping the tokens. |
 | `dk check <paths> [options]` | `lib/check/index.mjs` + `lib/check/rules/*.mjs` | The static checks in `docs/checks.md` (groups T, F, M, L, A, C, I, S). |
-| `dk shots <file\|folder\|url> [--out <dir>] [--pages a.html,b.html]` | `lib/shots.mjs` (uses `lib/browser.mjs`, `lib/serve.mjs`) | Screenshots plus the R checks. |
+| `dk shots <file\|folder\|url> [--out <dir>] [--pages a.html,b.html] [--dark]` | `lib/shots.mjs` (uses `lib/browser.mjs`, `lib/serve.mjs`) | Screenshots (plus screen-sized pieces of long pages) and the R checks; `--dark` asks for the dark colour scheme. |
+| `dk slots <paths> [--json]` | `lib/slots.mjs` | Lists every `data-slot` (material still to give) with file and line. |
 | `dk footage encode <video> [--out <dir>] [--phone]` | `lib/footage.mjs` | ffmpeg recipes for scroll-scrubbed video, plus poster frames. |
 | `dk footage seams <file\|url>` | `lib/footage.mjs` (uses `lib/browser.mjs`) | Screenshots on both sides of each join and a similarity score. |
 | `dk footage demo [--out <dir>]` | `lib/footage.mjs` | Makes test clips with ffmpeg and a demo page for the engine. |

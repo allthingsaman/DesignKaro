@@ -29,6 +29,15 @@ file is for applying them, adjusting them and building custom ones.
 - **State colours:** errors in a red that passes 4.5:1 on the paper, always with an icon or words (never
   colour alone); success often needs no colour at all (the result is visible).
 
+## Colours beyond the look
+
+Some sites need a few more colours with a job: a chart's series, a terminal's host colours, a map's
+categories, a status (open, closed). Add them to `tokens.css` under the look's block, with a comment
+saying what they are for (`--host-1 … --host-4: one colour per server in the log samples`), keep them in
+the look's lightness and chroma range, and check them against the surface they sit on. `dk check` T7
+warns at more than three colour families; allow it there with the reason (`/* dk-allow T7: four host
+colours for the log samples */`).
+
 ## Never
 
 Purple/violet/indigo-to-blue/cyan/pink gradients; gradient text; neon glows; rainbow accents; a

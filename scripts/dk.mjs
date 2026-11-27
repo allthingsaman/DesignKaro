@@ -7,6 +7,7 @@ const COMMANDS = {
   init: ['./lib/init.mjs', 'write tokens.css and base.css for a look into a project'],
   check: ['./lib/check/index.mjs', 'find what makes a site look AI-made, broken or careless'],
   shots: ['./lib/shots.mjs', 'screenshots on desktop, phone, reduced motion and no JavaScript, with browser checks'],
+  slots: ['./lib/slots.mjs', 'list the photos, facts and links still to give (every data-slot)'],
   footage: ['./lib/footage.mjs', 'encode video for scroll scrubbing, check its joins, or make a demo'],
   doctor: ['./lib/doctor.mjs', 'check Node, the browser and ffmpeg'],
 };

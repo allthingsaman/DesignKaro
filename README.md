@@ -113,7 +113,8 @@ Claude runs these for you; you can run them too (`node ~/.claude/skills/designka
 | `dk init --look clay --out css` | write the look's `tokens.css` and `base.css` into a project |
 | `dk looks contrast css/tokens.css` | check a palette's contrast |
 | `dk check <folder>` | find what makes a site look AI-made, broken or careless ([every check](docs/checks.md)) |
-| `dk shots <folder or url>` | screenshots on desktop, phone, reduced motion and without JavaScript, plus browser checks |
+| `dk shots <folder or url>` | screenshots on desktop, phone, reduced motion and without JavaScript, plus browser checks (`--dark` for the dark version) |
+| `dk slots <folder>` | list the photos, facts and links the site still needs from you |
 | `dk footage encode <video>` | prepare your own video for a scroll-scrubbed section |
 | `dk doctor` | see what is installed and what works |
 

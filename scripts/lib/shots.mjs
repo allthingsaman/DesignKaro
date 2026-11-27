@@ -1,9 +1,9 @@
 // dk shots <file|folder|url> [--out dir] [--pages a.html,b.html] [--json]
 // Opens each page in a real browser: desktop 1440 × 900 and phone 390 × 844 (first screen and full
-// page), reduced motion and JavaScript off (full page). Saves the pictures and runs checks R1–R11 from
+// page), reduced motion and JavaScript off (full page). Saves the pictures and runs checks R1–R12 from
 // docs/checks.md. One browser per run, reused for every page, always closed.
 
-import { existsSync, statSync, readdirSync } from 'node:fs';
+import { existsSync, statSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, dirname, basename, join, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, c, findSystem } from './util.mjs';
@@ -29,7 +29,24 @@ const TODO = {
   R9: 'check the font file paths, the @font-face family names and the font <link>; text in a fallback face is not the look you chose',
   R10: 'fix the image path or remove the image',
   R11: 'compress images (AVIF or WebP), size them to their slot, and load what is below the first screen lazily',
+  R12: 'show the first screen at once: never put an entrance reveal on the hero, and reveal a group as one when it starts on the first screen',
 };
+
+// Text and pictures on the first screen that are still invisible two seconds after load: a reveal that
+// waits for a scroll that never comes. Menus, dialogs and hidden parts are left out.
+const FIRST_SCREEN_HIDDEN = `(() => {
+  const out = []; const H = innerHeight;
+  for (const el of document.querySelectorAll('h1, h2, h3, p, li, img, picture, pre, figure, a, button, blockquote, td')) {
+    if (el.closest('nav, dialog, [role="menu"], [role="dialog"], [aria-hidden="true"], [hidden], details:not([open])')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || r.top >= H || r.bottom <= 0) continue;
+    if (el.tagName !== 'IMG' && !(el.innerText || '').trim()) continue;
+    let o = 1;
+    for (let a = el; a && a !== document.documentElement; a = a.parentElement) o *= parseFloat(getComputedStyle(a).opacity);
+    if (o < 0.1) out.push(el.tagName.toLowerCase() + ' "' + ((el.innerText || el.getAttribute('alt') || '').trim().replace(/\\s+/g, ' ').slice(0, 40)) + '"');
+  }
+  return out;
+})()`;
 
 const isUrl = (s) => /^https?:\/\//i.test(s);
 const kb = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);
@@ -99,6 +116,23 @@ function targetsFrom(input, pagesOpt) {
   };
 }
 
+// --dark: every run asks for the dark colour scheme (prefers-color-scheme: dark).
+let SCHEME = null;
+const P = (opts) => (SCHEME ? { ...opts, colorScheme: SCHEME } : opts);
+
+// Screen-sized pieces of a long page (name-1.png, name-2.png…), so each can be read at full size.
+async function pieces(page, shot, prefix, height, max = 8) {
+  const total = await page.evaluate('Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0)');
+  const n = Math.min(max, Math.ceil(total / height));
+  if (n < 2) return;
+  for (let i = 0; i < n; i++) {
+    await page.scrollTo(i * height);
+    await sleep(250);
+    await shot(page, `${prefix}-${i + 1}.png`, false);
+  }
+  await page.scrollTo(0);
+}
+
 // ---------------------------------------------------------------- one page
 
 async function shootPage(browser, target, outDir) {
@@ -111,7 +145,7 @@ async function shootPage(browser, target, outDir) {
   // ---- 1. Desktop, motion on: first screen, scroll through, full page and most checks.
   let base;
   let desk;
-  const page = await browser.newPage(DESKTOP);
+  const page = await browser.newPage(P(DESKTOP));
   try {
     try { await page.goto(target.url); } catch (e) {
       add('FAIL', 'R6', `the page did not load: ${e.message.replace(/^could not open \S+: /, '')}`, [],
@@ -122,6 +156,9 @@ async function shootPage(browser, target, outDir) {
     await sleep(300);
     await installPageLib(page);
     await shot(page, 'desktop.png', false);
+    await sleep(1700);
+    const firstHidden = await page.evaluate(FIRST_SCREEN_HIDDEN).catch(() => []);
+    if (firstHidden.length) add('WARN', 'R12', `${firstHidden.length} element(s) on the first screen are still invisible 2 s after load`, firstHidden.slice(0, 5));
     await scrollThrough(page);
     await installPageLib(page);
     const failedUrls = page.failedRequests.map((r) => r.url);
@@ -146,11 +183,12 @@ async function shootPage(browser, target, outDir) {
       timedOut: page.loadTimedOut,
     };
     await shot(page, 'desktop-full.png', true);
+    await pieces(page, shot, 'desktop', DESKTOP.height);
   } finally { await page.close(); }
 
   // ---- 2. 1280 × 800: is the headline and main action in the first screen?
   let fold = null;
-  const foldPage = await browser.newPage(FOLD);
+  const foldPage = await browser.newPage(P(FOLD));
   try {
     await foldPage.goto(target.url);
     await sleep(800);
@@ -160,7 +198,7 @@ async function shootPage(browser, target, outDir) {
 
   // ---- 3. Phone 390 × 844.
   let phone = null;
-  const phonePage = await browser.newPage(PHONE);
+  const phonePage = await browser.newPage(P(PHONE));
   try {
     await phonePage.goto(target.url);
     await sleep(300);
@@ -175,11 +213,12 @@ async function shootPage(browser, target, outDir) {
       textOverflow: await phonePage.evaluate('__designkaro.textOverflow()'),
     };
     await shot(phonePage, 'phone-full.png', true);
+    await pieces(phonePage, shot, 'phone', PHONE.height);
   } catch (e) { notes.push(`phone run: ${e.message}`); } finally { await phonePage.close(); }
 
   // ---- 4. Reduced motion: no scrolling, the page as it truly is.
   let hidden = null;
-  const rmPage = await browser.newPage({ ...DESKTOP, reducedMotion: true });
+  const rmPage = await browser.newPage(P({ ...DESKTOP, reducedMotion: true }));
   try {
     await rmPage.goto(target.url);
     await sleep(700);
@@ -190,7 +229,7 @@ async function shootPage(browser, target, outDir) {
 
   // ---- 5. JavaScript off: no scrolling.
   let noJs = null;
-  const jsPage = await browser.newPage({ ...DESKTOP, javaScript: false });
+  const jsPage = await browser.newPage(P({ ...DESKTOP, javaScript: false }));
   try {
     await jsPage.goto(target.url);
     await sleep(300);
@@ -383,16 +422,21 @@ function print(results, total, browserName) {
 }
 
 export async function run(argv) {
-  const args = parseArgs(argv, ['json']);
+  const args = parseArgs(argv, ['json', 'dark']);
+  SCHEME = args.dark ? 'dark' : null;
   const input = args._[0];
   if (!input) {
-    console.error('usage: dk shots <file|folder|url> [--out <dir>] [--pages a.html,b.html] [--json]');
+    console.error('usage: dk shots <file|folder|url> [--out <dir>] [--pages a.html,b.html] [--dark] [--json]');
     return 2;
   }
   let plan;
   try { plan = targetsFrom(input, args.pages); } catch (e) { console.error(c.red('dk shots: ') + e.message); return 2; }
 
   const outRoot = args.out && args.out !== true ? resolve(args.out) : join(plan.project, '.designkaro', 'shots');
+  if (!(args.out && args.out !== true)) {
+    // Screenshots are working files: keep them out of the site's git history.
+    try { mkdirSync(outRoot, { recursive: true }); if (!existsSync(join(outRoot, '.gitignore'))) writeFileSync(join(outRoot, '.gitignore'), '*\n'); } catch { /* not important */ }
+  }
   const progress = process.stderr.isTTY && !args.json;
   let server = null;
   let browser = null;
@@ -404,7 +448,7 @@ export async function run(argv) {
       if (t.file) t.url = new URL(t.file.split(/[\\/]/).map(encodeURIComponent).join('/'), server.url).href;
       if (progress) process.stderr.write(c.dim(`  ${t.label}: desktop, 1280 × 800, phone, reduced motion, JavaScript off…\n`));
       try {
-        const r = await shootPage(browser, t, join(outRoot, t.name));
+        const r = await shootPage(browser, t, join(outRoot, SCHEME ? `${t.name}-dark` : t.name));
         results.push({ target: t, ...r });
       } catch (e) {
         results.push({ target: t, findings: [], shots: [], notes: [`could not finish this page: ${e.message}`], error: true });

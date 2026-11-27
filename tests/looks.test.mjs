@@ -34,6 +34,7 @@ for (const look of looks) {
     const families = new Set(Object.entries(look.fonts).filter(([k]) => k !== 'mono').map(([, f]) => f.family));
     assert.ok(families.size <= 2, `${families.size} families`);
     assert.ok(googleUrl(look).includes('display=swap'));
+    assert.match(look.scale.measure, /^\d+(\.5)?em$/, 'measure in em');
   });
 }
 
@@ -67,6 +68,19 @@ test('suggest steps away from looks used recently', () => {
   const fresh = suggest(looks, 'a wedding in Jaipur').map((p) => p.look.slug);
   const after = suggest(looks, 'a wedding in Jaipur', [fresh[0]]).map((p) => p.look.slug);
   assert.notEqual(after[0], fresh[0]);
+});
+
+test('the two largest steps are capped on phones so a long word fits 360px', () => {
+  const s = typeScale({ base: 19, ratioPhone: 1.2, ratioDesktop: 1.25 });
+  const phoneMin = (v) => Number(/clamp\(([\d.]+)rem/.exec(v)[1]) * 16;
+  assert.ok(phoneMin(s[6]) <= 19 * 2.6 + 0.01);
+  assert.ok(phoneMin(s[5]) <= 19 * 2.3 + 0.01);
+});
+
+test('suggest ignores what the brief says the site does not have', () => {
+  const picks = suggest(looks, 'personal website for a journalist, no photos yet').map((p) => p.look.slug);
+  assert.equal(picks[0], 'monograph');
+  assert.ok(!picks.includes('gallery'));
 });
 
 test('type scale grows on desktop and keeps captions at 13px or more', () => {

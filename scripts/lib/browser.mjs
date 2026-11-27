@@ -298,7 +298,7 @@ class Browser {
     };
   }
 
-  async newPage({ width = 1440, height = 900, deviceScaleFactor = 1, reducedMotion = false, javaScript = true, mobile = false } = {}) {
+  async newPage({ width = 1440, height = 900, deviceScaleFactor = 1, reducedMotion = false, javaScript = true, mobile = false, colorScheme = null } = {}) {
     if (this.#closed) throw new Error('the browser is already closed');
     const cdp = this.cdp;
     // Each page gets its own browser context: no shared cache, cookies or storage, like a first visit.
@@ -321,7 +321,8 @@ class Browser {
         await page.send('Emulation.setUserAgentOverride', { userAgent: mobile ? agents.mobile : agents.desktop });
       }
       await page.send('Emulation.setEmulatedMedia', {
-        features: [{ name: 'prefers-reduced-motion', value: reducedMotion ? 'reduce' : 'no-preference' }],
+        features: [{ name: 'prefers-reduced-motion', value: reducedMotion ? 'reduce' : 'no-preference' },
+          ...(colorScheme ? [{ name: 'prefers-color-scheme', value: colorScheme }] : [])],
       });
       if (!javaScript) await page.send('Emulation.setScriptExecutionDisabled', { value: true });
     } catch (e) {

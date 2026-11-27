@@ -33,7 +33,8 @@ reader. Build from `base.css` (`.btn`, `.btn--quiet`, `:focus-visible`, `[data-s
   values, so phones show the right keyboard and browsers can fill them.
 - Validate on submit and on leaving a field, never on every keystroke; messages under the field, linked
   with `aria-describedby`; move focus to the first error.
-- A form with no backend yet: `action` left to fill, a note at hand-over, never a fake success message.
+- A form with no backend yet: `<form data-slot="form service for the booking requests" action="">`
+  (it looks normal; `dk slots` lists it), a note at hand-over, never a fake success message.
 
 ## Navigation menu (phones)
 
@@ -83,9 +84,14 @@ No icons, no shadows on top of borders, no cards inside cards.
 
 ## Pricing
 
-A table: plans as columns, the differences as rows, the price as a number with its period, the action
-under each plan, and the one recommended plan marked with words ("Most teams choose this") rather than a
-ribbon. Real prices or a slot.
+A table, never a row of cards with ribbons. Two shapes:
+- **Plans as columns, features as rows** when every plan's features are known: the price as a number with
+  its period, the action under each plan, the differences highlighted.
+- **Plans as rows** (plan · price · what it includes · action) when the features are only partly known,
+  or on phones: it stacks without sideways scrolling, so no plan is cut off at the edge.
+
+The recommended plan gets the one accent button; words such as "Most teams choose this" only if the user
+said so (otherwise it is an invented claim). Real prices or a slot.
 
 ## Toasts and status
 

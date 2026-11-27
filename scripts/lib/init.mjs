@@ -1,7 +1,7 @@
 // dk init --look <slug> [--out <dir>] [--both] [--tailwind] [--force]
 // Writes tokens.css (the look as CSS custom properties) and base.css (the floor) into a project.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, resolve, relative, sep } from 'node:path';
 import { parseArgs, c, fail, SKILL_DIR } from './util.mjs';
 import { loadLooks, findLook, remember } from './looks.mjs';
 import { oklchToHex } from './colour.mjs';
@@ -21,7 +21,10 @@ function fluid(minPx, maxPx) {
 export function typeScale({ base, ratioPhone, ratioDesktop }) {
   // Step -1 (captions, labels) is one fixed size: about 82% of the body, never under 13px.
   const steps = { [-1]: px(Math.max(13, Math.round(base * 0.82 * 4) / 4)) };
-  for (let n = 0; n <= 6; n++) steps[n] = fluid(base * ratioPhone ** n, base * ratioDesktop ** n);
+  // On a phone the two largest steps are capped (2.3x and 2.6x the body) so a long word still fits a
+  // 360px screen without breaking in the middle.
+  const phoneCap = { 5: base * 2.3, 6: base * 2.6 };
+  for (let n = 0; n <= 6; n++) steps[n] = fluid(Math.min(base * ratioPhone ** n, phoneCap[n] ?? Infinity), base * ratioDesktop ** n);
   return steps;
 }
 
@@ -69,7 +72,7 @@ export function tokensCss(look, { both = false } = {}) {
   lines.push(`  --leading-display: ${s.leadingDisplay};`);
   lines.push(`  --leading-tight: ${Math.max(s.leadingDisplay, 1.2)};`);
   lines.push(`  --tracking-display: ${s.trackingDisplay};`);
-  lines.push(`  --measure: ${look.slug === 'monograph' ? '66ch' : '68ch'};`);
+  lines.push(`  --measure: ${s.measure || '30em'};  /* about 66 characters of this look's text face */`);
   lines.push('');
   const space = { '3xs': 2, '2xs': 4, xs: 8, s: 12, m: 16, l: 24, xl: 32, '2xl': 48, '3xl': 64, '4xl': 96, '5xl': 128 };
   for (const [k, v] of Object.entries(space)) lines.push(`  --space-${k}: ${px(v)};`);
@@ -107,9 +110,21 @@ export function tailwindTheme(look) {
   return `@theme inline {\n${map}\n  --font-display: var(--font-display);\n  --font-body: var(--font-body);\n  --radius-sm: var(--radius-1);\n  --radius-md: var(--radius-2);\n  --radius-lg: var(--radius-3);\n}\n`;
 }
 
+const USAGE = `dk init --look <slug> [--out <folder>] [--both] [--tailwind] [--force]
+
+  Writes tokens.css (the look's colours, fonts, sizes, spacing and timing) and base.css (the floor)
+  into --out (default: this folder), and prints the <head> lines for your pages.
+
+  --look <slug>   one of the looks (dk looks list)
+  --out <folder>  where the two files go, e.g. css
+  --both          also write the look's other colour scheme (dark or light), used when the device asks for it
+  --tailwind      also print a Tailwind v4 @theme block that maps the tokens
+  --force         replace tokens.css and base.css if they exist`;
+
 export async function run(argv) {
-  const args = parseArgs(argv, ['both', 'tailwind', 'force']);
-  if (!args.look) return fail('say which look: dk init --look <slug>   (dk looks list shows them)');
+  const args = parseArgs(argv, ['both', 'tailwind', 'force', 'help']);
+  if (args.help || args._[0] === 'help') { console.log(USAGE); return 0; }
+  if (!args.look) return fail('say which look: dk init --look <slug>   (dk looks list shows them; dk init --help for the options)');
   const looks = loadLooks();
   const look = findLook(looks, args.look);
   if (!look) return fail(`no look called "${args.look}". These exist: ${looks.map((l) => l.slug).join(', ')}`);
@@ -124,16 +139,18 @@ export async function run(argv) {
   }
   const url = googleUrl(look);
   const theme = oklchToHex(look.light.bg);
-  console.log('\nPut these in every page\'s <head>, in this order:\n');
+  // Paths as seen from the folder dk was run in (where the pages usually are).
+  const rel = (name) => (relative(process.cwd(), join(out, name)) || name).split(sep).join('/');
+  console.log(`\nPut these in the <head> of every page in ${process.cwd()} (adjust the paths for pages in sub-folders), in this order:\n`);
   if (url) {
     console.log('<link rel="preconnect" href="https://fonts.googleapis.com">');
     console.log('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
     console.log(`<link rel="stylesheet" href="${url}">`);
   }
-  console.log('<link rel="stylesheet" href="tokens.css">\n<link rel="stylesheet" href="base.css">\n<link rel="stylesheet" href="site.css">');
+  console.log(`<link rel="stylesheet" href="${rel('tokens.css')}">\n<link rel="stylesheet" href="${rel('base.css')}">\n<link rel="stylesheet" href="${rel('site.css')}">`);
   console.log(`<meta name="theme-color" content="${theme}">`);
   if (args.tailwind) console.log('\nTailwind v4 (in your main CSS, after @import "tailwindcss"):\n\n' + tailwindTheme(look));
   if (look.fonts.display.family === 'Rozha One' || look.slug === 'saffron') console.log(c.dim('\nThis look sets Hindi (Devanagari) as well as English: write lang="hi" on Hindi passages.'));
-  remember(look.slug, out);
+  remember(look.slug, process.cwd());
   return 0;
 }

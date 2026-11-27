@@ -1,0 +1,82 @@
+/* DesignKaro · look: graphite (Graphite) · 2026-11-27
+   Dark, technical and calm: graphite surfaces, crisp light type, one amber signal, real code and real interface instead of glow.
+   Change the site's colours and fonts here, and only here.
+   dk-allow-file T7: Graphite's own palette is 10 colours; the 3 more are host colours that show logline colouring each host's lines. */
+
+:root {
+  --scheme: dark;
+  --bg: oklch(18.5% 0.006 255);
+  --bg-2: oklch(22% 0.007 255);
+  --bg-3: oklch(26% 0.008 255);
+  --text: oklch(93% 0.004 255);
+  --text-2: oklch(80% 0.006 255);
+  --text-3: oklch(69% 0.008 255);
+  --line: oklch(30% 0.008 255);
+  --line-2: oklch(52% 0.01 255);
+  --accent: oklch(80% 0.13 78);
+  --on-accent: oklch(20% 0.02 70);
+  --band: oklch(22% 0.007 255);
+  --on-band: oklch(93% 0.004 255);
+  --focus: var(--accent);
+
+  /* Host colours (added for logline): it colours each host's lines, so the terminal samples need
+     four. Used only on host names in samples, the feature list and the diagram. */
+  --host-1: var(--accent);
+  --host-2: oklch(80% 0.09 150);
+  --host-3: oklch(79% 0.07 235);
+  --host-4: oklch(78% 0.09 15);
+
+  --font-display: 'IBM Plex Sans', system-ui, 'Segoe UI', sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, 'Segoe UI', sans-serif;
+  --font-ui: 'IBM Plex Sans', system-ui, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --weight-display: 600;
+  --weight-body: 400;
+  --weight-strong: 600;
+
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: clamp(1.2rem, 1.1833rem + 0.074vw, 1.25rem);
+  --step-2: clamp(1.44rem, 1.3992rem + 0.181vw, 1.5625rem);
+  --step-3: clamp(1.728rem, 1.653rem + 0.334vw, 1.9531rem);
+  --step-4: clamp(2.0736rem, 1.951rem + 0.545vw, 2.4414rem);
+  --step-5: clamp(2.4883rem, 2.3005rem + 0.835vw, 3.0518rem);
+  --step-6: clamp(2.986rem, 2.7097rem + 1.228vw, 3.8147rem);
+  --leading-body: 1.6;
+  --leading-display: 1.1;
+  --leading-tight: 1.2;
+  --tracking-display: -0.02em;
+  --measure: 68ch;
+
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-s: 0.75rem;
+  --space-m: 1rem;
+  --space-l: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
+  --space-5xl: 8rem;
+  --section: clamp(4rem, 2.3333rem + 7.407vw, 9rem);
+  --gutter: clamp(1rem, 0.3333rem + 2.963vw, 3rem);
+  --container: 75rem;
+
+  --radius-1: 0.25rem;
+  --radius-2: 0.375rem;
+  --radius-3: 0.5rem;
+  --shadow: none;
+  --rule: 1px;
+
+  --dur-1: 120ms;  /* press, tick, colour */
+  --dur-2: 220ms;  /* hover, menu, tooltip */
+  --dur-3: 420ms;  /* drawer, modal, accordion */
+  --dur-4: 700ms;  /* an entrance reveal, stagger included */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-heavy: cubic-bezier(0.16, 1, 0.3, 1);  /* big moves: hero, page change */
+
+  --z-raised: 10; --z-sticky: 100; --z-overlay: 200; --z-modal: 300; --z-toast: 400;
+}

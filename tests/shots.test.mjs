@@ -65,7 +65,13 @@ test('dk shots: the right checks fire on the messy page and none on the clean on
 
   for (const p of report.pages) {
     const names = p.shots.map((s) => s.path.split(/[\\/]/).pop()).sort();
-    assert.deepEqual(names, ['desktop-full.png', 'desktop.png', 'no-js-full.png', 'phone-full.png', 'phone.png', 'reduced-motion-full.png']);
+    const main = names.filter((n) => !/-\d+\.png$/.test(n));
+    assert.deepEqual(main, ['desktop-full.png', 'desktop.png', 'no-js-full.png', 'phone-full.png', 'phone.png', 'reduced-motion-full.png']);
+    // Long pages also come as screen-sized pieces, numbered from 1 with no gaps.
+    for (const prefix of ['desktop', 'phone']) {
+      const nums = names.filter((n) => n.startsWith(`${prefix}-`) && /-\d+\.png$/.test(n)).map((n) => Number(/-(\d+)\.png$/.exec(n)[1])).sort((a, b) => a - b);
+      assert.deepEqual(nums, nums.map((_, i) => i + 1));
+    }
     for (const s of p.shots) assert.equal(readFileSync(s.path).toString('hex', 0, 4), '89504e47');
   }
   assert.equal(report.fail, report.pages.flatMap((p) => p.findings).filter((f) => f.level === 'FAIL').length);

@@ -12,7 +12,7 @@
         "display": { "family": "Bodoni Moda", "fallback": "'Bodoni 72', Didot, 'Times New Roman', serif", "google": "Bodoni+Moda:opsz,wght@6..96,400..600", "weight": 400 },
         "body": { "family": "Jost", "fallback": "'Futura', 'Avenir Next', system-ui, sans-serif", "google": "Jost:wght@400;500", "weight": 400, "strong": 500 }
       },
-      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.414, "leadingBody": 1.65, "leadingDisplay": 1.05, "trackingDisplay": "-0.01em" },
+      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.414, "leadingBody": 1.65, "leadingDisplay": 1.05, "trackingDisplay": "-0.01em", "measure": "28em" },
       "shape": { "radius": [0, 0, 0], "shadow": "none", "rule": "1px", "container": 1240 },
       "light": { "bg": "oklch(96.5% 0.012 85)", "bg2": "oklch(93.5% 0.016 82)", "bg3": "oklch(90.5% 0.02 80)", "text": "oklch(21% 0.012 60)", "text2": "oklch(36% 0.012 60)", "text3": "oklch(45% 0.012 60)", "line": "oklch(85% 0.016 75)", "line2": "oklch(58% 0.02 70)", "accent": "oklch(40% 0.105 25)", "onAccent": "oklch(97% 0.01 85)", "band": "oklch(23% 0.014 60)", "onBand": "oklch(94% 0.012 85)" },
       "dark": { "bg": "oklch(17% 0.01 60)", "bg2": "oklch(21% 0.011 60)", "bg3": "oklch(25% 0.012 60)", "text": "oklch(93% 0.012 85)", "text2": "oklch(80% 0.012 85)", "text3": "oklch(70% 0.012 80)", "line": "oklch(31% 0.012 60)", "line2": "oklch(55% 0.015 70)", "accent": "oklch(74% 0.09 40)", "onAccent": "oklch(18% 0.01 60)", "band": "oklch(93% 0.012 85)", "onBand": "oklch(20% 0.012 60)" },
@@ -31,7 +31,7 @@
         "display": { "family": "Source Serif 4", "fallback": "Georgia, 'Times New Roman', serif", "google": "Source+Serif+4:opsz,wght@8..60,400..700", "weight": 600 },
         "body": { "family": "Public Sans", "fallback": "system-ui, 'Segoe UI', Arial, sans-serif", "google": "Public+Sans:wght@400;600", "weight": 400, "strong": 600 }
       },
-      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.25, "leadingBody": 1.6, "leadingDisplay": 1.15, "trackingDisplay": "-0.01em" },
+      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.25, "leadingBody": 1.6, "leadingDisplay": 1.15, "trackingDisplay": "-0.01em", "measure": "30.5em" },
       "shape": { "radius": [2, 4, 6], "shadow": "0 1px 2px oklch(20% 0.02 255 / 0.08)", "rule": "1px", "container": 1200 },
       "light": { "bg": "oklch(98% 0.004 250)", "bg2": "oklch(95.5% 0.006 250)", "bg3": "oklch(92% 0.008 250)", "text": "oklch(21% 0.025 255)", "text2": "oklch(36% 0.022 255)", "text3": "oklch(46% 0.018 255)", "line": "oklch(89% 0.008 250)", "line2": "oklch(60% 0.015 250)", "accent": "oklch(42% 0.08 160)", "onAccent": "oklch(98% 0.004 160)", "band": "oklch(26% 0.035 255)", "onBand": "oklch(96% 0.005 250)" },
       "dark": { "bg": "oklch(18% 0.015 255)", "bg2": "oklch(22% 0.017 255)", "bg3": "oklch(26% 0.018 255)", "text": "oklch(94% 0.005 250)", "text2": "oklch(81% 0.01 250)", "text3": "oklch(71% 0.012 250)", "line": "oklch(32% 0.018 255)", "line2": "oklch(56% 0.02 255)", "accent": "oklch(75% 0.1 160)", "onAccent": "oklch(18% 0.02 160)", "band": "oklch(24% 0.02 255)", "onBand": "oklch(94% 0.005 250)" },
@@ -50,7 +50,7 @@
         "display": { "family": "Familjen Grotesk", "fallback": "'Helvetica Neue', Arial, system-ui, sans-serif", "google": "Familjen+Grotesk:wght@400..700", "weight": 500 },
         "body": { "family": "Familjen Grotesk", "fallback": "'Helvetica Neue', Arial, system-ui, sans-serif", "google": "", "weight": 400, "strong": 600 }
       },
-      "scale": { "base": 16, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.55, "leadingDisplay": 1.02, "trackingDisplay": "-0.025em" },
+      "scale": { "base": 16, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.55, "leadingDisplay": 1.02, "trackingDisplay": "-0.025em", "measure": "27.5em" },
       "shape": { "radius": [0, 0, 0], "shadow": "none", "rule": "1px", "container": 1360 },
       "light": { "bg": "oklch(98.5% 0 0)", "bg2": "oklch(96% 0 0)", "bg3": "oklch(93% 0 0)", "text": "oklch(16% 0 0)", "text2": "oklch(35% 0 0)", "text3": "oklch(46% 0 0)", "line": "oklch(89% 0 0)", "line2": "oklch(58% 0 0)", "accent": "oklch(54% 0.2 29)", "onAccent": "oklch(99% 0 0)", "band": "oklch(16% 0 0)", "onBand": "oklch(96% 0 0)" },
       "dark": { "bg": "oklch(15% 0 0)", "bg2": "oklch(19% 0 0)", "bg3": "oklch(23% 0 0)", "text": "oklch(95% 0 0)", "text2": "oklch(80% 0 0)", "text3": "oklch(70% 0 0)", "line": "oklch(29% 0 0)", "line2": "oklch(55% 0 0)", "accent": "oklch(68% 0.19 30)", "onAccent": "oklch(15% 0 0)", "band": "oklch(95% 0 0)", "onBand": "oklch(16% 0 0)" },
@@ -69,7 +69,7 @@
         "display": { "family": "Fraunces", "fallback": "Georgia, serif", "google": "Fraunces:opsz,wght@9..144,500..700", "weight": 600 },
         "body": { "family": "Work Sans", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "Work+Sans:wght@400;500", "weight": 400, "strong": 500 }
       },
-      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.6, "leadingDisplay": 1.08, "trackingDisplay": "-0.015em" },
+      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.6, "leadingDisplay": 1.08, "trackingDisplay": "-0.015em", "measure": "32.5em" },
       "shape": { "radius": [6, 12, 20], "shadow": "none", "rule": "1px", "container": 1180 },
       "light": { "bg": "oklch(94.5% 0.022 78)", "bg2": "oklch(91.5% 0.03 72)", "bg3": "oklch(88.5% 0.035 68)", "text": "oklch(26% 0.035 45)", "text2": "oklch(38% 0.035 45)", "text3": "oklch(45% 0.032 45)", "line": "oklch(84% 0.03 66)", "line2": "oklch(56% 0.045 55)", "accent": "oklch(50% 0.13 40)", "onAccent": "oklch(97% 0.012 80)", "band": "oklch(50% 0.13 40)", "onBand": "oklch(97% 0.012 80)" },
       "imagery": "Close photographs in natural light: food, hands at work, the room. Warm grade. Never stock people smiling at laptops.",
@@ -88,7 +88,7 @@
         "body": { "family": "Newsreader", "fallback": "Georgia, 'Times New Roman', serif", "google": "", "weight": 400, "strong": 600 },
         "ui": { "family": "Libre Franklin", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "Libre+Franklin:wght@500;600", "weight": 500 }
       },
-      "scale": { "base": 19, "ratioPhone": 1.2, "ratioDesktop": 1.25, "leadingBody": 1.65, "leadingDisplay": 1.12, "trackingDisplay": "-0.01em" },
+      "scale": { "base": 19, "ratioPhone": 1.2, "ratioDesktop": 1.25, "leadingBody": 1.65, "leadingDisplay": 1.12, "trackingDisplay": "-0.01em", "measure": "29em" },
       "shape": { "radius": [0, 2, 4], "shadow": "none", "rule": "1px", "container": 1120 },
       "light": { "bg": "oklch(97.5% 0.008 95)", "bg2": "oklch(95% 0.012 92)", "bg3": "oklch(92% 0.015 90)", "text": "oklch(21% 0.01 80)", "text2": "oklch(36% 0.01 80)", "text3": "oklch(46% 0.01 80)", "line": "oklch(87% 0.012 85)", "line2": "oklch(60% 0.015 85)", "accent": "oklch(45% 0.13 262)", "onAccent": "oklch(98% 0.005 262)", "band": "oklch(93% 0.025 95)", "onBand": "oklch(21% 0.01 80)" },
       "dark": { "bg": "oklch(18% 0.008 80)", "bg2": "oklch(22% 0.009 80)", "bg3": "oklch(26% 0.01 80)", "text": "oklch(92% 0.01 90)", "text2": "oklch(80% 0.01 90)", "text3": "oklch(70% 0.01 85)", "line": "oklch(32% 0.01 80)", "line2": "oklch(56% 0.012 85)", "accent": "oklch(76% 0.1 255)", "onAccent": "oklch(18% 0.02 260)", "band": "oklch(24% 0.012 85)", "onBand": "oklch(92% 0.01 90)" },
@@ -108,9 +108,9 @@
         "body": { "family": "IBM Plex Sans", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "", "weight": 400, "strong": 600 },
         "mono": { "family": "IBM Plex Mono", "fallback": "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace", "google": "IBM+Plex+Mono:wght@400;500", "weight": 400 }
       },
-      "scale": { "base": 16, "ratioPhone": 1.2, "ratioDesktop": 1.25, "leadingBody": 1.6, "leadingDisplay": 1.1, "trackingDisplay": "-0.02em" },
+      "scale": { "base": 16, "ratioPhone": 1.2, "ratioDesktop": 1.25, "leadingBody": 1.6, "leadingDisplay": 1.1, "trackingDisplay": "-0.02em", "measure": "29.5em" },
       "shape": { "radius": [4, 6, 8], "shadow": "none", "rule": "1px", "container": 1200 },
-      "light": { "bg": "oklch(18.5% 0.006 255)", "bg2": "oklch(22% 0.007 255)", "bg3": "oklch(26% 0.008 255)", "text": "oklch(93% 0.004 255)", "text2": "oklch(80% 0.006 255)", "text3": "oklch(69% 0.008 255)", "line": "oklch(30% 0.008 255)", "line2": "oklch(52% 0.01 255)", "accent": "oklch(80% 0.13 78)", "onAccent": "oklch(20% 0.02 70)", "band": "oklch(22% 0.007 255)", "onBand": "oklch(93% 0.004 255)" },
+      "light": { "bg": "oklch(18.5% 0.006 255)", "bg2": "oklch(22% 0.007 255)", "bg3": "oklch(26% 0.008 255)", "text": "oklch(93% 0.004 255)", "text2": "oklch(80% 0.006 255)", "text3": "oklch(69% 0.008 255)", "line": "oklch(30% 0.008 255)", "line2": "oklch(52% 0.01 255)", "accent": "oklch(80% 0.13 78)", "onAccent": "oklch(20% 0.02 70)", "band": "oklch(92% 0.006 255)", "onBand": "oklch(20% 0.01 255)" },
       "dark": null,
       "lightAlt": { "bg": "oklch(98.5% 0.003 255)", "bg2": "oklch(96% 0.005 255)", "bg3": "oklch(93% 0.007 255)", "text": "oklch(20% 0.01 255)", "text2": "oklch(36% 0.01 255)", "text3": "oklch(46% 0.01 255)", "line": "oklch(89% 0.006 255)", "line2": "oklch(58% 0.01 255)", "accent": "oklch(52% 0.12 60)", "onAccent": "oklch(98.5% 0.003 255)", "band": "oklch(20% 0.01 255)", "onBand": "oklch(95% 0.004 255)" },
       "imagery": "Real product screens in a plain frame, real code samples, real terminal output, diagrams drawn with lines. Never abstract 3D or glowing grids.",
@@ -128,7 +128,7 @@
         "display": { "family": "Schibsted Grotesk", "fallback": "system-ui, 'Segoe UI', Arial, sans-serif", "google": "Schibsted+Grotesk:wght@400..700", "weight": 700 },
         "body": { "family": "Schibsted Grotesk", "fallback": "system-ui, 'Segoe UI', Arial, sans-serif", "google": "", "weight": 400, "strong": 600 }
       },
-      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.55, "leadingDisplay": 1.05, "trackingDisplay": "-0.03em" },
+      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.55, "leadingDisplay": 1.05, "trackingDisplay": "-0.03em", "measure": "30.5em" },
       "shape": { "radius": [8, 12, 16], "shadow": "0 1px 2px oklch(20% 0.02 260 / 0.07)", "rule": "1px", "container": 1200 },
       "light": { "bg": "oklch(99% 0.002 240)", "bg2": "oklch(96.5% 0.006 240)", "bg3": "oklch(93.5% 0.009 240)", "text": "oklch(21% 0.015 260)", "text2": "oklch(38% 0.015 260)", "text3": "oklch(47% 0.012 260)", "line": "oklch(91% 0.008 250)", "line2": "oklch(60% 0.012 250)", "accent": "oklch(53% 0.18 35)", "onAccent": "oklch(99% 0.004 40)", "band": "oklch(22% 0.02 260)", "onBand": "oklch(96% 0.004 250)" },
       "dark": { "bg": "oklch(17% 0.012 260)", "bg2": "oklch(21% 0.014 260)", "bg3": "oklch(25% 0.015 260)", "text": "oklch(95% 0.004 250)", "text2": "oklch(81% 0.008 250)", "text3": "oklch(71% 0.01 250)", "line": "oklch(30% 0.014 260)", "line2": "oklch(55% 0.015 255)", "accent": "oklch(70% 0.16 38)", "onAccent": "oklch(17% 0.02 35)", "band": "oklch(95% 0.004 250)", "onBand": "oklch(20% 0.015 260)" },
@@ -147,7 +147,7 @@
         "display": { "family": "Rozha One", "fallback": "'Noto Serif Devanagari', Georgia, serif", "google": "Rozha+One", "weight": 400 },
         "body": { "family": "Mukta", "fallback": "'Noto Sans Devanagari', system-ui, sans-serif", "google": "Mukta:wght@400;600", "weight": 400, "strong": 600 }
       },
-      "scale": { "base": 18, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.65, "leadingDisplay": 1.15, "trackingDisplay": "0" },
+      "scale": { "base": 18, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.65, "leadingDisplay": 1.15, "trackingDisplay": "0", "measure": "27.5em" },
       "shape": { "radius": [4, 8, 12], "shadow": "none", "rule": "1px", "container": 1180 },
       "light": { "bg": "oklch(95.5% 0.025 85)", "bg2": "oklch(92.5% 0.035 80)", "bg3": "oklch(89.5% 0.045 78)", "text": "oklch(25% 0.06 30)", "text2": "oklch(36% 0.055 30)", "text3": "oklch(43% 0.05 32)", "line": "oklch(85% 0.04 75)", "line2": "oklch(55% 0.07 55)", "accent": "oklch(47% 0.16 28)", "onAccent": "oklch(97% 0.015 85)", "band": "oklch(80% 0.15 75)", "onBand": "oklch(25% 0.06 30)" },
       "imagery": "Food, people and places in warm real light. Real festivals, real hands, real thalis. Never clip-art mandalas or diyas, never gold gradients.",
@@ -165,7 +165,7 @@
         "display": { "family": "Zilla Slab", "fallback": "Rockwell, 'Roboto Slab', Georgia, serif", "google": "Zilla+Slab:wght@500;600", "weight": 600 },
         "body": { "family": "Libre Franklin", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "Libre+Franklin:wght@400;600", "weight": 400, "strong": 600 }
       },
-      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.6, "leadingDisplay": 1.1, "trackingDisplay": "-0.01em" },
+      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.6, "leadingDisplay": 1.1, "trackingDisplay": "-0.01em", "measure": "30em" },
       "shape": { "radius": [2, 4, 6], "shadow": "none", "rule": "1px", "container": 1240 },
       "light": { "bg": "oklch(96% 0.014 110)", "bg2": "oklch(93% 0.02 115)", "bg3": "oklch(89.5% 0.025 118)", "text": "oklch(24% 0.03 145)", "text2": "oklch(37% 0.03 145)", "text3": "oklch(45% 0.025 140)", "line": "oklch(86% 0.02 120)", "line2": "oklch(57% 0.03 125)", "accent": "oklch(45% 0.09 150)", "onAccent": "oklch(97% 0.012 105)", "band": "oklch(31% 0.045 150)", "onBand": "oklch(95% 0.015 105)" },
       "imagery": "Wide landscape photographs (21:9 and 16:9), maps, the real place and the real people. Numbers only with their source.",
@@ -183,7 +183,7 @@
         "display": { "family": "Spectral", "fallback": "Georgia, serif", "google": "Spectral:wght@300;500", "weight": 300 },
         "body": { "family": "Karla", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "Karla:wght@400;600", "weight": 400, "strong": 600 }
       },
-      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.65, "leadingDisplay": 1.12, "trackingDisplay": "-0.01em" },
+      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.65, "leadingDisplay": 1.12, "trackingDisplay": "-0.01em", "measure": "30em" },
       "shape": { "radius": [10, 16, 24], "shadow": "none", "rule": "1px", "container": 1160 },
       "light": { "bg": "oklch(96% 0.01 50)", "bg2": "oklch(93.5% 0.014 45)", "bg3": "oklch(90.5% 0.018 45)", "text": "oklch(27% 0.02 30)", "text2": "oklch(39% 0.02 30)", "text3": "oklch(46% 0.018 30)", "line": "oklch(87.5% 0.015 45)", "line2": "oklch(58% 0.02 40)", "accent": "oklch(46% 0.06 160)", "onAccent": "oklch(97% 0.008 50)", "band": "oklch(89% 0.03 150)", "onBand": "oklch(27% 0.02 30)" },
       "imagery": "Natural-light photographs of the real rooms, textures, hands and products. Practitioners photographed as themselves. Never headset models or stock spa stones.",
@@ -201,7 +201,7 @@
         "display": { "family": "Archivo", "fallback": "'Arial Narrow', Arial, system-ui, sans-serif", "google": "Archivo:wdth,wght@62..125,400..800", "weight": 800, "stretch": "112%" },
         "body": { "family": "Archivo", "fallback": "Arial, system-ui, sans-serif", "google": "", "weight": 400, "strong": 600 }
       },
-      "scale": { "base": 17, "ratioPhone": 1.25, "ratioDesktop": 1.5, "leadingBody": 1.5, "leadingDisplay": 0.95, "trackingDisplay": "-0.02em" },
+      "scale": { "base": 17, "ratioPhone": 1.25, "ratioDesktop": 1.5, "leadingBody": 1.5, "leadingDisplay": 0.95, "trackingDisplay": "-0.02em", "measure": "28.5em" },
       "shape": { "radius": [0, 0, 0], "shadow": "none", "rule": "2px", "container": 1320 },
       "light": { "bg": "oklch(97% 0.005 95)", "bg2": "oklch(93% 0.006 95)", "bg3": "oklch(89% 0.008 95)", "text": "oklch(15% 0.005 95)", "text2": "oklch(30% 0.005 95)", "text3": "oklch(42% 0.005 95)", "line": "oklch(82% 0.005 95)", "line2": "oklch(15% 0.005 95)", "accent": "oklch(54% 0.21 29)", "onAccent": "oklch(98% 0.005 95)", "band": "oklch(89% 0.17 100)", "onBand": "oklch(15% 0.005 95)" },
       "imagery": "High-contrast photographs of the real event, people and place, cropped boldly. Big numerals for dates.",
@@ -219,7 +219,7 @@
         "display": { "family": "Big Shoulders Display", "fallback": "'Arial Narrow', Impact, system-ui, sans-serif", "google": "Big+Shoulders+Display:wght@700;800", "weight": 800 },
         "body": { "family": "Barlow", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "Barlow:wght@400;600", "weight": 400, "strong": 600 }
       },
-      "scale": { "base": 17, "ratioPhone": 1.25, "ratioDesktop": 1.414, "leadingBody": 1.55, "leadingDisplay": 0.95, "trackingDisplay": "0" },
+      "scale": { "base": 17, "ratioPhone": 1.25, "ratioDesktop": 1.414, "leadingBody": 1.55, "leadingDisplay": 0.95, "trackingDisplay": "0", "measure": "28em" },
       "shape": { "radius": [4, 8, 12], "shadow": "none", "rule": "1px", "container": 1320 },
       "light": { "bg": "oklch(15% 0.006 50)", "bg2": "oklch(19.5% 0.007 50)", "bg3": "oklch(24% 0.008 50)", "text": "oklch(95% 0.006 80)", "text2": "oklch(80% 0.008 80)", "text3": "oklch(69% 0.008 75)", "line": "oklch(29% 0.008 50)", "line2": "oklch(52% 0.01 60)", "accent": "oklch(71% 0.19 42)", "onAccent": "oklch(16% 0.01 45)", "band": "oklch(71% 0.19 42)", "onBand": "oklch(16% 0.01 45)" },
       "dark": null,
@@ -238,7 +238,7 @@
         "display": { "family": "Gloock", "fallback": "'Bodoni 72', Didot, Georgia, serif", "google": "Gloock", "weight": 400 },
         "body": { "family": "Hanken Grotesk", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "Hanken+Grotesk:wght@400;500", "weight": 400, "strong": 500 }
       },
-      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.414, "leadingBody": 1.6, "leadingDisplay": 1.05, "trackingDisplay": "-0.01em" },
+      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.414, "leadingBody": 1.6, "leadingDisplay": 1.05, "trackingDisplay": "-0.01em", "measure": "29.5em" },
       "shape": { "radius": [0, 2, 2], "shadow": "none", "rule": "1px", "container": 1280 },
       "light": { "bg": "oklch(16% 0.008 60)", "bg2": "oklch(20% 0.009 60)", "bg3": "oklch(24% 0.01 60)", "text": "oklch(92% 0.012 85)", "text2": "oklch(79% 0.012 85)", "text3": "oklch(68% 0.012 80)", "line": "oklch(29% 0.01 60)", "line2": "oklch(52% 0.03 75)", "accent": "oklch(76% 0.09 80)", "onAccent": "oklch(18% 0.01 60)", "band": "oklch(23% 0.04 25)", "onBand": "oklch(92% 0.012 85)" },
       "dark": null,

@@ -43,12 +43,18 @@ const SYNONYMS = {
 };
 // 'bakeries' -> 'bakery', 'cafes' -> 'cafe', 'architects' -> 'architect'
 const stem = (w) => (w.endsWith('ies') && w.length > 4 ? w.slice(0, -3) + 'y' : w.endsWith('es') && w.length > 5 && !w.endsWith('ses') ? w.slice(0, -2) : w.endsWith('s') && !w.endsWith('ss') && w.length > 3 ? w.slice(0, -1) : w);
+// Words after "no", "not", "without", "don't have" (up to the next comma or full stop) are left out:
+// "no photos yet" must not suggest a photographer's look.
+const NEGATION = /\b(?:no|not|without|never|don't|dont|do not|haven't|have no)\b[^,.;:!?\n]*/g;
+// The brief's words, each with a weight: 1 as written, 0.4 when it came from a synonym (a city name says
+// a little about the look, a word like "bakery" says a lot).
 const words = (s) => {
   const out = [];
-  for (const w of String(s).toLowerCase().replace(/[^a-z0-9ऀ-ॿ\s-]/g, ' ').split(/\s+/)) {
+  const text = String(s).toLowerCase().replace(NEGATION, ' ');
+  for (const w of text.replace(/[^a-z0-9ऀ-ॿ\s-]/g, ' ').split(/\s+/)) {
     if (w.length <= 2 || STOP.has(w)) continue;
-    out.push(w);
-    for (const [key, alts] of Object.entries(SYNONYMS)) if (alts.includes(w)) out.push(...key.split(' '));
+    out.push({ w, weight: 1 });
+    for (const [key, alts] of Object.entries(SYNONYMS)) if (alts.includes(w)) out.push(...key.split(' ').map((k) => ({ w: k, weight: 0.4, from: w })));
   }
   return out;
 };
@@ -59,12 +65,13 @@ export function suggest(looks, brief, recent = []) {
   const hit = (w, phrase) => phrase.split(/[\s-]+/).some((p) => p === w || stem(p) === stem(w) || stem(p) === w || p === stem(w));
   const scored = looks.map((l) => {
     let score = 0; const why = [];
-    for (const w of want) {
+    const feel = words(l.feel).map((x) => x.w);
+    for (const { w, weight, from } of want) {
       const best = l.bestFor.find((b) => hit(w, b));
-      if (best) { score += 3; why.push(best); continue; }
+      if (best) { score += 3 * weight; why.push(from ? `${w} (from "${from}")` : best); continue; }
       const tag = l.tags.find((t) => hit(w, t));
-      if (tag) { score += 2; why.push(tag); continue; }
-      if (words(l.feel).some((f) => hit(w, f))) score += 1;
+      if (tag) { score += 2 * weight; why.push(from ? `${w} (from "${from}")` : tag); continue; }
+      if (feel.some((f) => hit(w, f))) score += weight;
     }
     const used = recent.indexOf(l.slug);
     if (used >= 0 && used < 3) { score -= 3 - used; }
@@ -100,9 +107,15 @@ export function paletteFromCss(text) {
   return p;
 }
 
+const USAGE = `dk looks list                      the looks, one line each
+dk looks show <slug>               a look's full card: colours, type, shape, pictures, signature, never
+dk looks suggest "<the site>"      three looks that fit a description (skips ones used recently here)
+dk looks contrast <tokens.css>     check a palette's colour pairs against WCAG AA`;
+
 export async function run(argv) {
-  const args = parseArgs(argv);
+  const args = parseArgs(argv, ['help']);
   const [sub = 'list', ...rest] = args._;
+  if (args.help || sub === 'help') { console.log(USAGE); return 0; }
   const looks = loadLooks();
   if (sub === 'list') {
     for (const l of looks) console.log(`${c.bold(l.slug.padEnd(10))} ${l.feel.split(':')[0].padEnd(28)} ${c.dim(l.bestFor.slice(0, 5).join(', '))}`);

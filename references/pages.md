@@ -64,8 +64,8 @@ action where that visitor looks for it. Find the kind below, take its anatomy, t
 
 **Writer, journalist, newsletter, publication, researcher**
 - Visitors want: to read, to subscribe, to know who writes.
-- Home: the latest or best pieces as a list (title, date, one line) · subscribe (one field) · a short
-  bio · topics.
+- Home: the latest or best pieces as a list (title, date, and one line only if the writer gave one) ·
+  subscribe (one field) · a short bio · topics.
 - Pages: Writing (index by year or topic) · Article (reading measure, footnotes, date, author, next
   piece) · About · Subscribe.
 - Motion: none. Type does the work.
@@ -99,8 +99,10 @@ action where that visitor looks for it. Find the kind below, take its anatomy, t
   empower…".
 - **Services / features:** one block per service: what it is, who it is for, what it costs or how it
   starts, shown with a real example.
-- **Pricing:** a table, not three cards with a "most popular" ribbon. Plans as columns, the differences
-  as rows, prices as numbers, the action under each plan. Real prices only, or a slot.
+- **Pricing:** a table, not three cards with a "most popular" ribbon. Plans as columns and their
+  differences as rows when every plan's features are known and there are three or four plans; plans as
+  rows (plan · price · what it includes · action) when the features are only partly known, and always on
+  phones. Prices as numbers, the action beside each plan. Real prices only, or a slot.
 - **Contact:** the details first (email, phone, address, hours), the form second, with only the fields
   you need. Say when they will hear back.
 - **Article:** title, date, author, reading measure, real headings, footnotes or links, next article.

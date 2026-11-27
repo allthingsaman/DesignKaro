@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>logline · tail and search logs on every server over SSH</title>
+  <meta name="description" content="logline is an open-source command-line tool that tails and searches logs on many servers at once over SSH, with no agent to install on the servers. MIT licence, written in Go.">
+  <meta name="theme-color" content="#111315">
+  <script>
+    document.documentElement.classList.add('js');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/site.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="wordmark" href="#top" aria-label="logline, back to the top">logline</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul role="list">
+          <li class="site-nav__more"><a href="#commands">Commands</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="https://logline.dev/docs">Docs</a></li>
+          <li><a href="https://github.com/logline-dev/logline">GitHub</a></li>
+        </ul>
+      </nav>
+      <a class="btn site-header__action" href="#install">Install</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="container hero__grid">
+        <h1 class="hero__title" id="hero-title">Tail every server at once.</h1>
+
+        <div class="hero__lead">
+          <p class="lead">A command-line tool that tails and searches logs on many servers at once, over SSH, with no agent to install on them.</p>
+          <p class="hero__meta">MIT licence · written in Go · <a href="https://github.com/logline-dev/logline">source on GitHub</a></p>
+        </div>
+
+        <div class="hero__install" aria-label="Install logline">
+          <div class="cmd">
+            <code class="cmd__line"><span class="prompt" aria-hidden="true">$</span> <span class="cmd__text">brew install logline</span></code>
+            <button class="cmd__copy" type="button" data-copy="brew install logline">Copy</button>
+          </div>
+          <div class="cmd">
+            <code class="cmd__line"><span class="prompt" aria-hidden="true">$</span> <span class="cmd__text">curl -fsSL https://logline.dev/install.sh | sh</span></code>
+            <button class="cmd__copy" type="button" data-copy="curl -fsSL https://logline.dev/install.sh | sh">Copy</button>
+          </div>
+          <p class="hero__next">Either one. Then <code>logline tail</code> any host in your <code>~/.ssh/config</code>.</p>
+        </div>
+
+        <figure class="term hero__term">
+          <div class="term__bar">
+            <span>logline tail</span>
+            <span class="term__note">Sample output</span>
+          </div>
+          <div class="term__body">
+            <p class="term__cmd"><span class="prompt" aria-hidden="true">$</span> logline tail <span class="nw">web-*.prod</span> <span class="nw">--grep 'status=5..'</span></p>
+            <div class="term__lines" role="list" aria-label="Log lines from four servers" data-reveal-group>
+              <p class="ln" role="listitem" data-reveal style="--i: 0"><span class="host h1">web-1.prod</span><span class="msg">12:04:17 method=GET path=/api/orders/8812 status=502 dur_ms=30012 upstream=orders</span></p>
+              <p class="ln" role="listitem" data-reveal style="--i: 1"><span class="host h3">web-3.prod</span><span class="msg">12:04:17 method=POST path=/api/cart status=500 dur_ms=41 err="cart: nil session"</span></p>
+              <p class="ln" role="listitem" data-reveal style="--i: 2"><span class="host h2">web-2.prod</span><span class="msg">12:04:18 method=GET path=/api/orders/8815 status=502 dur_ms=30008 upstream=orders</span></p>
+              <p class="ln" role="listitem" data-reveal style="--i: 3"><span class="host h4">web-4.prod</span><span class="msg">12:04:19 method=GET path=/api/orders/8816 status=504 dur_ms=30001 upstream=orders</span></p>
+              <p class="ln" role="listitem" data-reveal style="--i: 4"><span class="host h1">web-1.prod</span><span class="msg">12:04:21 method=GET path=/api/orders/8821 status=502 dur_ms=30010 upstream=orders</span></p>
+              <p class="ln" role="listitem" data-reveal style="--i: 5"><span class="host h3">web-3.prod</span><span class="msg">12:04:22 method=POST path=/api/cart status=500 dur_ms=38 err="cart: nil session"</span></p>
+              <p class="ln" role="listitem" data-reveal style="--i: 6"><span class="host h2">web-2.prod</span><span class="msg">12:04:24 method=GET path=/api/orders/8830 status=502 dur_ms=30011 upstream=orders</span></p>
+            </div>
+          </div>
+          <figcaption class="term__caption">Four web servers matched by <code>web-*.prod</code>, each in its own colour, filtered to 5xx responses. The log lines are a sample.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section commands" id="commands" aria-labelledby="commands-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="commands-title">Look back two hours, or pipe it to jq</h2>
+          <p>A list of hosts and a time window, or a host group and a pipe.</p>
+        </div>
+
+        <div class="commands__grid">
+          <figure class="term commands__search">
+            <div class="term__bar">
+              <span>logline search</span>
+              <span class="term__note">Sample output</span>
+            </div>
+            <div class="term__body">
+              <p class="term__cmd"><span class="prompt" aria-hidden="true">$</span> logline search <span class="nw">db-1,db-2</span> <span class="nw">--since 2h</span> 'deadlock'</p>
+              <div class="term__lines term__lines--short" role="list" aria-label="Matching lines from two database servers">
+                <p class="ln" role="listitem"><span class="host h2">db-2</span><span class="msg">10:41:06 LOG: process 48211 detected deadlock while waiting for ShareLock on transaction 9120443</span></p>
+                <p class="ln" role="listitem"><span class="host h2">db-2</span><span class="msg">10:41:07 ERROR: deadlock detected</span></p>
+                <p class="ln" role="listitem"><span class="host h1">db-1</span><span class="msg">11:58:29 LOG: process 2217 detected deadlock while waiting for ShareLock on transaction 771902</span></p>
+                <p class="ln" role="listitem"><span class="host h1">db-1</span><span class="msg">11:58:30 ERROR: deadlock detected</span></p>
+              </div>
+            </div>
+            <figcaption class="term__caption"><code>search</code> looks back over a time window, set with <code>--since</code> and <code>--until</code>, on a list of hosts.</figcaption>
+          </figure>
+
+          <figure class="term commands__json">
+            <div class="term__bar">
+              <span>logline tail --json</span>
+              <span class="term__note">Sample output</span>
+            </div>
+            <div class="term__body">
+              <p class="term__cmd"><span class="prompt" aria-hidden="true">$</span> logline tail <span class="nw">@staging --json</span> <span class="nw">| jq .latency_ms</span></p>
+              <div class="term__lines term__lines--plain" role="list" aria-label="Latency values printed by jq">
+                <p class="ln" role="listitem">41</p>
+                <p class="ln" role="listitem">38</p>
+                <p class="ln" role="listitem">212</p>
+                <p class="ln" role="listitem">1204</p>
+                <p class="ln" role="listitem">45</p>
+              </div>
+            </div>
+            <figcaption class="term__caption">With <code>--json</code> the output is JSON, ready for jq and scripts. Here: the latency of each request on the group <code>@staging</code>.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section agentless" id="how" aria-labelledby="how-title">
+      <div class="container agentless__grid">
+        <div class="section-head agentless__head">
+          <h2 id="how-title">Nothing to install on the servers</h2>
+          <p>logline runs on your own machine and reaches each server over SSH, using the hosts in your <code>~/.ssh/config</code> and a bastion if you have one.</p>
+        </div>
+
+        <figure class="route" aria-labelledby="route-caption">
+          <div class="route__node">
+            <span class="route__name">Your machine</span>
+            <code>logline</code>
+          </div>
+          <div class="route__link"><span class="route__label">ssh</span></div>
+          <div class="route__node route__node--quiet">
+            <span class="route__name">Bastion, if you use one</span>
+            <code>ProxyJump</code>
+          </div>
+          <div class="route__link route__link--short"></div>
+          <ul class="route__hosts" role="list">
+            <li class="h1"><code>web-1</code></li>
+            <li class="h2"><code>web-2</code></li>
+            <li class="h3"><code>db-1</code></li>
+            <li class="h4"><code>db-2</code></li>
+          </ul>
+          <figcaption id="route-caption">Your servers keep only what they already have: sshd and their log files. No agent runs on them.</figcaption>
+        </figure>
+
+        <dl class="hostlist" aria-label="What logline does">
+          <div class="h1"><dt>ssh config</dt><dd>Reads your hosts from <code>~/.ssh/config</code>: the names you already type after <code>ssh</code>.</dd></div>
+          <div class="h2"><dt>@groups</dt><dd>Name a group like <code>@staging</code> and every host in it answers.</dd></div>
+          <div class="h3"><dt>colour</dt><dd>Each host’s lines in their own colour, so one server never hides in another.</dd></div>
+          <div class="h4"><dt>--json</dt><dd>JSON output for jq and your own scripts.</dd></div>
+          <div class="h1"><dt>--since</dt><dd>A time window, with <code>--since</code> and <code>--until</code>.</dd></div>
+          <div class="h2"><dt>rotation</dt><dd>Keeps following a log file after it is rotated.</dd></div>
+          <div class="h3"><dt>ProxyJump</dt><dd>Works through a bastion host.</dd></div>
+          <div class="h4"><dt>agent</dt><dd>None. Nothing to install, run or update on the servers.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section pricing" id="pricing" aria-labelledby="pricing-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="pricing-title">logline Cloud, for teams</h2>
+          <p>The command-line tool is free and MIT-licensed. logline Cloud is the hosted version, for teams who want their searches, host groups and history in one shared place.</p>
+        </div>
+
+        <table class="plans">
+          <caption class="visually-hidden">logline Cloud plans: the price, what each plan includes, and how to start</caption>
+          <thead>
+            <tr>
+              <th scope="col">Plan</th>
+              <th scope="col">Price</th>
+              <th scope="col">Includes</th>
+              <td></td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Open source</th>
+              <td class="plans__price"><strong>Free</strong> <span>for open source projects</span></td>
+              <td><div class="plans__slot" data-slot="What open source projects get on the Free plan"></div></td>
+              <td class="plans__action"><a class="btn btn--quiet" data-slot="Link: how open source projects apply">Apply for a project</a></td>
+            </tr>
+            <tr class="plans__team">
+              <th scope="row">Team</th>
+              <td class="plans__price"><strong>$12</strong> <span>per user per month</span></td>
+              <td>
+                <ul class="plans__list" role="list">
+                  <li>Saved searches</li>
+                  <li>Shared host groups</li>
+                  <li>30-day search history</li>
+                  <li>Single sign-on (SSO)</li>
+                </ul>
+              </td>
+              <td class="plans__action"><a class="btn" data-slot="Link: Team trial sign-up">Start a Team trial</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Enterprise</th>
+              <td class="plans__price"><strong>On request</strong> <span>contact us for a price</span></td>
+              <td>
+                <ul class="plans__list" role="list">
+                  <li>Self-hosted</li>
+                  <li>Audit log</li>
+                </ul>
+                <div class="plans__slot" data-slot="Confirm: does Enterprise include the Team features?"></div>
+              </td>
+              <td class="plans__action"><a class="btn btn--quiet" data-slot="Enterprise contact address">Contact us</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="band install" id="install" aria-labelledby="install-title">
+      <div class="container install__grid">
+        <div class="install__head">
+          <h2 id="install-title">Install logline</h2>
+          <p>It runs on your machine. Your servers need nothing new.</p>
+        </div>
+        <div class="install__cmds">
+          <div class="cmd">
+            <code class="cmd__line"><span class="prompt" aria-hidden="true">$</span> <span class="cmd__text">brew install logline</span></code>
+            <button class="cmd__copy" type="button" data-copy="brew install logline">Copy</button>
+          </div>
+          <div class="cmd">
+            <code class="cmd__line"><span class="prompt" aria-hidden="true">$</span> <span class="cmd__text">curl -fsSL https://logline.dev/install.sh | sh</span></code>
+            <button class="cmd__copy" type="button" data-copy="curl -fsSL https://logline.dev/install.sh | sh">Copy</button>
+          </div>
+          <p class="install__links"><a href="https://logline.dev/docs">Read the docs</a> <a href="https://github.com/logline-dev/logline">Source on GitHub</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p class="site-footer__about"><a class="wordmark" href="#top">logline</a> <span>Open source under the MIT licence. Written in Go.</span></p>
+      <nav aria-label="Footer">
+        <ul role="list">
+          <li><a href="https://logline.dev/docs">Docs</a></li>
+          <li><a href="https://github.com/logline-dev/logline">GitHub</a></li>
+          <li><a href="https://logline.dev/install.sh">Install script</a></li>
+          <li><a href="#pricing">logline Cloud pricing</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

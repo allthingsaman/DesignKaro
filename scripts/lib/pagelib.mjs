@@ -239,8 +239,15 @@ export function pageLib() {
         if (el.closest(':disabled, [aria-disabled="true"]')) continue;
         const layers = [];
         let base = null; let unsure = false;
+        const cx = (g.rect.left + g.rect.right) / 2, cy = (g.rect.top + g.rect.bottom) / 2;
         for (let a = el; a; a = a.parentElement) {
           const s = cs(a);
+          // An ancestor whose box does not cover the text (a 1px line the label hangs off, text
+          // positioned outside its parent) is not what the text sits on: look further up.
+          if (a !== D.documentElement && a !== D.body) {
+            const r = a.getBoundingClientRect();
+            if (!(r.left <= cx && cx <= r.right && r.top <= cy && cy <= r.bottom)) continue;
+          }
           if (s.backgroundImage && s.backgroundImage !== 'none') { unsure = true; break; }
           const bg = parseColor(s.backgroundColor);
           if (bg[3] > 0) { layers.push(bg); if (bg[3] >= 0.99) { base = a; break; } }

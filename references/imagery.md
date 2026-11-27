@@ -14,7 +14,8 @@ designed sites show the business.
    where its data is invented.
 4. **A marked slot** for anything missing: `<figure data-slot="Photo of the dining room at night, 4:5,
    at least 1600 × 2000 px" style="aspect-ratio: 4 / 5"></figure>`. The slot says what belongs there,
-   its shape and size. The hand-over lists every slot.
+   its shape and size. A missing link or fact inside text is an inline slot (`<a data-slot="web address
+   of this piece">title</a>`, shown with a dashed underline). `dk slots` lists every slot for the hand-over.
 
 Never: stock-photo sites hotlinked, fake people (random avatars, AI faces), AI-generated "photos" of the
 business presented as real, illustration packs, 3D blobs, isometric scenes, device mock-ups with

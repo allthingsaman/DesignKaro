@@ -369,8 +369,10 @@ export function check(site, add) {
     if (kf.length) budget(kf[0], `${kf.length} @keyframes (${kf.map((k) => k.name).slice(0, 3).join(', ')})`, 'a still site has state changes only (hover, focus, open); remove the animations, or raise the motion level in .designkaro/system.md');
     const lib = ['gsap', 'lenis', 'motion', 'lottie'].find((k) => libs[k]);
     if (lib) budget(firstOf({ gsap: /gsap|ScrollTrigger/, lenis: /Lenis|lenis/, motion: /motion/, lottie: /lottie/i }[lib]), lib, 'a still site has no animation library; remove it, or raise the motion level');
+    // A reveal rule that no element uses (base.css ships one for sites that raise their level) is harmless.
+    const usesReveal = site.docs.some((f) => f.doc.elements.some((el) => el.attrs['data-reveal'] !== undefined || el.attrs['data-aos'] !== undefined || /(^|\s)(reveal|fade-[\w-]+|animate-[\w-]+)(\s|$)/.test(el.attrs.class || el.attrs.className || '')));
     for (const rule of site.rules) {
-      if (!REVEAL.test(rule.selector)) continue;
+      if (!usesReveal || !REVEAL.test(rule.selector)) continue;
       const d = rule.decls.find((x) => x.prop === 'transition' && transitionProps(x.value).some((p) => /transform|translate|^all$|^\*$/.test(p.prop)));
       if (d) { budget({ file: rule.file, line: d.line }, `reveal transition on ${where(rule)}`, 'a still site has state changes only; show the content as it is'); break; }
     }

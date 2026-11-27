@@ -71,7 +71,8 @@ or a statement set big. A heading and a paragraph alone is not a section.
 
 ## 5. Navigation
 
-- **Header:** wordmark left (the real logo, or the name set in the display face), links right, one
+- **Header:** wordmark left (the real logo, or the name set in the display face; the mono face for a
+  command-line product), links right, one
   action button. 64 to 80px tall. Sticky only when the site is long and the action matters on every
   screen; a sticky header that hides on scroll down and shows on scroll up is allowed (`motion.md`).
 - **Current page** marked with `aria-current="page"` and a quiet visual marker (weight or underline).

@@ -6,7 +6,7 @@ in `.designkaro/system.md` (`motion: quiet`) and read by `dk check`.
 
 ## The three levels
 
-| | **Still** | **Quiet** (default) | **Cinematic** (on request) |
+| | **Still** | **Quiet** | **Cinematic** |
 |---|---|---|---|
 | For | clinics, law, writing, tools people use daily | almost everything | creators, culture, luxury, venues, launches, portfolios that ask for it |
 | State changes (hover, focus, press, menus) | yes | yes | yes |
@@ -16,8 +16,9 @@ in `.designkaro/system.md` (`motion: quiet`) and read by `dk check`.
 | Libraries | none | none (CSS and a few lines of script) | GSAP (`gsap.md`), optionally Lenis; the footage engine; a 3D viewer |
 | Budget | 0 KB | under 2 KB of script | under 80 KB of motion script (GSAP core plus ScrollTrigger is about 46 KB) |
 
-Choose **cinematic** only when the user asks for animation, "premium", "scroll story", "like an award
-site", or the look and material call for it (Night, Reel, a portfolio of moving image). On phones,
+Start from the look card's level (most looks are quiet; Ledger, Monograph and Linen are still; Night is
+cinematic). Go one level up only when the user asks for animation, "premium", "scroll story", "like an
+award site"; one level down when they ask for calm. On phones,
 drop one level (cinematic keeps its scroll story only if it is the footage engine; pinned GSAP chapters
 become plain stacked sections under 40rem).
 
@@ -75,7 +76,10 @@ loaded, not from an inline script before it.
 ```
 
 `base.css` already holds the CSS (`.motion [data-reveal]` and `.is-in`). Use it on one kind of element
-(photographs, or section headings, not both).
+(photographs, or section headings, not both), and **never on anything in the first screen**: the hero is
+shown at once (its only entrance is the page itself). A group that may start near the fold (a list, a
+grid) is revealed as one: put `data-reveal` on the group, not on each item. `dk shots` R12 warns when
+first-screen content is still invisible two seconds after load.
 
 ## Quiet level: CSS scroll effects (pick at most one)
 

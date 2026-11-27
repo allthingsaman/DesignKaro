@@ -29,7 +29,7 @@ body {
 img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
 input, button, textarea, select { font: inherit; color: inherit; }
 p, h1, h2, h3, h4, h5, h6, figure, blockquote, dl, dd { margin: 0; }
-ul[role="list"], ol[role="list"] { list-style: none; margin: 0; padding: 0; }
+:where(ul, ol)[role="list"] { list-style: none; margin: 0; padding: 0; }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
@@ -66,13 +66,16 @@ hr { border: 0; border-top: var(--rule) solid var(--line); margin: 0; }
 /* Layout helpers */
 .container { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; }
 .measure { max-width: var(--measure); }
-.section { padding-block: var(--section); }
+/* Sections sit var(--section) apart: half above, half below. A band or surface keeps more inside. */
+.section { padding-block: calc(var(--section) / 2); }
+:where(.section.band, .section.surface) { padding-block: calc(var(--section) * 0.75); }
 .band { background: var(--band); color: var(--on-band); }
 .surface { background: var(--bg-2); }
 
 /* The way past the navigation for keyboard users */
 .skip-link {
   position: absolute; left: var(--space-m); top: var(--space-m); z-index: var(--z-toast);
+  display: inline-flex; align-items: center; min-height: 2.75rem;
   padding: var(--space-xs) var(--space-m); background: var(--text); color: var(--bg);
   transform: translateY(-200%);
 }
@@ -98,22 +101,31 @@ hr { border: 0; border-top: var(--rule) solid var(--line); margin: 0; }
 .btn:active { transform: translateY(1px); }
 .btn--quiet { background: transparent; color: var(--text); border-color: var(--line-2); }
 .btn--quiet:hover { background: var(--bg-2); color: var(--text); }
-.btn:disabled, .btn[aria-disabled="true"] {
+.btn:disabled, .btn[aria-disabled="true"], .btn[data-slot] {
   background: var(--bg-3); color: var(--text-3); border-color: var(--line); cursor: not-allowed; transform: none;
 }
 
-/* A slot is a marked place for material the owner has not given yet. The label says what belongs there.
-   <figure data-slot="Photo of the dining room, 4:5" style="aspect-ratio: 4 / 5"></figure>
-   Put the real <img> inside and the label disappears. */
-[data-slot] {
+/* A slot is a marked place for material the owner has not given yet; `dk slots` lists them all.
+   Picture slot (a box with its label):
+     <figure data-slot="Photo of the dining room, 4:5" style="aspect-ratio: 4 / 5"></figure>
+     Put the real <img> inside and the label disappears.
+   Inline slot (a missing link, date or fact inside text: dashed underline, the label on hover):
+     <a data-slot="web address of this piece on Scroll" title="To add: web address">Who owns the Kaveri</a>
+     <span data-slot="price of the large cake">₹ —</span>
+   Form slot (where a form sends its data is not known yet; the form looks normal):
+     <form data-slot="form service for the newsletter sign-up" action="">…</form> */
+:where([data-slot]:not(a, span, time, abbr, form, button, label, td, th)) {
   position: relative; display: grid; place-items: center; min-height: 8rem; padding: var(--space-l);
   background: var(--bg-2); border: var(--rule) dashed var(--line-2); color: var(--text-2);
   font-family: var(--font-ui); font-size: var(--step--1); text-align: center;
 }
-[data-slot]::after { content: attr(data-slot); max-width: 28ch; }
-[data-slot]:has(> img, > picture, > video) { padding: 0; border: 0; background: none; }
-[data-slot]:has(> img, > picture, > video)::after { content: none; }
-[data-slot] > img, [data-slot] > picture, [data-slot] > video { width: 100%; height: 100%; object-fit: cover; }
+:where([data-slot]:not(a, span, time, abbr, form, button, label, td, th))::after { content: attr(data-slot); max-width: 28ch; }
+:where([data-slot]:has(> img, > picture, > video)) { padding: 0; border: 0; background: none; }
+:where([data-slot]:has(> img, > picture, > video))::after { content: none; }
+:where([data-slot]) > :where(img, picture, video) { width: 100%; height: 100%; object-fit: cover; }
+:where(a, span, time, abbr, td, th)[data-slot] {
+  text-decoration: underline dashed; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; cursor: help;
+}
 
 /* Entrance reveals exist only when the script adds .motion to <html> (it does not under reduced motion),
    so the page is complete without JavaScript and when motion is turned off. */

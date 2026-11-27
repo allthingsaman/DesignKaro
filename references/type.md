@@ -40,7 +40,7 @@ ratio on phones, a larger one on desktop). Use it, do not invent sizes.
 
 - `--step--1` captions, labels, legal · `--step-0` body · `--step-1` lead text, small headings ·
   `--step-2` h3 · `--step-3` large h3 / small h2 · `--step-4` h2 · `--step-5` h1 · `--step-6` one hero
-  display line per site, at most.
+  display line per site, at most, and only for 1 to 5 words; a full-sentence hero uses `--step-5`.
 - One display size per page used once; most section heads at `--step-4` or `--step-3`.
 - Contrast by extremes: a light display (300 to 400) beside regular text, or a heavy display (700 to
   800) beside light text. Three weights across the site at most.
@@ -48,6 +48,9 @@ ratio on phones, a larger one on desktop). Use it, do not invent sizes.
 ## Setting text
 
 - **Body:** 16px or more (the looks use 16 to 19), line height 1.5 to 1.7, measure 55 to 75 characters.
+  `--measure` is set in `em` for each look's text face (measured, about 66 characters). Do not use `ch`
+  for the measure: `1ch` is the width of a zero, wider than an average letter, so `66ch` gives 80 to 95
+  characters in most faces.
 - **Headings:** line height 0.95 to 1.15, `text-wrap: balance`, sentence case. Negative tracking only on
   large display sizes (`--tracking-display`), never on body text.
 - **Numbers:** `font-variant-numeric: tabular-nums` in tables, prices and times; lining figures in
@@ -56,7 +59,8 @@ ratio on phones, a larger one on desktop). Use it, do not invent sizes.
   sign (×), non-breaking spaces between a number and its unit (12&nbsp;km). Avoid em-dash habits.
 - **Emphasis:** weight or italic in running text; never a single italic word inside a roman heading,
   never underline for emphasis, never all-caps paragraphs.
-- **Labels:** in the body face, sentence case, a step smaller; no tiny spaced capitals.
+- **Labels:** in the body face (or the look's interface face, where it has one, as Monograph does),
+  sentence case, a step smaller; no tiny spaced capitals.
 - **Links in text:** underlined (1px, offset 0.2em); colour change on hover.
 - **Widows and orphans:** `text-wrap: pretty` on paragraphs; a `&nbsp;` between the last two words of a
   short headline when it breaks badly.

@@ -149,7 +149,8 @@ an allow without one is ignored and reported (`allow without a reason`). Floor c
 ## R · Browser checks (`shots`)
 
 `dk.mjs shots` opens each page in Chrome, Edge or Chromium at 1440 × 900 and 390 × 844, with motion
-reduced, and with JavaScript off. It saves the screenshots in `.designkaro/shots/` and checks:
+reduced, and with JavaScript off (`--dark` asks for the dark colour scheme). It saves the screenshots in
+`.designkaro/shots/` (long pages also as screen-sized pieces, `desktop-1.png`…) and checks:
 
 | ID | Level | Finds |
 |---|---|---|
@@ -164,6 +165,7 @@ reduced, and with JavaScript off. It saves the screenshots in `.designkaro/shots
 | R9 | WARN | Web fonts that failed to load, or text drawn in a fallback face. |
 | R10 | FAIL | Broken images (naturalWidth 0). |
 | R11 | WARN | The page's total transfer over 3 MB on first load, or the hero image over 600 KB. |
+| R12 | WARN | Text or pictures on the first screen still invisible 2 seconds after load (an entrance reveal waiting for a scroll that never comes). Menus, dialogs and closed parts are left out. |
 
 ## S · The design system
 

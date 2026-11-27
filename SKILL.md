@@ -28,8 +28,9 @@ instead. Read it on every build.
 ## The floor: always, in every mode, never waived
 
 1. **Real content only.** Never invent a number, quote, testimonial, client logo, award, team member or
-   address. A missing fact or picture is a marked slot (`data-slot="what belongs here"`), listed at
-   hand-over.
+   address. A missing fact or picture is a marked slot (`data-slot="what belongs here"`: a box for a
+   picture, a dashed underline for a link or fact in text, the attribute alone on a form; `base.css`
+   styles all three), listed at hand-over.
 2. **Tokens.** Every colour, font, size step, space, radius, shadow and duration comes from CSS custom
    properties declared once (`tokens.css` from `dk init`, or the existing site's own tokens).
 3. **None of the AI tells** in `ai-tells.md` § 1: no purple/indigo-to-blue gradients, gradient text,
@@ -82,8 +83,9 @@ description already answers, do not ask: infer, and state your guesses in one li
 were not used recently on this computer. Read their cards (`dk.mjs looks show <slug>`), pick the one
 whose material can carry this business, and say why in one line. A brand with its own colours and
 fonts gets a **custom look** built from them (`looks.md` § Custom). Decide the **motion level**
-([`references/motion.md`](references/motion.md)): **quiet** unless the user asks for an animated,
-cinematic or scroll-story site, or the look and material call for it.
+([`references/motion.md`](references/motion.md)): the look card's level (`still`, `quiet` or
+`cinematic`) by default; one level up only when the user asks for animation, "premium motion" or a
+scroll story; one level down when they ask for calm or the site is a tool people use every day.
 
 ### 4. Plan the site, then show the plan
 Read [`references/pages.md`](references/pages.md) for the kind of site, then
@@ -122,17 +124,23 @@ Then build, unless the user asked to see the plan first. They can redirect at an
 
 ### 6. Check, look, fix
 1. `node <skill-dir>/scripts/dk.mjs check <site folder>`: fix every FAIL, fix or explain every WARN, re-run.
+   A WARN that stays gets its reason in the code, on the line or the line above:
+   `/* dk-allow F2: Inter is the client's brand font */` (the comment forms are in `docs/checks.md`).
 2. `node <skill-dir>/scripts/dk.mjs shots <site folder>`: desktop, phone, reduced motion and no-JavaScript
    screenshots plus browser checks (sideways scroll, contrast, hidden content, broken images, console
-   errors, tap targets). **Open the screenshots and look at them** with a designer's eye: hierarchy,
-   spacing, alignment, crop, rhythm, what feels generic. Fix what you see.
+   errors, tap targets), saved in `<site>/.designkaro/shots/<page>/`. **Open the screenshots and look at
+   them** with a designer's eye: hierarchy, spacing, alignment, crop, rhythm, what feels generic. Long
+   pages also come as screen-sized pieces (`desktop-1.png`, `phone-1.png`…): read those, not the tall
+   full-page files. A site with a dark version: run it again with `--dark`. Fix what you see.
 3. For a whole site, ask a fresh helper for a review with [`references/review.md`](references/review.md)
    (it sees only the screenshots and the brief) and act on its verdict.
 
 ### 7. Hand over
 In plain words: what you made and where, how to open it, the look and why, every slot that needs real
-material (what, size, where), how to change colours or fonts later (the tokens), the check results
-(`0 FAIL · 2 WARN, both explained`), and the one piece of material that would improve the site most.
+material (`dk.mjs slots <site folder>` lists them: what, where), how to change colours or fonts later
+(the tokens), the check results (`0 FAIL · 2 WARN, both explained`), and the one piece of material that
+would improve the site most. Say that the `.designkaro/` folder holds design records and screenshots
+and is not uploaded with the site.
 
 ## Existing website ([`references/existing-site.md`](references/existing-site.md))
 

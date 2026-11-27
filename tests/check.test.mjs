@@ -400,8 +400,12 @@ describe('T colour and surfaces', () => {
   });
 
   test('T7 palette too big', async () => {
-    await fires('T7', { 'a.css': ':root { --a: #111; --b: #222; --c: #333; --d: #444; --e: #555; --f: #666; --g: #777; --h: #888; --i: #999; }' });
+    await fires('T7', { 'a.css': ':root { --a: #e11d48; --b: #16a34a; --c: #2563eb; --d: #f59e0b; --paper: #faf7f2; --ink: #1d1b18; }' });
+    await fires('T7', { 'a.css': ':root { ' + Array.from({ length: 18 }, (_, i) => `--g${i}: #${(16 + i * 12).toString(16).repeat(3)};`).join(' ') + ' }' });
     await fires('T7', { 'a.css': '.a { color: #e11d48; }\n.b { color: #16a34a; }\n.c { color: #2563eb; }' });
+  });
+  test('T7 not for the twelve roles dk init writes (neutral steps plus one accent and its band)', async () => {
+    await silent('T7', { 'a.css': ':root { --bg: oklch(97.5% 0.008 95); --bg-2: oklch(95% 0.012 92); --bg-3: oklch(92% 0.015 90); --text: oklch(21% 0.01 80); --text-2: oklch(36% 0.01 80); --text-3: oklch(46% 0.01 80); --line: oklch(87% 0.012 85); --line-2: oklch(60% 0.015 85); --accent: oklch(45% 0.13 262); --on-accent: oklch(98% 0.005 262); --band: oklch(93% 0.025 95); --on-band: oklch(21% 0.01 80); }' });
   });
   test('T7 not for a small palette with state colours', async () => {
     await silent('T7', { 'a.css': ':root { --paper: #f4f0e8; --ink: #1d1b18; --muted: #5c564d; --line: #d9d1c3; --accent: #7a3e1d; --accent-2: #2f5d3a; --success: #1a7f37; --danger: #c62828; --warning: #b26a00; }' });
@@ -620,7 +624,8 @@ describe('M motion', () => {
 
   test('M14 the motion budget for each level', async () => {
     await fires('M14', { 'a.js': "const mm = gsap.matchMedia(); mm.add('(prefers-reduced-motion: no-preference)', () => gsap.to('.a', { x: 1 }));" }, { motion: 'quiet' });
-    await fires('M14', { 'a.css': '.reveal { transition: transform .5s; }\n@media (prefers-reduced-motion: reduce) { * { transition: none; } }' }, { motion: 'still' });
+    await fires('M14', { 'a.css': '.reveal { transition: transform .5s; }\n@media (prefers-reduced-motion: reduce) { * { transition: none; } }', 'index.html': '<!doctype html><html lang="en"><head><title>x</title></head><body><main><h1 class="reveal">Hi</h1></main></body></html>' }, { motion: 'still' });
+    await silent('M14', { 'a.css': '.motion [data-reveal].is-in { transition: opacity .7s, transform .7s; }\n@media (prefers-reduced-motion: reduce) { * { transition: none; } }', 'index.html': '<!doctype html><html lang="en"><head><title>x</title></head><body><main><h1>Hi</h1></main></body></html>' }, { motion: 'still' });
     await fires('M14', { 'a.js': "gsap.matchMedia();\nScrollTrigger.create({ pin: true });\nScrollTrigger.create({ pin: true });" }, { motion: 'cinematic' });
     await fires('M14', { 'a.css': '.js .fade-up { opacity: 0 }\n.js .slide-in { opacity: 0 }\n@media (prefers-reduced-motion: reduce) {}' }, { motion: 'quiet' });
   });

@@ -1,0 +1,12 @@
+# Brief: Meera Iyer
+- **What:** the personal website of Meera Iyer, an independent journalist in Bengaluru who writes long-form reporting about water, cities and climate in India. (Fictional person; a DesignKaro demo.)
+- **Who visits:** readers who met one of her pieces in Mint Lounge, Scroll, The Caravan or Mongabay India and want more of it; editors looking for a reporter on water; people who want her letter.
+- **Main action:** read her work. Secondary, and on every page: subscribe to Low Water, her free fortnightly letter.
+- **Pages:** Home · Article (sample: "Who owns the Kaveri in a dry year").
+- **Feel:** reading first; plain, reported, unhurried. Like a well-set magazine page, not a startup.
+- **Likes / dislikes:** not given.
+- **Language:** English (Indian English spelling; Indian place names as written in her titles: Kaveri, Malleswaram).
+- **Real:** name; bio (three sentences, her words); six published pieces with outlet and month; Low Water: fortnightly, free, about 1,800 readers as of November 2026; email meera@meeraiyer.in; the opening of the Kaveri piece (about 350 words, written for this demo from scenes, with no figures, names or quotes).
+- **Pictures:** none. The site is set in type. One portrait slot in the About section (black and white or natural light, 4:5).
+- **Missing:** the web address of each published piece; a portrait; the newsletter service that will receive sign-ups (the form's `action`); the rest of the Kaveri article; past issues of Low Water; one-line summaries of the six pieces (not invented).
+- **Inferred:** audience, main action (read, then subscribe), feel (reading first), motion level (still: writing sites move nothing, type does the work), no dark-mode toggle (the page follows the reader's device setting instead).
