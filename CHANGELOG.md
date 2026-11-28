@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.2.0 (November 2026)
+
+From the first real audit of a running web app. DesignKaro's fixes were right, but the owner's browser
+kept the old CSS and JS, so they saw none of them, and old JavaScript met a changed server. This release
+makes sure the people who visited before get the change too, and catches the layout bugs that only an
+eye caught that day.
+
+- **Returning visitors.** `dk shots` records every CSS and JS file a page loads (address, fingerprint,
+  caching headers). `--compare <before folder>` fails a file that changed but kept its address (R18). One
+  run already warns about addresses that won't change with the file and no Cache-Control (R19).
+  `--returning` shows what a normal reload takes from the browser's saved copy.
+- **The workflow:** note how a site cache-busts and whether it runs as a live service; make asset
+  addresses change with every CSS or JS change; keep API changes backward compatible or ship them with
+  new addresses; restart a service only when it is idle; check the real running instance; never call a
+  change "verified" from fresh-browser screenshots alone. A cache-busting table for every stack.
+- **Single-page apps:** `--pages '#/queue,#/posted'` gets one folder per route; `--cookie` and `--header`
+  instead of a key in the URL; secret values hidden in everything printed and saved.
+- **New browser checks:** text overlapping text or controls (R20), sticky parts with no background piling
+  up while scrolling (R21), words broken mid-word or titles squeezed too narrow (R22), and a 360px phone
+  pass. 22 browser checks in all.
+- **Less noise on app screens:** repeated widths grouped, a `::before` hit area counts for tap size, tiny
+  overhangs and empty pseudo-elements ignored, R4 a warning when a `<noscript>` line explains it, lists and
+  grids no longer trip the fold, empty-area and left-edge checks, stacked panels (a before/after divider)
+  are not an overlap.
+
 ## 1.1.0 (November 2026)
 
 The knowledge release: DesignKaro now carries what it needs to design or audit any site without looking
@@ -18,7 +43,7 @@ things up.
   for the kind of site and steps away from recent sites. 22 kinds of site, including trades, coaching
   classes and real estate. Every first screen says what the business is, shows one real fact and the
   working action.
-- **92 static checks** (from 61) and **22 browser checks** (from 12): the 2026 defaults (cream + serif +
+- **92 static checks** (from 61) and **17 browser checks** (from 12): the 2026 defaults (cream + serif +
   terracotta, near-black + acid accent, the default fonts), second-generation AI copy, placeholder names,
   fake send buttons, ghost cards, stock Tailwind colours, stale copyright years, the launch layer, cut-off
   boxes on the first screen, big empty areas, headlines that run too long, in-page links hidden under a
@@ -36,23 +61,6 @@ things up.
   `templates/` beside `static/` is checked as one site, A10 judges a layout's `<head>`, `dk init` prints the
   framework's own static links (`url_for`, `{% static %}`, `asset()`), screenshot folders of a running app
   are named by path, share-image advice for frameworks and dev servers.
-- **From the first real audit (a local web app):** the fixes were right, but the owner's browser kept the
-  old CSS and JS, and old JavaScript met a changed server. Now:
-  - `dk shots` records every CSS and JS file (address, fingerprint, caching headers); `--compare <before>`
-    fails a file that changed but kept its address (R18); one run warns about addresses that won't change
-    with the file and no Cache-Control (R19); `--returning` shows what a normal reload takes from the
-    browser's saved copy.
-  - The workflow notes how a site cache-busts and whether it runs as a live service, makes asset
-    addresses change with every CSS or JS change, keeps API changes backward compatible, restarts a
-    service only when idle, checks the real running instance, and never calls a change "verified" from
-    fresh-browser screenshots alone. A cache-busting table for every stack.
-  - Single-page apps: `--pages '#/queue,#/posted'` gets one folder per route; `--cookie` and `--header`
-    instead of a key in the URL; secret values hidden in everything printed and saved.
-  - New browser checks: text overlapping text or controls (R20), sticky parts with no background piling up
-    (R21), words broken mid-word or titles squeezed too narrow (R22), and a 360px phone pass.
-  - Less noise on app screens: grouped widths, a `::before` hit area counts for tap size, tiny overhangs and
-    empty pseudo-elements ignored, R4 a warning when a `<noscript>` line explains it, lists and grids no
-    longer trip the fold, empty-area and left-edge checks.
 - **Fixes:** buttons no longer transition `transform` (it fought GSAP); the conference example's pinned
   section no longer traps slow scrolling at its end.
 
