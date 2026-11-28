@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App screen (test fixture)</title>
+<!-- An app screen its script fills, with a <noscript> line: R4 is a WARN, not a FAIL. Three rows
+     repeat the same cut-off label, so R8 names the widths once with a count ("390px ×3, 1440px ×3"). -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; color: #1c1c1c; background: #fbfaf7; }
+  main, noscript p { display: block; max-width: 720px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 32px; line-height: 1.15; margin: 0 0 16px; }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #c8c8c8; }
+  .when { width: 64px; overflow: hidden; white-space: nowrap; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<noscript><p>The queue needs JavaScript: turn it on to see your clips.</p></noscript>
+<script>
+  const clips = ['Interview, part one', 'Stream highlight', 'Question of the week'];
+  document.getElementById('app').innerHTML = '<h1>Queue</h1><p>Three clips are waiting to be posted, in this order, starting tonight.</p><ul class="rows">'
+    + clips.map((c) => `<li class="row"><span>${c}</span><span class="when">Tonight at nine</span></li>`).join('') + '</ul>';
+</script>
+</body>
+</html>

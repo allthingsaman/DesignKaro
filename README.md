@@ -77,7 +77,7 @@ AI-made sites are built from the same defaults: the Inter font, a purple-to-blue
 headline with two buttons, three cards with icons, fake testimonials, "Unlock seamless…", glowing blobs,
 everything fading in as you scroll. DesignKaro:
 
-- **bans those defaults** and checks for them automatically (`dk check`, 92 checks, plus 17 more in a
+- **bans those defaults** and checks for them automatically (`dk check`, 92 checks, plus 22 more in a
   real browser with `dk shots`), including the newer 2026 defaults: cream paper with a serif and a
   terracotta accent, near-black with one acid-green accent, and the fonts every AI tool now reaches for;
 - **uses your real material:** your photos, your product, your words, your real numbers; anything

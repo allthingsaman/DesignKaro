@@ -68,7 +68,9 @@ instead. Read it on every build.
    Never delete a page, route or component, and never rewrite large parts, without a file-level plan the
    user approved.
 10. **Check before hand-over:** `dk.mjs check` and `dk.mjs shots` (below). Fix every FAIL; fix every
-    WARN or say in one line why it stays. Never claim a check passed that you did not run.
+    WARN or say in one line why it stays. Never claim a check passed that you did not run, and never call
+    a change to an existing site "verified" from fresh-browser screenshots alone: returning visitors
+    must get the new CSS and JS too (`existing-site.md` § 5 and § 6).
 
 ## Pick the mode
 
@@ -169,7 +171,8 @@ Then build, unless the user asked to see the plan first. They can redirect at an
    A WARN that stays gets its reason in the code, on the line or the line above:
    `/* dk-allow F2: Inter is the client's brand font */` (the comment forms are in `docs/checks.md`).
 2. `node <skill-dir>/scripts/dk.mjs shots <site folder>`: desktop, phone, reduced motion and no-JavaScript
-   screenshots plus browser checks (sideways scroll, contrast, hidden content, broken images, console
+   screenshots plus browser checks (sideways scroll down to 360px, text running into text or buttons,
+   sticky parts piling up, words broken mid-word, contrast, hidden content, broken images, console
    errors, tap targets), saved in `<site>/.designkaro/shots/<page>/`. **Open the screenshots and look at
    them** with a designer's eye: hierarchy, spacing, alignment, crop, rhythm, what feels generic. Long
    pages also come as screen-sized pieces (`desktop-1.png`, `phone-1.png`…): read those, not the tall
@@ -194,9 +197,11 @@ image, icons, a 404 page.
    component library), the tokens or variables they already have, fonts, pages and routes, how to run it
    (`stacks.md`). Start it if you can. Not in git? Copy it to `.designkaro/before/` first, so there is a
    way back. List the protected contracts (form fields, URLs and anchors, analytics hooks, test
-   selectors, SEO and legal copy) that must survive.
-2. **See it:** `dk.mjs shots <its running URL> --pages /,/about,…` (or the folder, for static files) and
-   `dk.mjs check <source folder> --existing`.
+   selectors, SEO and legal copy) that must survive. Note how its CSS and JS addresses change when the
+   files change (cache-busting), and whether it runs as a live server or service.
+2. **See it:** `dk.mjs shots <its running URL> --pages /,/about,…` (a single-page app: `--pages
+   '#/,#/queue'`; a login or key: `--cookie name=value`, never in the URL) or the folder, for static
+   files, and `dk.mjs check <source folder> --existing`. Keep these shots as the "before".
 3. **Audit:** the findings ranked by what hurts most: broken basics (access, overflow, contrast),
    AI tells, inconsistency (five greys, four radii), weak hierarchy, generic copy. For **Audit** mode,
    stop here and report.
@@ -205,9 +210,14 @@ image, icons, a 404 page.
    builds the new part in the site's existing system (copy or derive each component). Name the riskiest
    change and the way back. Wait for a yes before a redesign or any change touching many files.
 5. **Change it in their system:** their components, their class conventions, their token names (map
-   the look onto them), no second styling system. Small, reviewable steps.
-6. **Before and after:** shots of the same pages before and after (matching paths), plus the check
-   counts before and after. A redesign also gets the fresh-eyes review (`review.md`). Claims the old
+   the look onto them), no second styling system. Small, reviewable steps. When CSS or JS changes, make
+   their addresses change too (fix weak cache-busting as part of the change); when server code or an API
+   changes, keep it backward compatible or change the addresses in the same step, and restart a running
+   service only when it is idle.
+6. **Before and after:** shots of the same pages before and after (matching paths; on a running site,
+   the after shots with `--compare <before folder>` on the real instance), plus the check counts before
+   and after. If returning visitors could still get old files, tell the user: "reload; if it looks the
+   same, press Ctrl+Shift+R". A redesign also gets the fresh-eyes review (`review.md`). Claims the old
    site made up (numbers, reviews, logos, badges) are removed unless the user confirms them
    (`existing-site.md` § 4).
 

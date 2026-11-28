@@ -1,8 +1,10 @@
-// dk shots <file|folder|url> [--out dir] [--pages a.html,b.html] [--dark] [--share] [--json]
+// dk shots <file|folder|url> [--out dir] [--pages a.html,b.html|'#/,#/queue'] [--dark] [--share] [--json]
+//          [--compare <before shots folder>] [--returning] [--cookie name=value]… [--header 'Name: value']…
 // Opens each page in a real browser: desktop 1440 × 900 and phone 390 × 844 (first screen and full
 // page), reduced motion and JavaScript off (full page), plus squint views of the first screens and,
-// with --share, a 1200 × 630 share picture. Saves the pictures and runs checks R1–R17 from
-// docs/checks.md. One browser per run, reused for every page, always closed.
+// with --share, a 1200 × 630 share picture; a 360 × 780 phone is checked without pictures. Saves the
+// pictures and runs checks R1–R22 from docs/checks.md. One browser per run, reused for every page,
+// always closed.
 
 import { existsSync, statSync, readdirSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { resolve, dirname, basename, join, relative, isAbsolute } from 'node:path';
@@ -11,6 +13,9 @@ import { parseArgs, c, findSystem } from './util.mjs';
 import { launch } from './browser.mjs';
 import { serve } from './serve.mjs';
 import { installPageLib } from './pagelib.mjs';
+// Returning visitors (R18, R19, assets.json) and secrets (redaction, --cookie, --header): their own modules.
+import { assetChecks, loadBefore, returningVisit } from './assets.mjs';
+import { makeRedactor, redactUrl, secretParamValues, withoutSecrets, argList, parseCookie, parseHeader } from './secrets.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -92,6 +97,28 @@ async function confirmOverflow(page) {
   return page.evaluate('__designkaro.overflowX()');
 }
 
+// A single-page app's #route in a folder name: '#/post/19' -> 'post-19', '#/' -> ''. Secret parameters
+// in the route's own query are left out.
+function routeName(hash) {
+  const h = String(hash || '').replace(/^#!?\/?/, '');
+  const q = h.indexOf('?');
+  const route = q < 0 ? h : h.slice(0, q) + withoutSecrets(h.slice(q));
+  return route.replace(/[^\w.]+/g, '-').replace(/^-+|-+$/g, '');
+}
+const withRoute = (name, hash) => [name, routeName(hash)].filter(Boolean).join('-');
+
+// Two pages never share a folder: a second "index" becomes "index-2".
+function uniqueNames(pages) {
+  const seen = new Set();
+  for (const p of pages) {
+    let n = p.name;
+    for (let i = 2; seen.has(n); i++) n = `${p.name}-${i}`;
+    seen.add(n);
+    p.name = n;
+  }
+  return pages;
+}
+
 function targetsFrom(input, pagesOpt) {
   if (/^file:\/\//i.test(input)) input = fileURLToPath(input);
   const pagesList = pagesOpt && pagesOpt !== true ? String(pagesOpt).split(',').map((s) => s.trim()).filter(Boolean) : null;
@@ -100,11 +127,13 @@ function targetsFrom(input, pagesOpt) {
     return {
       serveRoot: null,
       project: process.cwd(),
-      pages: list.map((u) => {
+      pages: uniqueNames(list.map((u) => {
         const url = new URL(u);
-        // named by path, like local files: / -> index, /menu -> menu (existing-site.md § 6 pairs them by name)
-        return { label: u, name: pageName(url.pathname === '/' ? 'index' : url.pathname + url.search), url: u };
-      }),
+        const search = withoutSecrets(url.search);
+        // named by path, like local files: / -> index, /menu -> menu, /#/queue -> index-queue
+        // (existing-site.md § 6 pairs them by name); a key in the address never becomes part of a name
+        return { label: redactUrl(u), name: withRoute(pageName(url.pathname === '/' ? `index${search}` : url.pathname + search), url.hash), url: u };
+      })),
     };
   }
   const abs = resolve(input);
@@ -112,15 +141,22 @@ function targetsFrom(input, pagesOpt) {
   const st = statSync(abs);
   const root = st.isDirectory() ? abs : dirname(abs);
   let files;
-  if (!st.isDirectory()) files = [basename(abs)];
+  if (!st.isDirectory()) files = pagesList?.every((p) => p.startsWith('#')) ? pagesList.map((p) => basename(abs) + p) : [basename(abs)];
   else if (pagesList) files = pagesList;
   else files = readdirSync(abs).filter((f) => /\.html?$/i.test(f) && statSync(join(abs, f)).isFile()).sort();
   if (!files.length) throw new Error(`there are no .html files at the top of ${input}; name the pages with --pages a.html,b.html`);
-  for (const f of files) if (!existsSync(join(root, f))) throw new Error(`there is no ${f} in ${root}`);
+  // 'app.html#/queue' is a route of a single-page app; '#/queue' alone is a route of the folder's index.html.
+  const entries = files.map((f) => {
+    const i = f.indexOf('#');
+    return i < 0 ? { file: f, hash: '' } : { file: f.slice(0, i) || 'index.html', hash: f.slice(i) };
+  });
+  for (const e of entries) if (!existsSync(join(root, e.file))) throw new Error(`there is no ${e.file} in ${root}`);
   return {
     serveRoot: root,
     project: findSystem(root)?.root ?? root,
-    pages: files.map((f) => ({ label: f.split(/[\\/]/).join('/'), name: pageName(f), file: f })),
+    pages: uniqueNames(entries.map((e) => ({
+      label: redactUrl(e.file.split(/[\\/]/).join('/') + e.hash), name: withRoute(pageName(e.file), e.hash), file: e.file, ...(e.hash ? { hash: e.hash } : {}),
+    }))),
   };
 }
 
@@ -245,6 +281,110 @@ async function sharePicture(page, file, pageUrl, isLocal) {
   return { ...shot, tags, existing: meta.og.image || null };
 }
 
+// ---------------------------------------------------------------- layout checks R20–R22, 360px pass
+
+// The small phone: checks only, no pictures (R1, R20, R22). DesignKaro's floor is no sideways scroll at 360px.
+const PHONE_SMALL = { width: 360, height: 780, mobile: true, deviceScaleFactor: 1 };
+Object.assign(TODO, {
+  R20: 'make room instead of stacking: let the row wrap or scroll sideways, move the less important items into a menu on narrow screens, or give the text its own line; check the screenshot at that width',
+  R21: 'give each sticky part a solid background, or let only one stick at a time (put each heading inside its own section so it leaves with it, or drop position: sticky); if they reuse another component\'s class, give them their own',
+  R22: 'give the text room: let it take its own line above the buttons (flex-wrap, or stack the row on phones), shorten it, or size it down; never squeeze a title under about 6 characters wide',
+});
+
+// "390px ×64, 1440px ×70": each width once, smallest first, with how often it came up.
+function widthsText(list) {
+  const n = new Map();
+  for (const w of list) n.set(w, (n.get(w) || 0) + 1);
+  return [...n].sort((a, b) => a[0] - b[0]).map(([w, k]) => `${w}px${k > 1 ? ` ×${k}` : ''}`).join(', ');
+}
+
+// R20 in each screen-sized view: scroll a window at a time and measure what overlaps; what is found is
+// measured again after a pause, so an entrance animation still moving does not count.
+async function overlapViews(page, max = 20) {
+  const vh = page.viewport.height;
+  const total = await page.evaluate('__designkaro.pageHeight()');
+  const views = Math.min(max, Math.max(1, Math.ceil(total / vh)));
+  const found = new Map();
+  for (let i = 0; i < views; i++) {
+    await page.scrollTo(Math.min(i * vh, Math.max(0, total - vh)));
+    await sleep(150);
+    let pairs = await page.evaluate('__designkaro.textOverlap()');
+    if (pairs.length) {
+      await sleep(900);
+      const again = new Set((await page.evaluate('__designkaro.textOverlap()')).map((p) => p.key));
+      pairs = pairs.filter((p) => again.has(p.key));
+    }
+    for (const p of pairs) if (!found.has(p.key)) found.set(p.key, p);
+  }
+  await page.scrollTo(0);
+  return [...found.values()];
+}
+
+// R20, R21 and R22 on a page that has been scrolled through.
+async function visualChecks(page, notes, label) {
+  try {
+    return {
+      overlap: await overlapViews(page),
+      stacks: await page.evaluate('__designkaro.stickyStacks()'),
+      words: await page.evaluate('__designkaro.brokenWords()'),
+    };
+  } catch (e) { notes.push(`${label} layout checks (R20–R22): ${e.message}`); return null; }
+}
+
+// The 360 × 780 run: R1 (sideways scroll), R20 and R22.
+async function smallPhone(browser, target, notes) {
+  const page = await browser.newPage(P(PHONE_SMALL));
+  try {
+    await page.goto(target.url);
+    await sleep(1200);
+    await installPageLib(page);
+    const overlap = await overlapViews(page); // a screen at a time, so lazy parts load too
+    await page.waitForQuiet(400, 3000);
+    await installPageLib(page);
+    return {
+      overflow: await page.evaluate('__designkaro.overflowX()'),
+      overflowAgain: await confirmOverflow(page),
+      overlap,
+      words: await page.evaluate('__designkaro.brokenWords()'),
+    };
+  } catch (e) { notes.push(`360px run: ${e.message}`); return null; } finally { await page.close(); }
+}
+
+// The R20–R22 findings from the measurements at each width ({ 360: …, 390: …, 1440: … }).
+function visualFindings(add, byWidth) {
+  const merge = (pick, key) => {
+    const m = new Map();
+    for (const [w, v] of Object.entries(byWidth)) {
+      for (const x of (v && v[pick]) || []) {
+        const k = key(x);
+        if (m.has(k)) m.get(k).widths.push(Number(w)); else m.set(k, { ...x, widths: [Number(w)] });
+      }
+    }
+    return [...m.values()];
+  };
+  const at = (list) => widthsText(list.flatMap((x) => x.widths));
+  const overlap = merge('overlap', (p) => p.key);
+  if (overlap.length) {
+    add('FAIL', 'R20', `${overlap.length} place${overlap.length > 1 ? 's' : ''} where text overlaps other text or a control, at ${at(overlap)}`,
+      overlap.slice(0, 5).map((p) => `${p.a} overlaps ${p.b} by ${p.w} × ${p.h}px at ${widthsText(p.widths)}`));
+  }
+  const stacks = merge('stacks', (s) => s.key);
+  if (stacks.length) {
+    add('FAIL', 'R21', `${stacks.length} group${stacks.length > 1 ? 's' : ''} of sticky parts with no background pile up on each other while scrolling, at ${at(stacks)}`,
+      stacks.slice(0, 5).map((s) => `${s.where}: ${s.n} sticky ${s.item}; "${s.a}" and "${s.b}" overlap by ${s.h}px when both are stuck, at ${widthsText(s.widths)}`));
+  }
+  const words = merge('words', (x) => `${x.where}|${x.text}`);
+  if (words.length) {
+    add('WARN', 'R22', `${words.length} title${words.length > 1 ? 's or words' : ' or word'} broken mid-word or squeezed under 6 characters wide, at ${at(words)}`,
+      words.slice(0, 5).map((x) => {
+        const parts = [];
+        if (x.splits.length) parts.push(`breaks as ${x.splits.map((s) => `"${s}"`).join(', ')}`);
+        if (x.w !== null) parts.push(`has room for about ${x.chars} character${x.chars > 1 ? 's' : ''} (${x.w}px)`);
+        return `${x.where} "${x.text}" ${parts.join(' and ')} at ${widthsText(x.widths)}`;
+      }));
+  }
+}
+
 // ---------------------------------------------------------------- one page
 
 async function shootPage(browser, target, outDir, { share = false } = {}) {
@@ -306,8 +446,10 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
       transfer: firstLoad.reduce((n, r) => n + (r.bytes || 0), 0),
       timedOut: page.loadTimedOut,
     };
+    target.assets = await page.assets().catch(() => null); // CSS and JS with hashes and cache headers: R18, R19 (assets.mjs)
     await shot(page, 'desktop-full.png', true);
     await pieces(page, shot, 'desktop', DESKTOP.height, notes);
+    desk.visual = await visualChecks(page, notes, 'desktop'); // R20–R22
     // Last, because it clicks links and moves focus around the page.
     sticky = await stickyCheck(page).catch((e) => { notes.push(`sticky-header check: ${e.message}`); return null; });
   } finally { await page.close(); }
@@ -345,7 +487,11 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
     };
     await shot(phonePage, 'phone-full.png', true);
     await pieces(phonePage, shot, 'phone', PHONE.height, notes);
+    phone.visual = await visualChecks(phonePage, notes, 'phone'); // R20–R22
   } catch (e) { notes.push(`phone run: ${e.message}`); } finally { await phonePage.close(); }
+
+  // ---- 3b. Phone 360 × 780: checks only (R1, R20, R22), no pictures.
+  const small = await smallPhone(browser, target, notes);
 
   // ---- 4. Reduced motion: no scrolling, the page as it truly is.
   let hidden = null;
@@ -366,6 +512,7 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
     await sleep(300);
     await installPageLib(jsPage);
     noJs = await jsPage.evaluate('__designkaro.visibleText()');
+    noJs.app = await jsPage.evaluate('__designkaro.appInfo()').catch(() => null); // R4 on app screens
     await shot(jsPage, 'no-js-full.png', true);
   } catch (e) { notes.push(`JavaScript-off run: ${e.message}`); } finally { await jsPage.close(); }
 
@@ -377,12 +524,18 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
 
   // ---------------------------------------------------------------- the checks
 
-  // R1 sideways scroll (measured twice, so something moving past the edge for a moment does not count)
-  for (const [w, first, o] of [[390, phone?.overflow, phone?.overflowAgain], [1440, desk.overflow, desk.overflowAgain]]) {
+  // R1 sideways scroll (measured twice, so something moving past the edge for a moment does not count).
+  // The same element sticking out at 360px and 390px is one finding, named with the 390px numbers.
+  const sideways = [];
+  for (const [w, first, o] of [[360, small?.overflow, small?.overflowAgain], [390, phone?.overflow, phone?.overflowAgain], [1440, desk.overflow, desk.overflowAgain]]) {
     if (!first) continue;
     if (!o) { notes.push(`the page was briefly wider than the screen at ${w}px (${first.docW}px) while something moved, then settled`); continue; }
+    const prev = w === 390 && sideways.find((s) => s.ws[0] === 360 && s.o.worst?.where === o.worst?.where);
+    if (prev) { prev.ws.push(w); prev.o = o; } else sideways.push({ ws: [w], o });
+  }
+  for (const { ws, o } of sideways) {
     const who = o.worst ? `; ${o.worst.where}${o.worst.text ? ` "${o.worst.text}"` : ''} sticks out ${o.worst.out}px` : '';
-    add('FAIL', 'R1', `scrolls sideways at ${w}px: the page is ${o.docW}px wide${who}`);
+    add('FAIL', 'R1', `scrolls sideways at ${widthsText(ws)}: the page is ${o.docW}px wide${who}`);
   }
 
   // R2 hero below the fold
@@ -403,17 +556,25 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
     notes.push(`contrast: ${ct.checked} text blocks pass; ${ct.notMeasured} over pictures or gradients not measured (check them by eye)`);
   }
 
-  // R4 JavaScript off
+  // R4 JavaScript off. An app screen (its HTML carries under 80 characters in main, and scripts fill it)
+  // with a <noscript> line is a WARN, to explain at hand-over (references/dashboards.md).
+  const appInfo = noJs?.app;
+  const app = !!(appInfo && appInfo.chars < 80 && appInfo.scripts > 0 && desk.text.chars > noJs.chars);
   if (noJs) {
     const on = desk.text.chars; const off = noJs.chars;
     const empty = Object.entries(noJs.sections)
       .filter(([k, s]) => s.chars === 0 && !s.media && (desk.text.sections[k]?.chars || 0) >= 20)
       .map(([k]) => desk.text.sections[k]);
+    const level = app && appInfo.noscript ? 'WARN' : 'FAIL';
+    const why = !app ? '' : appInfo.noscript ? `; an app screen its script fills, with a <noscript> line ("${appInfo.noscript}")` : '; an app screen its script fills, with no <noscript> line';
+    const todo = !app ? TODO.R4 : appInfo.noscript
+      ? 'an app screen filled by its script: render the shell on the server where the stack allows; otherwise keep the <noscript> line and say in one line at hand-over that the app needs JavaScript'
+      : 'an app screen filled by its script: render the shell on the server where the stack allows, or add a <noscript> line saying the app needs JavaScript (R4 then drops to WARN) and say so at hand-over';
     if (on > 0 && off < on * 0.85) {
-      add('FAIL', 'R4', `with JavaScript off the page shows ${Math.round((off / on) * 100)}% of its text (${off} of ${on} characters)`,
-        empty.slice(0, 5).map((s) => `empty: ${s.where} "${s.text}"`));
+      add(level, 'R4', `with JavaScript off the page shows ${Math.round((off / on) * 100)}% of its text (${off} of ${on} characters)${why}`,
+        empty.slice(0, 5).map((s) => `empty: ${s.where} "${s.text}"`), todo);
     } else if (empty.length) {
-      add('FAIL', 'R4', `with JavaScript off ${empty.length} section${empty.length > 1 ? 's are' : ' is'} empty`, empty.slice(0, 5).map((s) => `${s.where} "${s.text}"`));
+      add(level, 'R4', `with JavaScript off ${empty.length} section${empty.length > 1 ? 's are' : ' is'} empty${why}`, empty.slice(0, 5).map((s) => `${s.where} "${s.text}"`), todo);
     }
   }
 
@@ -456,13 +617,13 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
     for (const o of list) {
       const key = `${o.where}|${o.text}`;
       const seen = overMap.get(key);
-      if (seen) seen.widths.push(`${w}px`); else overMap.set(key, { ...o, widths: [`${w}px`] });
+      if (seen) seen.widths.push(w); else overMap.set(key, { ...o, widths: [w] });
     }
   }
   const over = [...overMap.values()];
   if (over.length) {
     add('WARN', 'R8', `${over.length} text box${over.length > 1 ? 'es' : ''} with text cut off or spilling out`,
-      over.slice(0, 5).map((o) => `${o.where} "${o.text}" ${o.cut ? 'cut off' : 'spills'} by ${o.extra}px at ${o.widths.join(' and ')}`));
+      over.slice(0, 5).map((o) => `${o.where} "${o.text}" ${o.cut ? 'cut off' : 'spills'} by ${o.extra}px at ${widthsText(o.widths)}`));
   }
 
   // R9 web fonts
@@ -495,9 +656,9 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
       fs.cut.slice(0, 5).map((b) => `${b.where}${b.text ? ` "${b.text}"` : ''}: ${b.showing}px of ${b.h}px showing`));
   }
 
-  // R14 sections that are mostly empty
+  // R14 sections that are mostly empty (on an app screen, where emptiness follows the data, WARN at most)
   for (const e of desk.empty || []) {
-    add(e.share > 50 ? 'FAIL' : 'WARN', 'R14', `${e.where}${e.text ? ` "${e.text}"` : ''} is ${e.share}% empty at 1440px: one blank ${e.w} × ${e.h}px area ${e.place} of its ${e.secW} × ${e.secH}px box`);
+    add(e.share > 50 && !app ? 'FAIL' : 'WARN', 'R14', `${e.where}${e.text ? ` "${e.text}"` : ''} is ${e.share}% empty at 1440px: one blank ${e.w} × ${e.h}px area ${e.place} of its ${e.secW} × ${e.secH}px box`);
   }
 
   // R15 too many left edges
@@ -517,6 +678,9 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
     add('WARN', 'R17', `the sticky header (${sticky.header.where}, ${sticky.header.bottom}px tall) covers what links and keyboard focus bring into view`,
       [...sticky.links, ...(sticky.focus ? [sticky.focus] : [])]);
   }
+
+  // R20 text overlap, R21 sticky stacking, R22 words broken mid-word (at 360px, 390px and 1440px)
+  visualFindings(add, { 360: small, 390: phone?.visual, 1440: desk.visual });
 
   if (base.timedOut) notes.push('the page was still loading after 10 s; the pictures show it as it was then');
   return { findings, shots, notes, transfer: base.transfer, share: shareInfo ? { path: shareInfo.path, tags: shareInfo.tags, existing: shareInfo.existing } : null };
@@ -581,6 +745,7 @@ function print(results, total, browserName) {
   for (const r of results) {
     out.push(`  ${r.target.label}`);
     for (const s of r.shots) out.push(`    ${shown(s.path)}  ${c.dim(`${s.width} × ${s.height}${s.note ? `, ${s.note}` : ''}`)}`);
+    if (r.assets) out.push(`    ${shown(r.assets)}  ${c.dim('its CSS and JS: addresses, hashes, cache headers (what --compare reads)')}`);
   }
   const shared = results.filter((r) => r.share);
   if (shared.length) {
@@ -600,16 +765,35 @@ function print(results, total, browserName) {
   console.log(out.join('\n'));
 }
 
+const USAGE = `usage: dk shots <file|folder|url> [--out <dir>] [--pages a.html,b.html | '#/,#/queue'] [--dark] [--share] [--json]
+                [--compare <before shots folder>] [--returning] [--cookie name=value]… [--header 'Name: value']…`;
+
 export async function run(argv) {
-  const args = parseArgs(argv, ['json', 'dark', 'share']);
+  const args = parseArgs(argv, ['json', 'dark', 'share', 'returning']);
   SCHEME = args.dark ? 'dark' : null;
   const input = args._[0];
   if (!input) {
-    console.error('usage: dk shots <file|folder|url> [--out <dir>] [--pages a.html,b.html] [--dark] [--share] [--json]');
+    console.error(USAGE);
     return 2;
   }
+  // --cookie and --header may be given more than once. Their values, and keys in addresses (?k=…), are
+  // secrets: one redactor hides them in everything printed and saved.
+  let cookies;
+  let headers;
+  try {
+    cookies = argList(argv, 'cookie').map(parseCookie);
+    headers = Object.fromEntries(argList(argv, 'header').map(parseHeader));
+  } catch (e) { console.error(c.red('dk shots: ') + e.message); return 2; }
+  const redactor = makeRedactor([...secretParamValues(input), ...secretParamValues(typeof args.pages === 'string' ? args.pages : ''),
+    ...cookies.map((k) => k.value), ...Object.values(headers)]);
+  const say = (msg) => console.error(c.red('dk shots: ') + redactor.text(msg));
   let plan;
-  try { plan = targetsFrom(input, args.pages); } catch (e) { console.error(c.red('dk shots: ') + e.message); return 2; }
+  try { plan = targetsFrom(input, args.pages); } catch (e) { say(e.message); return 2; }
+  let before = null;
+  if (args.compare) {
+    if (args.compare === true) { say('--compare needs the folder of the before shots, e.g. --compare .designkaro/shots/before'); return 2; }
+    try { before = loadBefore(resolve(args.compare)); } catch (e) { say(e.message); return 2; }
+  }
 
   const outRoot = args.out && args.out !== true ? resolve(args.out) : join(plan.project, '.designkaro', 'shots');
   if (!(args.out && args.out !== true) || /(^|[\\/])\.designkaro([\\/]|$)/.test(outRoot)) {
@@ -621,40 +805,52 @@ export async function run(argv) {
   let browser = null;
   const results = [];
   try {
-    try { browser = await launch(); } catch (e) { console.error(c.red('dk shots: ') + e.message); return 1; }
+    try { browser = await launch(); } catch (e) { say(e.message); return 1; }
+    browser.recordAssets = true;
+    browser.cookies = cookies;
+    if (Object.keys(headers).length) browser.headers = headers;
     if (plan.serveRoot) server = await serve(plan.serveRoot);
     for (const t of plan.pages) {
-      if (t.file) t.url = new URL(t.file.split(/[\\/]/).map(encodeURIComponent).join('/'), server.url).href;
-      if (progress) process.stderr.write(c.dim(`  ${t.label}: desktop, 1280 × 800, phone, reduced motion, JavaScript off…\n`));
+      if (t.file) t.url = new URL(t.file.split(/[\\/]/).map(encodeURIComponent).join('/'), server.url).href + (t.hash || '');
+      if (progress) process.stderr.write(c.dim(`  ${t.label}: desktop, 1280 × 800, phone, 360px phone, reduced motion, JavaScript off…\n`));
+      const outDir = join(outRoot, SCHEME ? `${t.name}-dark` : t.name);
       try {
-        const r = await shootPage(browser, t, join(outRoot, SCHEME ? `${t.name}-dark` : t.name), { share: !!args.share });
-        results.push({ target: t, ...r });
+        const r = await shootPage(browser, t, outDir, { share: !!args.share });
+        // Returning visitors: assets.json, R19 and, with --compare, R18 (assets.mjs).
+        const cache = assetChecks({ target: t, outDir, before, redact: redactor.text, onlyPage: plan.pages.length === 1, shown });
+        if (args.returning && t.assets) {
+          cache.notes.push(await returningVisit(browser, t.url, P(DESKTOP), redactor.text).catch((e) => `returning visit: ${e.message}`));
+        }
+        results.push({ target: t, ...r, findings: [...r.findings, ...cache.findings], notes: [...r.notes, ...cache.notes], assets: cache.file });
       } catch (e) {
         results.push({ target: t, findings: [], shots: [], notes: [`could not finish this page: ${e.message}`], error: true });
       }
+      delete t.assets;
     }
   } catch (e) {
-    console.error(c.red('dk shots: ') + e.message);
+    say(e.message);
     return 1;
   } finally {
     if (browser) await browser.close();
     if (server) await server.close();
   }
 
-  const all = results.flatMap((r) => r.findings);
+  // Secrets (keys in addresses, cookie and header values) never reach the screen.
+  const safe = results.map((r) => redactor.deep(r));
+  const all = safe.flatMap((r) => r.findings);
   const total = { fail: all.filter((f) => f.level === 'FAIL').length, warn: all.filter((f) => f.level === 'WARN').length };
   const browserName = browserLabel(browser);
   if (args.json) {
     console.log(JSON.stringify({
       browser: browserName,
-      pages: results.map((r) => ({
+      pages: safe.map((r) => ({
         page: r.target.label, url: r.target.url, transfer: r.transfer ?? null, notes: r.notes, share: r.share || null,
-        shots: r.shots.map((s) => ({ ...s, path: s.path })), findings: r.findings,
+        shots: r.shots.map((s) => ({ ...s, path: s.path })), assets: r.assets ?? null, findings: r.findings,
       })),
       ...total,
     }, null, 2));
-  } else print(results, total, browserName);
-  return total.fail || results.some((r) => r.error) ? 1 : 0;
+  } else print(safe, total, browserName);
+  return total.fail || safe.some((r) => r.error) ? 1 : 0;
 }
 
 export { scrollThrough, targetsFrom };

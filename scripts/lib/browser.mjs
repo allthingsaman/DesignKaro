@@ -14,10 +14,19 @@
 //
 // Extras used by the checks: page.send(method, params) for raw CDP calls, page.waitForQuiet(ms, cap),
 // page.click(x, y) and page.press('Tab', { shift }) for real input, screenshot(path, { clip }).
+//
+// For sites behind a login or a key, and for the returning-visitor checks:
+//   browser.cookies = [{ name, value }];   // set for the address of every page.goto (path /)
+//   browser.headers = { Name: 'value' };   // sent with every request of every new page
+//   browser.recordAssets = true;           // pages keep each CSS and JS response (headers, sha256)
+//   await page.assets();                   // { page: location.href, assets: [{ url, type, status, headers, sha256, size, cache }] }
+//   await page.reload();                   // a normal reload (not a hard one), waited for like goto
+// A goto to an address with a #route waits a little longer, for a single-page app to draw that route.
 // Functions passed to evaluate are sent as text, so they cannot use anything from the module they are
 // written in; write them as `function () {}` or arrow functions (not object-method shorthand).
 
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -265,6 +274,9 @@ class Browser {
     this.pages = new Set();
     this.stderr = '';
     this.spawnError = null;
+    this.cookies = [];
+    this.headers = null;
+    this.recordAssets = false;
     proc.on('error', (e) => { this.spawnError = e; });
     proc.stderr?.on('data', (d) => { this.stderr = (this.stderr + d).slice(-3000); });
   }
@@ -326,6 +338,7 @@ class Browser {
           ...(colorScheme ? [{ name: 'prefers-color-scheme', value: colorScheme }] : [])],
       });
       if (!javaScript) await page.send('Emulation.setScriptExecutionDisabled', { value: true });
+      if (this.headers && Object.keys(this.headers).length) await page.send('Network.setExtraHTTPHeaders', { headers: this.headers });
     } catch (e) {
       await page.close();
       throw e;
@@ -370,12 +383,26 @@ class Browser {
 // Request types that may stay open for a long time and must not hold up "the network is quiet".
 const LONG_LIVED = new Set(['EventSource', 'WebSocket', 'Media']);
 
+// CSS and JS responses (browser.recordAssets): by resource type, or by MIME type for preloads.
+function assetKind(type, mime, url) {
+  if (!/^https?:/i.test(url || '')) return null;
+  if (type === 'Stylesheet') return 'stylesheet';
+  if (type === 'Script') return 'script';
+  if (type === 'Other' && /^text\/css\b/i.test(mime || '')) return 'stylesheet';
+  if (type === 'Other' && /javascript|ecmascript/i.test(mime || '')) return 'script';
+  return null;
+}
+const CACHE_HEADERS = ['cache-control', 'etag', 'last-modified', 'expires', 'date'];
+
 class Page {
   #byId = new Map();
   #inflight = new Set();
   #lastActivity = Date.now();
   #waiters = new Map();
   #closed = false;
+  #assets = new Map();
+  #bodies = [];
+  #fromCache = new Set();
 
   constructor(browser, { targetId, sessionId, browserContextId, width, height }) {
     this.browser = browser;
@@ -415,13 +442,33 @@ class Page {
         const status = p.response?.status;
         if (req) { req.status = status; req.mimeType = p.response.mimeType; }
         if (status >= 400) this.failedRequests.push({ url: p.response.url, status, reason: p.response.statusText || `HTTP ${status}`, type: p.type || req?.type });
+        const kind = this.browser.recordAssets && assetKind(p.type, p.response?.mimeType, p.response?.url);
+        if (kind) {
+          const raw = p.response.headers || {};
+          const headers = {};
+          for (const [k, v] of Object.entries(raw)) if (CACHE_HEADERS.includes(k.toLowerCase())) headers[k.toLowerCase()] = String(v);
+          const cache = p.response.fromDiskCache ? 'disk' : this.#fromCache.has(p.requestId) ? 'memory' : null;
+          this.#assets.set(p.requestId, { url: p.response.url, type: kind, status, headers, sha256: null, size: null, cache });
+        }
         break;
       }
+      case 'Network.requestServedFromCache':
+        this.#fromCache.add(p.requestId);
+        break;
       case 'Network.loadingFinished': {
         const req = this.#byId.get(p.requestId);
         if (req) req.bytes = p.encodedDataLength || 0;
         this.#inflight.delete(p.requestId);
         this.#lastActivity = Date.now();
+        const asset = this.#assets.get(p.requestId);
+        if (asset) {
+          // Read the body now: the browser may drop it from its buffer later on a heavy page.
+          this.#bodies.push(this.send('Network.getResponseBody', { requestId: p.requestId }, 15000).then((b) => {
+            const buf = Buffer.from(b.body || '', b.base64Encoded ? 'base64' : 'utf8');
+            asset.sha256 = createHash('sha256').update(buf).digest('hex');
+            asset.size = buf.length;
+          }).catch(() => {}));
+        }
         break;
       }
       case 'Network.loadingFailed': {
@@ -480,31 +527,63 @@ class Page {
   }
 
   async goto(url, { timeout = 10000 } = {}) {
+    this.#reset(url);
+    const cookies = this.browser.cookies || [];
+    if (cookies.length && /^https?:/i.test(url)) {
+      // Set for this address (its host, every path) before the first request goes out.
+      await this.send('Network.setCookies', { cookies: cookies.map(({ name, value }) => ({ name, value, url, path: '/' })) })
+        .catch((e) => { throw new Error(`could not set the cookies for ${url}: ${e.message}`); });
+    }
+    return this.#load(url, timeout, 'Page.navigate', { url });
+  }
+
+  // A normal reload, as when someone presses F5 on a page they have open (not a hard reload).
+  async reload({ timeout = 10000 } = {}) {
+    this.#reset(this.url);
+    return this.#load(this.url, timeout, 'Page.reload', { ignoreCache: false });
+  }
+
+  #reset(url) {
     this.consoleErrors = [];
     this.failedRequests = [];
     this.requests = [];
     this.#byId.clear();
     this.#inflight.clear();
+    this.#assets.clear();
+    this.#bodies = [];
+    this.#fromCache.clear();
     this.#lastActivity = Date.now();
     this.loadTimedOut = false;
     this.url = url;
+  }
+
+  async #load(url, timeout, method, params) {
     const start = Date.now();
     const left = () => Math.max(0, timeout - (Date.now() - start));
     const loaded = this.#once('Page.loadEventFired');
     let nav;
     try {
-      nav = await this.send('Page.navigate', { url }, timeout);
+      nav = await this.send(method, params, timeout);
     } catch (e) {
       loaded.cancel();
-      const why = /did not answer Page\.navigate/.test(e.message)
+      const why = /did not answer Page\.(navigate|reload)/.test(e.message)
         ? `it did not start loading within ${Math.round(timeout / 1000)} s (check the address, that the site is up and that this computer is online)`
         : e.message;
       throw new Error(`could not open ${url}: ${why}`);
     }
-    if (nav.errorText) { loaded.cancel(); throw new Error(`could not open ${url}: ${nav.errorText}`); }
-    const gotLoad = await within(loaded.promise.then(() => true), left(), false);
+    if (nav?.errorText) { loaded.cancel(); throw new Error(`could not open ${url}: ${nav.errorText}`); }
+    // A change of #fragment alone stays in the same document: there is no load event to wait for.
+    const sameDocument = method === 'Page.navigate' && !nav?.loaderId;
+    const gotLoad = sameDocument || await within(loaded.promise.then(() => true), left(), false);
     loaded.cancel();
     const quiet = await this.waitForQuiet(500, left());
+    // A single-page app draws a #route after load, often after fetching its data: give it a moment.
+    let route = false;
+    try { route = new URL(url).hash.length > 1; } catch { /* not a full address */ }
+    if (route && left() > 0) {
+      await sleep(Math.min(300, left()));
+      await this.waitForQuiet(400, left());
+    }
     // Text drawn before the web fonts arrive would make screenshots and measurements wrong.
     if (left() > 0) {
       await within(this.evaluate('document.fonts ? document.fonts.ready.then(() => true) : true').catch(() => false), Math.min(left(), 3000), false);
@@ -529,6 +608,14 @@ class Page {
     }
     if (res.exceptionDetails) throw new Error(`script in the page failed: ${exceptionText(res.exceptionDetails)}`);
     return res.result?.value;
+  }
+
+  // The CSS and JS this page loaded since goto (browser.recordAssets), once their bodies are hashed.
+  // `cache` is 'disk' or 'memory' when the browser used its saved copy, null when it came from the server.
+  async assets(capMs = 10000) {
+    await within(Promise.allSettled(this.#bodies), capMs);
+    const page = await this.evaluate('location.href').catch(() => this.url);
+    return { page, assets: [...this.#assets.values()].map((a) => ({ ...a, headers: { ...a.headers } })) };
   }
 
   async scrollTo(y) {

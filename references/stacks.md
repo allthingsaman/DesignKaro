@@ -60,6 +60,26 @@ know what a template prints: on a server-rendered stack the screenshots and the 
 - **`dk init --out <app>/static/css`** prints the framework's own link form (`url_for`, `{% static %}`,
   `asset()`) for the base template.
 
+## Cache-busting: will returning visitors get the new CSS and JS?
+
+Check it with `dk shots` (R19 on one run, R18 with `--compare <before folder>`); fix it the stack's way:
+
+| Stack | Good as it is | Weak by default, and the fix |
+|---|---|---|
+| Vite, Next, Nuxt, SvelteKit, Astro, Angular CLI | production builds hash the file names | (dev servers send no-cache) |
+| Plain HTML, Go `http.FileServer`, Starlette/FastAPI `StaticFiles` | | fixed addresses with ETag and Last-Modified but no Cache-Control: add `?v=<file hash or modification time>` to each link (a small template helper), or send `Cache-Control: no-cache` for `/static` |
+| Flask | | `url_for('static', …)` adds nothing: a context processor that appends `?v=<mtime>`, or Flask-Static-Digest |
+| Django | `ManifestStaticFilesStorage` (or WhiteNoise's) hashes names through `{% static %}` | without it, plain names |
+| Rails | Propshaft or Sprockets digests through `stylesheet_link_tag` | |
+| Laravel | `@vite`, or `mix()` with `.version()` | a bare `asset()` link |
+| WordPress | | `wp_enqueue_style( …, filemtime( $path ) )` as the version, not a fixed number |
+| Spring Boot | | `spring.web.resources.chain.strategy.content.enabled=true` (hashed URLs) |
+| ASP.NET Core | | `asp-append-version="true"` on `<link>` and `<script>` |
+| Phoenix | `mix phx.digest` with `~p"/assets/app.css"` | |
+| Shopify | `asset_url` adds a version itself | |
+
+A version string typed by hand (`?v=0.11.0`) only works if it changes with every edit: it usually does not.
+
 ## dk tokens: the formats
 
 `node <skill-dir>/scripts/dk.mjs tokens <look | path/to/tokens.css> --format <format> [--out <file>] [--both]`

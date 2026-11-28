@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hit areas (test fixture)</title>
+<!-- R7 and R8 stay quiet: each 24px icon control has a 44 × 44 px hit area drawn by an absolutely
+     placed, empty ::before (the technique references/dashboards.md recommends). R22 stays quiet on the
+     drop caps (::first-letter floated, or set with initial-letter): "U / se" and "T / he" are not words
+     broken mid-word. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; color: #1c1c1c; background: #fbfaf7; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 32px; line-height: 1.15; margin: 0 0 16px; }
+  .tools { display: flex; gap: 24px; padding: 12px; }
+  .icon { position: relative; display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center;
+    border: 1px solid #1c1c1c; border-radius: 4px; background: #fff; color: #1c1c1c; font: 700 15px/1 system-ui, sans-serif; padding: 0; text-decoration: none; }
+  .icon::before { content: ""; position: absolute; inset: -11px; }
+  .lead::first-letter { float: left; font-size: 3.4em; line-height: 0.9; margin: 4px 6px 0 0; }
+  @supports (initial-letter: 2) { .later::first-letter { initial-letter: 2; margin-inline-end: 0.1em; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Clip 12</h1>
+  <p class="lead">Use the small controls below to edit, copy or remove the clip. Each one does its job at once, and every change can be undone from the history.</p>
+  <p class="later">The history keeps the last twenty changes to this clip, newest first, so a slip is never more than a click away.</p>
+  <div class="tools">
+    <a class="icon" href="#edit" aria-label="Edit">E</a>
+    <button class="icon" type="button" aria-label="Copy">C</button>
+    <button class="icon" type="button" aria-label="Remove">×</button>
+  </div>
+</main>
+</body>
+</html>

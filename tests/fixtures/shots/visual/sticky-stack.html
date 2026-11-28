@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sticky sections (test fixture)</title>
+<!-- R21: a list of sections that each reuse a sticky class and have no background, so while the page
+     scrolls they all stick at the same spot and their titles pile up. Fine on every other check. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; color: #1c1c1c; background: #fbfaf7; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 24px 900px; }   /* room to scroll the week past the top */
+  h1 { font-size: 40px; line-height: 1.1; margin: 0 0 16px; }
+  .day { position: sticky; top: 0; padding: 16px 0; }   /* the bug: sticky, and no background */
+  .day h2 { font-size: 22px; margin: 0 0 8px; }
+  .day p { margin: 0; }
+  .after { padding-top: 32px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Posting plan</h1>
+  <p>Every video waiting to go out this week, day by day, with the time it is planned for.</p>
+  <div class="days">
+    <section class="day"><h2>Monday</h2><p>The interview clip goes out at nine in the morning, then the short at six.</p></section>
+    <section class="day"><h2>Tuesday</h2><p>Two shorts from the stream, one at noon and one in the evening.</p></section>
+    <section class="day"><h2>Wednesday</h2><p>A rest day: nothing is planned, and replies to comments are due.</p></section>
+    <section class="day"><h2>Thursday</h2><p>The long video goes out at five, with its teaser an hour before.</p></section>
+    <section class="day"><h2>Friday</h2><p>The weekly round-up at ten, and a poll for next week's topic.</p></section>
+  </div>
+  <p class="after">That is the whole week. Anything added later shows up in the right day.</p>
+</main>
+</body>
+</html>

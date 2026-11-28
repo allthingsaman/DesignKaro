@@ -169,11 +169,16 @@ screens with a back link. Reorder, never remove a function.
   shell: it does not FAIL the missing `<h1>` (A5), and the small-text WARN (F3) runs only when some
   page carries 200+ characters of its own text. Every other check binds; still give the rendered
   screen its `h1`.
-- `dk shots <running URL> --pages /invoices,/settings` works on any app the browser can open; it cannot
-  sign in, so use a local build with a test account the app lets in without a password, or a static
-  copy of the screen with labelled sample data. R2 (hero below the fold) does not apply to a tool.
-  R4 (JavaScript off) fails for a client-rendered app: render the shell on the server where the stack
-  allows, add a `<noscript>` line saying the app needs JavaScript, and explain it at hand-over.
+- `dk shots <running URL> --pages /invoices,/settings` works on any app the browser can open; a
+  single-page app's routes go by fragment (`--pages '#/,#/queue,#/settings'`, saved as `index`,
+  `index-queue`, `index-settings`). It cannot sign in through a form: pass the session or access key with
+  `--cookie name=value` or `--header 'Name: value'` (never a key in the URL; secret values are hidden in
+  everything it prints and saves), or use a local build with a test account. R2 (hero below the fold)
+  does not apply to a tool. R4 (JavaScript off): render the shell on the server where the stack allows;
+  otherwise a `<noscript>` line saying the app needs JavaScript turns it into a warning to explain at
+  hand-over.
+- After changing an app's CSS or JS, its users still have the old files open or cached: make the asset
+  addresses change with the files, and keep API changes backward compatible (`existing-site.md` § 5).
 
 *Origin: adapted from Hallmark (MIT, Copyright (c) 2026 Hallmark contributors), references/flow.md
 "App screens", data-viz.md "The dashboard bar" and interaction-and-states.md.*

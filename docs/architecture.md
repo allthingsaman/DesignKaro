@@ -36,7 +36,7 @@ list from `docs/checks.md`).
 | `dk looks [list\|show <slug>\|suggest "<words>"\|tokens <slug>\|contrast <file>]` | `lib/looks.mjs` | Lists the looks, shows one, suggests three for a brief (avoids looks used recently on this computer, kept in `~/.designkaro/history.json`), prints a look's tokens without writing anything, checks a palette's contrast. |
 | `dk init --look <slug> [--out <dir>] [--custom] [--tailwind]` | `lib/init.mjs` | Writes `tokens.css` (the look's tokens, light and dark) and `base.css` (from `assets/base.css`) into the project, prints the font `<link>` tags and records the look in the history. `--tailwind` also prints a Tailwind v4 `@theme` block mapping the tokens. |
 | `dk check <paths> [options]` | `lib/check/index.mjs` + `lib/check/rules/*.mjs` | The static checks in `docs/checks.md` (groups T, F, M, L, A, C, I, S). `lib/check/templates.mjs` first blanks template syntax (Jinja/Django, Twig, Liquid, Handlebars, Go, ERB, EJS, JSP, PHP, Blade, Razor, Angular, HEEx, Thymeleaf, Smarty), keeping lengths and line numbers, so server templates and components in any language are read like HTML. |
-| `dk shots <file\|folder\|url> [--out <dir>] [--pages a.html,b.html] [--dark] [--share]` | `lib/shots.mjs` (uses `lib/browser.mjs`, `lib/serve.mjs`) | Screenshots (plus screen-sized pieces of long pages, and blurred grey "squint" views of the first screen) and the R checks; `--dark` asks for the dark colour scheme; `--share` saves a 1200 × 630 `share.png` from the hero and prints the share tags the page lacks. Works on any running site, whatever it is written in. |
+| `dk shots <file\|folder\|url> [--out <dir>] [--pages a.html,b.html\|'#/,#/queue'] [--dark] [--share] [--compare <before shots folder>] [--returning] [--cookie name=value]… [--header 'Name: value']…` | `lib/shots.mjs` (uses `lib/browser.mjs`, `lib/serve.mjs`, `lib/assets.mjs`, `lib/secrets.mjs`) | Screenshots (plus screen-sized pieces of long pages, and blurred grey "squint" views of the first screen) and the R checks; `--dark` asks for the dark colour scheme; `--share` saves a 1200 × 630 `share.png` from the hero and prints the share tags the page lacks. Saves each page's CSS and JS (address, sha256, cache headers) as `assets.json` (`lib/assets.mjs`: R19, and R18 with `--compare` against an earlier run); `--returning` reloads each page normally and notes what came from the browser's saved copy. `#/routes` of single-page apps get their own folders; `--cookie` and `--header` get past a login or key, and `lib/secrets.mjs` hides their values and keys in addresses (`?k=•••`) in all output. Works on any running site, whatever it is written in. |
 | `dk deal [--kind <k>] [--material photo\|product\|words] [--job <j>] [--look <slug>] [--seed <n>] [--json]` | `lib/deal.mjs` | Deals a page shape, hero posture, nav, footer, first section and two compositions to leave out, fitted to the kind of site and stepping away from recent deals on this computer (`~/.designkaro/deals.json`). |
 | `dk tokens <look\|tokens.css\|folder> --format <f> [--both] [--out <path>] [--prefix <p>]` | `lib/tokens.mjs` | Reads a look or a site's own `tokens.css` and writes it as CSS, SCSS, Less, Tailwind 3 or 4, JSON, DTCG, a Tokens Studio file (Figma), Flutter, Jetpack Compose, SwiftUI or Android resources. |
 | `dk slots <paths> [--json]` | `lib/slots.mjs` | Lists every `data-slot` (material still to give) with file and line. |
@@ -65,7 +65,18 @@ await page.click(x, y);                    // a real mouse click
 await page.press('Tab', { shift: true });  // a real key press (Tab, Enter, Escape)
 page.consoleErrors; page.failedRequests;   // collected since goto
 await browser.close();                     // always kills the process and removes the profile
+
+browser.cookies = [{ name, value }];       // set for the address of every goto (host only, path /)
+browser.headers = { 'X-Key': '…' };        // sent with every request of every new page
+browser.recordAssets = true;               // pages keep each CSS and JS response, body hashed on arrival
+await page.assets();                       // { page, assets: [{ url, type, status, headers, sha256, size, cache }] }
+await page.reload();                       // a normal reload (F5), waited for like goto
 ```
+
+Every page gets its own browser context (no shared cache, cookies or storage), so each run is a first
+visit; `page.reload()` in the same page is how `--returning` sees a second one. A `goto` to an address
+with a `#/route` waits a little longer for a single-page app to draw it, and a change of fragment alone
+(no new document) does not wait for a load event that never comes.
 
 `lib/serve.mjs` serves a local folder over `http://127.0.0.1:<random port>` so pages with fonts,
 modules and fetches work the same as on a real host (file:// does not).

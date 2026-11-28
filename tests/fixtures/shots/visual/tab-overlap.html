@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabs and status squares (test fixture)</title>
+<!-- R20: three status squares sit at the right end of the top bar. At 390px the four tabs end before
+     them; at 360px the squares cover the last tab. Fine on every other check. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; color: #1c1c1c; background: #fbfaf7; }
+  .bar { position: relative; height: 56px; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid #c8c8c8; background: #fff; }
+  .tabs { display: flex; }
+  .tab { width: 70px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #1c1c1c; text-decoration: none; }
+  .status { position: absolute; right: 8px; top: 16px; display: flex; gap: 4px; }
+  .dot { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; background: #1d3b2f; color: #fff; border-radius: 4px; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 32px; line-height: 1.15; margin: 0 0 16px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <nav class="tabs" aria-label="Sections"><a class="tab" href="#home">Home</a><a class="tab" href="#plans">Plans</a><a class="tab" href="#teams">Teams</a><a class="tab" href="#logs">Logs</a></nav>
+  <div class="status" aria-label="Connected accounts"><span class="dot">YT</span><span class="dot">IG</span><span class="dot">FB</span></div>
+</div>
+<main>
+  <h1>Dashboard</h1>
+  <p>The accounts in the top bar are connected and ready to post.</p>
+</main>
+</body>
+</html>

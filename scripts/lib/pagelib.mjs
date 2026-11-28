@@ -244,6 +244,134 @@ export function pageLib() {
     return { top: r.top, bottom: r.bottom, text: snippet(t, 36) };
   }
 
+  // ---- repeated sets (R13–R15): a list or grid of like items, laid out by the data, not by hand.
+  // A list or table, or a parent with 3+ children of the same tag and (first) class; plain text
+  // (p, headings, spans) and page parts (section, header…) are never items.
+  const NOT_ITEM = /^(P|H[1-6]|SPAN|BR|HR|IMG|SVG|PICTURE|SOURCE|VIDEO|INPUT|LABEL|EM|STRONG|B|I|U|SMALL|CODE|PRE|BLOCKQUOTE|SECTION|MAIN|HEADER|FOOTER|NAV|ASIDE|SCRIPT|STYLE|TEMPLATE|NOSCRIPT|LINK|META|OPTION|THEAD|TFOOT|CAPTION|COLGROUP)$/;
+  let setMemo = new Map();
+  function repeatedSet(el) {
+    if (!el || el.nodeType !== 1 || el === D.body || el === D.documentElement || el.tagName === 'MAIN') return false;
+    if (setMemo.has(el)) return setMemo.get(el);
+    let yes = false;
+    const role = el.getAttribute('role') || '';
+    if (el.tagName === 'TABLE' || /^(list|grid|table|feed|listbox|rowgroup|tree|treegrid)$/.test(role)) yes = true;
+    else if (/^(UL|OL|DL|MENU|TBODY)$/.test(el.tagName)) yes = el.children.length >= 2;
+    else {
+      // classless children count only when the parent lays them out as a grid or row (tiles), or are list-like
+      const laidOut = /grid|flex/.test(cs(el).display);
+      const counts = new Map();
+      for (const c of el.children) {
+        if (NOT_ITEM.test(c.tagName)) continue;
+        const cls = c.classList[0] || '';
+        if (!cls && !laidOut && !/^(LI|TR|ARTICLE|A|BUTTON|FIGURE|DT|DD)$/.test(c.tagName)) continue;
+        const k = `${c.tagName}.${cls}`;
+        const n = (counts.get(k) || 0) + 1;
+        counts.set(k, n);
+        if (n >= 3) { yes = true; break; }
+      }
+    }
+    setMemo.set(el, yes);
+    return yes;
+  }
+  // True when the element is a repeated set or one of its items (or a wrapper the same size as one).
+  function inRepeated(el) {
+    const r0 = el.getBoundingClientRect();
+    for (let a = el; a && a !== D.body; a = a.parentElement) {
+      if (a !== el) {
+        const r = a.getBoundingClientRect();
+        if (Math.abs(r.left - r0.left) > 4 || Math.abs(r.right - r0.right) > 4 || Math.abs(r.top - r0.top) > 4 || Math.abs(r.bottom - r0.bottom) > 4) break;
+      }
+      if (repeatedSet(a) || repeatedSet(a.parentElement)) return true;
+    }
+    return false;
+  }
+
+  // R7: an absolutely placed ::before or ::after larger than the control is its real hit area.
+  function hitArea(el) {
+    let best = null;
+    for (const p of ['::before', '::after']) {
+      const s = getComputedStyle(el, p);
+      if (!s.content || s.content === 'none' || s.content === 'normal' || s.display === 'none') continue;
+      if ((s.position !== 'absolute' && s.position !== 'fixed') || s.pointerEvents === 'none' || s.visibility === 'hidden') continue;
+      const w = parseFloat(s.width); const h = parseFloat(s.height);
+      if (w > 0 && h > 0 && (!best || w * h > best.width * best.height)) best = { width: w, height: h };
+    }
+    return best;
+  }
+
+  // R8: how far an element's text runs past its box, from the Range rects of the text itself, so a hit
+  // area or decoration drawn by an empty ::before/::after (which also makes scrollWidth grow) never counts.
+  // Same edge as scrollWidth: the padding box, or the content box of a box that clips or scrolls.
+  function textSpill(el) {
+    const s = cs(el); const r = el.getBoundingClientRect();
+    const clips = s.overflowX !== 'visible';
+    const rtl = s.direction === 'rtl';
+    const range = D.createRange();
+    let far = null;
+    const walker = D.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.data.trim() || !n.parentElement || SKIP_TEXT.has(n.parentElement.tagName)) continue;
+      range.selectNodeContents(n);
+      for (const q of range.getClientRects()) {
+        if (q.width < 0.5) continue;
+        const x = rtl ? q.left : q.right;
+        far = far === null ? x : rtl ? Math.min(far, x) : Math.max(far, x);
+      }
+    }
+    if (far === null) return 0;
+    if (rtl) return r.left + el.clientLeft + (clips ? parseFloat(s.paddingLeft) : 0) - far;
+    return far - (r.left + el.clientLeft + el.clientWidth - (clips ? parseFloat(s.paddingRight) : 0));
+  }
+  const textPseudo = (el) => ['::before', '::after'].some((p) => { const c = getComputedStyle(el, p).content; return !!c && !/^(none|normal|""|'')$/.test(c); });
+
+  // ---- R20–R22 helpers
+  // Deliberate overlays and parts a visitor does not see as page content.
+  const OVERLAY = 'dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="tooltip"], [popover], [aria-modal="true"], [aria-hidden="true"], [inert]';
+  // The fixed or sticky part an element rides in (the outermost one), or null for the page itself.
+  function layerOf(el) {
+    let layer = null;
+    for (let a = el; a && a !== D.documentElement; a = a.parentElement) {
+      const p = cs(a).position;
+      if (p === 'fixed' || p === 'sticky') layer = a;
+    }
+    return layer;
+  }
+  // The window area an element's ancestors leave it (each that clips or scrolls cuts it down), remembered.
+  function clipper() {
+    const memo = new Map();
+    const box = (el) => {
+      if (!el || el === D.body || el === D.documentElement) return { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+      if (memo.has(el)) return memo.get(el);
+      const s = cs(el);
+      let b = s.position === 'fixed' ? { left: 0, top: 0, right: innerWidth, bottom: innerHeight } : { ...box(el.parentElement) };
+      if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
+        const r = el.getBoundingClientRect();
+        if (s.overflowX !== 'visible') { b.left = Math.max(b.left, r.left); b.right = Math.min(b.right, r.right); }
+        if (s.overflowY !== 'visible') { b.top = Math.max(b.top, r.top); b.bottom = Math.min(b.bottom, r.bottom); }
+      }
+      if (s.clip && /rect\(\s*0(px)?[\s,]+0(px)?[\s,]+0(px)?[\s,]+0(px)?\s*\)/.test(s.clip)) b = { left: 0, top: 0, right: 0, bottom: 0 };
+      memo.set(el, b);
+      return b;
+    };
+    // `from`: the first element whose own overflow cuts (the text's parent; a control's parent).
+    return (from, r) => {
+      const b = box(from);
+      const c = { left: Math.max(r.left, b.left), top: Math.max(r.top, b.top), right: Math.min(r.right, b.right), bottom: Math.min(r.bottom, b.bottom) };
+      return c.right - c.left >= 2 && c.bottom - c.top >= 2 ? c : null;
+    };
+  }
+  const unionOf = (rects) => rects.reduce((u, q) => ({ left: Math.min(u.left, q.left), top: Math.min(u.top, q.top), right: Math.max(u.right, q.right), bottom: Math.max(u.bottom, q.bottom) }),
+    { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
+  // How many lines a set of rects sits on (grouped by their height on screen).
+  function linesOf(rects) {
+    const rs = [...rects].filter((q) => q.width > 0.5 && q.height > 0.5).sort((a, b) => a.top - b.top);
+    let n = 0; let bottom = -Infinity;
+    for (const q of rs) {
+      if ((q.top + q.bottom) / 2 > bottom) { n++; bottom = q.bottom; } else bottom = Math.max(bottom, q.bottom);
+    }
+    return n;
+  }
+
   return {
     // R1: is the document wider than the window, and which element sticks out furthest?
     overflowX() {
@@ -461,21 +589,24 @@ export function pageLib() {
         if ((el.type === 'checkbox' || el.type === 'radio') && el.labels?.length) {
           for (const l of el.labels) { const lr = l.getBoundingClientRect(); if (lr.width * lr.height > r.width * r.height) r = lr; }
         }
+        const ha = hitArea(el); // an absolutely placed ::before/::after hit area (references/dashboards.md)
+        if (ha && ha.width * ha.height > r.width * r.height) r = { width: Math.max(r.width, ha.width), height: Math.max(r.height, ha.height) };
         if (r.width >= 43.5 && r.height >= 43.5) continue;
         small.push({ where: name(el), text: snippet(el, 24), w: Math.round(r.width), h: Math.round(r.height) });
       }
       return { count: small.length, first: small.slice(0, 5) };
     },
 
-    // R8: text cut off or spilling out of its box (scroll areas and ellipsis are on purpose).
+    // R8: text cut off or spilling out of its box (scroll areas and ellipsis are on purpose). Overhang of
+    // 2px or less (glyphs at line-height 1) and empty ::before/::after boxes (hit areas) do not count.
     textOverflow() {
       const op = opacityChain();
       const out = [];
       for (const el of D.body.querySelectorAll('*')) {
         if (SKIP_TEXT.has(el.tagName) || ownText(el) === 0) continue;
         if (el.clientWidth <= 2 || el.clientHeight <= 2) continue; // inline elements report 0
-        const extra = el.scrollWidth - el.clientWidth;
-        if (extra <= 1) continue;
+        let extra = el.scrollWidth - el.clientWidth;
+        if (extra <= 2) continue;
         const s = cs(el);
         if (/(auto|scroll)/.test(s.overflowX) || s.textOverflow === 'ellipsis') continue;
         if (s.visibility !== 'visible' || op(el) < 0.1) continue;
@@ -483,6 +614,8 @@ export function pageLib() {
         let scroller = false;
         for (let a = el.parentElement; a && a !== D.body; a = a.parentElement) if (/(auto|scroll)/.test(cs(a).overflowX)) { scroller = true; break; }
         if (scroller) continue;
+        if (!textPseudo(el)) extra = Math.min(extra, textSpill(el));
+        if (extra <= 2) continue;
         out.push({ where: name(el), text: snippet(el, 36), extra: Math.round(extra), cut: s.overflowX !== 'visible' });
       }
       return out;
@@ -564,11 +697,13 @@ export function pageLib() {
     pageHeight() { return Math.max(D.documentElement.scrollHeight, D.body ? D.body.scrollHeight : 0); },
 
     // R13: cards and boxes cut by the bottom of the first screen, with only 1–95px of them showing.
-    // Full-bleed bands and photos, pictures, controls, small boxes and fixed/sticky parts are left out.
+    // Full-bleed bands and photos, pictures, controls, small boxes and fixed/sticky parts are left out, and
+    // so are lists and grids of like items and their items (a list crossing the fold is normal).
     foldCut() {
       const vw = innerWidth; const vh = innerHeight;
       const op = opacityChain();
       const cut = [];
+      setMemo = new Map();
       for (const el of D.body.querySelectorAll('*')) {
         if (/^(IMG|VIDEO|PICTURE|CANVAS|SVG|IFRAME|INPUT|SELECT|TEXTAREA|BUTTON|OPTION)$/i.test(el.tagName) || el.closest('svg')) continue;
         const r = el.getBoundingClientRect();
@@ -578,7 +713,7 @@ export function pageLib() {
         if (r.left <= 1 && r.right >= vw - 1) continue; // a full-bleed band
         if (cs(el).visibility !== 'visible' || op(el) < 0.1 || inFixed(el)) continue;
         if (clippedAway(el, { left: r.left, right: r.right, top: r.top, bottom: vh })) continue;
-        if (!painted(el)) continue;
+        if (!painted(el) || inRepeated(el)) continue;
         cut.push({ el, showing: Math.round(showing), w: Math.round(r.width), h: Math.round(r.height) });
       }
       return cut.filter((c) => !cut.some((o) => o !== c && o.el.contains(c.el)))
@@ -589,14 +724,17 @@ export function pageLib() {
     // content (text blocks, pictures, controls and painted boxes, each grown by 8px) as a share of the
     // section's box. Spread-out whitespace (gutters, margins, line gaps) never makes one big rectangle;
     // a half-empty hero or an empty column does. Photo sections and sections under 200px are left out.
+    // A list or grid of like items fills its whole box (rows and tiles are laid out by the data), and a
+    // section that is itself one is left out.
     emptyAreas(min = 0.35) {
       const vw = innerWidth;
       const op = opacityChain();
       const out = [];
       const C = 8;
+      setMemo = new Map();
       for (const sec of new Set(D.querySelectorAll('main > *, section, article, header'))) {
         const R = sec.getBoundingClientRect();
-        if (R.height < 200 || R.width < 200) continue;
+        if (R.height < 200 || R.width < 200 || repeatedSet(sec)) continue;
         const ss = cs(sec);
         if (ss.visibility !== 'visible' || op(sec) < 0.1 || /url\(/.test(ss.backgroundImage)) continue;
         if (R.right <= 0 || R.left >= vw || clippedAway(sec, R)) continue; // off to the side (a sideways track)
@@ -619,7 +757,7 @@ export function pageLib() {
           const full = r.left <= R.left + 1 && r.right >= R.right - 1 && r.top <= R.top + 1 && r.bottom >= R.bottom - 1;
           const box = painted(el) && (!full || !contentful(el));
           if ((media || /url\(/.test(s.backgroundImage)) && r.width * r.height >= 0.6 * R.width * R.height) photo = true;
-          if (media || text || box) boxes.push(r);
+          if (media || text || box || repeatedSet(el)) boxes.push(r);
           // Rules (a border on one side, an <hr>) are ink too: a ruled list is not an empty area.
           if (!box) {
             for (const k of ['Top', 'Bottom', 'Left', 'Right']) {
@@ -657,10 +795,14 @@ export function pageLib() {
 
     // R15: distinct left edges of text blocks inside main (x positions within 8px are one edge).
     // Centred and right-aligned text, code, tables, forms, figures, nav and controls are left out, and
-    // so are one-line blocks under 40 characters (labels, dates, prices, captions).
+    // so are one-line blocks under 40 characters (labels, dates, prices, captions). A list or grid of like
+    // items counts once, at its leftmost text edge: its columns repeat the same alignment.
     textEdges() {
       const main = D.querySelector('main') || D.body;
       const op = opacityChain();
+      setMemo = new Map();
+      const outerSet = (b) => { let set = null; for (let a = b; a && a !== main && a.parentElement; a = a.parentElement) if (repeatedSet(a.parentElement)) set = a.parentElement; return set; };
+      const sets = new Map();
       const SKIP = 'pre, code, table, svg, figure, form, nav, button, select, label, summary, [role="button"], [aria-hidden="true"], dialog';
       const blocks = new Set();
       const walker = D.createTreeWalker(main, NodeFilter.SHOW_TEXT);
@@ -679,8 +821,13 @@ export function pageLib() {
         if (r.width < 2 || r.height < 2 || s.visibility !== 'visible' || op(b) < 0.1 || clippedAway(b, r)) continue;
         const text = (b.innerText || '').replace(/\s+/g, ' ').trim();
         if (!text || (text.length < 40 && lineCount(b) <= 1)) continue;
-        items.push({ x: r.left + scrollX + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft) + (parseFloat(s.textIndent) || 0), where: name(b), text: snippet(b, 30) });
+        const it = { x: r.left + scrollX + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft) + (parseFloat(s.textIndent) || 0), where: name(b), text: snippet(b, 30) };
+        const set = main.contains(b) ? outerSet(b) : null;
+        if (!set) { items.push(it); continue; }
+        const prev = sets.get(set);
+        if (!prev || it.x < prev.x) sets.set(set, it);
       }
+      items.push(...sets.values());
       items.sort((a, b) => a.x - b.x);
       const edges = [];
       for (const it of items) {
@@ -753,6 +900,252 @@ export function pageLib() {
       const r = el.getBoundingClientRect();
       const covered = Math.min(r.bottom, h.bottom) - Math.max(r.top, h.top);
       return { hidden: r.height > 0 && covered >= r.height * 0.5, where: name(el), text: snippet(el, 24), top: Math.round(r.top), headerBottom: Math.round(h.bottom), header: h.where };
+    },
+
+    // R20: text that runs into other text or into a control, in the window as it is now. Text boxes are
+    // the Range rects of each element's own words (trimmed by 15% top and bottom, towards the ink), not
+    // the element's box. Left out: hidden and fully transparent parts, aria-hidden, dialogs, menus and
+    // tooltips, a fixed or sticky part over the page that scrolls under it (both sides must ride in the
+    // same layer, so text inside one header still counts), a label over its own field, overlaps of 2px
+    // or less. Each side is named by the control it sits in, if any.
+    textOverlap() {
+      const op = opacityChain();
+      const clip = clipper();
+      const vw = innerWidth; const vh = innerHeight;
+      const CONTROL = 'button, a, input:not([type="hidden"]), select, textarea, label, [role="button"], [role="tab"], [role="link"]';
+      const off = (q) => q.bottom <= 0 || q.top >= vh || q.right <= 0 || q.left >= vw;
+      const shown = (el) => cs(el).visibility === 'visible' && op(el) >= 0.05 && !el.closest(OVERLAY);
+      const texts = new Map();
+      const range = D.createRange();
+      const walker = D.createTreeWalker(D.body, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!n.data.trim()) continue;
+        const el = n.parentElement;
+        if (!el || SKIP_TEXT.has(el.tagName) || el.closest('svg')) continue;
+        range.selectNodeContents(n);
+        const all = range.getBoundingClientRect();
+        if (all.width < 2 || all.height < 2 || off(all) || !shown(el)) continue;
+        let t = texts.get(el);
+        for (const q of range.getClientRects()) {
+          if (q.width < 2 || q.height < 2) continue;
+          const inset = q.height * 0.15;
+          const c = clip(el, { left: q.left, right: q.right, top: q.top + inset, bottom: q.bottom - inset });
+          if (!c) continue;
+          if (!t) { t = { el, rects: [], layer: layerOf(el), shownAs: el.closest(CONTROL) || el }; texts.set(el, t); }
+          t.rects.push(c);
+        }
+      }
+      const controls = [];
+      for (const el of D.querySelectorAll(CONTROL)) {
+        const all = el.getBoundingClientRect();
+        if (all.width < 2 || all.height < 2 || off(all) || !shown(el)) continue;
+        const rects = [...el.getClientRects()].map((q) => clip(el.parentElement || el, q)).filter(Boolean);
+        if (rects.length) controls.push({ el, rects, layer: layerOf(el), shownAs: el });
+      }
+      const items = [...texts.values()];
+      for (const it of [...items, ...controls]) it.u = unionOf(it.rects);
+      const hit = (A, B) => {
+        if (A.layer !== B.layer || A.shownAs === B.shownAs || !overlaps(A.u, B.u) || A.el.contains(B.el) || B.el.contains(A.el)) return null;
+        for (const a of A.rects) {
+          for (const b of B.rects) {
+            const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (w > 2 && h > 2) return { w: Math.round(w), h: Math.round(h) };
+          }
+        }
+        return null;
+      };
+      const out = new Map();
+      const label = (el) => { const t = snippet(el, 28); return `${name(el)}${t ? ` "${t}"` : ''}`; };
+      const note = (A, B, o) => {
+        const a = label(A.shownAs); const b = label(B.shownAs);
+        const key = [a, b].sort().join(' | ');
+        if (!out.has(key)) out.set(key, { key, a, b, ...o });
+      };
+      for (let i = 0; i < items.length; i++) {
+        const A = items[i];
+        for (let j = i + 1; j < items.length; j++) { const o = hit(A, items[j]); if (o) note(A, items[j], o); }
+        for (const C of controls) {
+          if (C.el.labels && [...C.el.labels].some((l) => l.contains(A.el))) continue; // a floating label over its own field
+          const o = hit(A, C);
+          if (o) note(A, C, o);
+        }
+      }
+      return [...out.values()].slice(0, 40);
+    },
+
+    // R21: sibling parts (or parts of one list) that stay put while scrolling (position: sticky) with
+    // nothing behind them (no fill, no picture, no frosted glass), outside the header, nav, table heads
+    // and toolbars. Each group is confirmed: scrolled until two of them are stuck at once, then measured
+    // for overlap. The scroll position is put back.
+    stickyStacks() {
+      const op = opacityChain();
+      const groups = new Map();
+      for (const el of D.body.querySelectorAll('*')) {
+        const s = cs(el);
+        if (s.position !== 'sticky' || el.closest('header, nav, thead, [role="toolbar"], [role="banner"]')) continue;
+        if (parseColor(s.backgroundColor)[3] > 0 || s.backgroundImage !== 'none' || (s.backdropFilter && s.backdropFilter !== 'none')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2 || s.visibility !== 'visible' || op(el) < 0.1 || !(el.innerText || '').trim()) continue;
+        let p = el.parentElement;
+        while (p && p !== D.body && cs(p).display === 'contents') p = p.parentElement;
+        const key = el.parentElement?.closest('ul, ol, [role="list"], [role="listbox"], [role="feed"]') || p;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(el);
+      }
+      const scrollerOf = (el) => {
+        for (let a = el.parentElement; a && a !== D.body && a !== D.documentElement; a = a.parentElement) {
+          if (/(auto|scroll|overlay)/.test(cs(a).overflowY) && a.scrollHeight > a.clientHeight + 1) return a;
+        }
+        return null;
+      };
+      const out = [];
+      for (const [key, els] of groups) {
+        if (els.length < 2) continue;
+        const sc = scrollerOf(els[0]);
+        if (els.some((e) => scrollerOf(e) !== sc)) continue;
+        const get = () => (sc ? sc.scrollTop : scrollY);
+        const set = (y) => (sc ? sc.scrollTo({ top: y, behavior: 'instant' }) : window.scrollTo({ top: y, left: scrollX, behavior: 'instant' }));
+        const start = get();
+        set(0);
+        const viewTop = sc ? sc.getBoundingClientRect().top + sc.clientTop : 0;
+        const nat = els.map((e) => e.getBoundingClientRect().top - viewTop + get());
+        let found = null;
+        for (let i = 1; i < Math.min(els.length, 12) && !found; i++) {
+          const top = parseFloat(cs(els[i]).top);
+          if (Number.isNaN(top)) continue; // stuck to the bottom instead (top: auto): not measured
+          for (const extra of [4, 40]) {
+            set(nat[i] - top + extra);
+            const b = els[i].getBoundingClientRect();
+            for (let j = 0; j < i && !found; j++) {
+              const a = els[j].getBoundingClientRect();
+              const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+              const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+              if (w > 2 && h > 2) found = { a: els[j], b: els[i], h };
+            }
+            if (found) break;
+          }
+        }
+        set(start);
+        if (found) {
+          out.push({ key: `${name(key)}|${name(found.a)}`, where: name(key), n: els.length, item: name(found.a),
+            a: firstHeading(found.a).slice(0, 28), b: firstHeading(found.b).slice(0, 28), h: Math.round(found.h) });
+        }
+      }
+      return out;
+    },
+
+    // R22: words broken in the middle (their letters on two lines), and headings, links and buttons in
+    // a box narrower than about 6 characters of their own font ("0" × 6) whose text wraps or spills.
+    // Left out: hyphenation (hyphens: auto; a word is split at hyphens and soft hyphens anyway), code,
+    // addresses and paths, and scripts written without spaces.
+    brokenWords() {
+      const op = opacityChain();
+      const TITLES = 'h1, h2, h3, h4, h5, h6, a, button, [role="button"], [role="tab"], [role="link"]';
+      const shown = (el) => cs(el).visibility === 'visible' && op(el) >= 0.1 && !el.closest(OVERLAY);
+      const found = new Map();
+      const entry = (el) => { let e = found.get(el); if (!e) { e = { el, splits: [], w: null, chars: null }; found.set(el, e); } return e; };
+      const range = D.createRange();
+      const walker = D.createTreeWalker(D.body, NodeFilter.SHOW_TEXT);
+      let words = 0;
+      for (let n = walker.nextNode(); n && words < 20000; n = walker.nextNode()) {
+        const el = n.parentElement;
+        if (!el || !n.data.trim() || SKIP_TEXT.has(el.tagName) || el.closest('svg, pre, code, kbd, samp')) continue;
+        range.selectNodeContents(n);
+        if (linesOf(range.getClientRects()) < 2) continue;
+        const s = cs(el);
+        if (s.hyphens === 'auto' || !/^horizontal/.test(s.writingMode) || !shown(el) || clippedAway(el, range.getBoundingClientRect())) continue;
+        for (const tok of n.data.matchAll(/\S+/g)) {
+          if (/[/@_=:\\]|\.\w|[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0e00-\u0e7f]/.test(tok[0])) continue; // addresses, code, scripts without spaces
+          for (const m of tok[0].matchAll(/[\p{L}\p{N}\p{M}'’]+/gu)) {
+            const word = m[0];
+            if (word.length < 2 || word.length > 30) continue;
+            const at = tok.index + m.index;
+            words++;
+            range.setStart(n, at); range.setEnd(n, at + word.length);
+            if (linesOf(range.getClientRects()) < 2) continue;
+            // where the line changes, letter by letter: "Da / y"
+            const parts = []; let cur = ''; let bottom = -Infinity; const hs = [];
+            for (let k = 0; k < word.length; k++) {
+              range.setStart(n, at + k); range.setEnd(n, at + k + 1);
+              const q = range.getBoundingClientRect();
+              hs.push(q.height);
+              if (q.height > 0) {
+                if (k === 0) bottom = q.bottom;
+                else if ((q.top + q.bottom) / 2 > bottom) { parts.push(cur); cur = ''; bottom = q.bottom; }
+              }
+              cur += word[k];
+            }
+            parts.push(cur);
+            if (parts.length < 2) continue;
+            // a drop cap (::first-letter floated, raised with initial-letter, or larger) is not a broken word
+            if (parts[0].length <= 2) {
+              if (hs[0] > 1.4 * (hs[parts[0].length] || Infinity)) continue;
+              let block = el;
+              while (block.parentElement && /^(inline|contents)$/.test(cs(block).display)) block = block.parentElement;
+              const fl = getComputedStyle(block, '::first-letter');
+              const first = (block.textContent || '').replace(/^[\s"'“‘(]+/, '').startsWith(word);
+              if (first && (fl.float !== 'none' || (fl.initialLetter && fl.initialLetter !== 'normal') || parseFloat(fl.fontSize) > parseFloat(cs(block).fontSize) * 1.2)) continue;
+            }
+            const e = entry(el);
+            if (e.splits.length < 2) e.splits.push(parts.join(' / '));
+          }
+        }
+      }
+      for (const el of D.querySelectorAll(TITLES)) {
+        const r0 = el.getBoundingClientRect();
+        if (r0.width < 1 || r0.height < 1 || !shown(el)) continue;
+        const rects = [];
+        const tw = D.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+          const pe = n.parentElement;
+          if (!n.data.trim() || !pe || SKIP_TEXT.has(pe.tagName) || cs(pe).visibility !== 'visible' || op(pe) < 0.1) continue;
+          range.selectNodeContents(n);
+          const b = range.getBoundingClientRect();
+          if (b.width < 2 || b.height < 2 || clippedAway(pe, b)) continue; // screen-reader-only words
+          for (const q of range.getClientRects()) if (q.width >= 1) rects.push(q);
+        }
+        if (!rects.length) continue;
+        const s = cs(el);
+        let box = el;
+        if (/^(inline|contents)$/.test(s.display)) {
+          box = el.parentElement;
+          while (box && /^(inline|contents)$/.test(cs(box).display)) box = box.parentElement;
+          if (!box || (box.innerText || '').trim() !== (el.innerText || '').trim()) continue; // a link inside a sentence
+        }
+        const bs = cs(box);
+        const width = box.clientWidth - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight);
+        if (!(width > 0)) continue;
+        ctx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+        const zero = ctx.measureText('0').width + (parseFloat(s.letterSpacing) || 0);
+        if (!(zero > 0) || width >= zero * 6 - 0.5) continue;
+        const u = unionOf(rects);
+        if (linesOf(rects) < 2 && u.right - u.left <= width + 1) continue; // it fits on one line
+        const e = entry(el); e.w = Math.round(width); e.chars = Math.max(1, Math.floor(width / zero));
+      }
+      // One line per title: the outermost flagged element takes what was found inside it.
+      const all = [...found.values()];
+      const keep = all.filter((e) => !all.some((o) => o !== e && o.el.contains(e.el)));
+      for (const e of all) {
+        if (keep.includes(e)) continue;
+        const top = keep.find((k) => k.el.contains(e.el));
+        for (const sp of e.splits) if (top.splits.length < 2 && !top.splits.includes(sp)) top.splits.push(sp);
+        if (top.w === null && e.w !== null) { top.w = e.w; top.chars = e.chars; }
+      }
+      return keep.slice(0, 40).map((e) => ({ where: name(e.el), text: snippet(e.el, 30), splits: e.splits, w: e.w, chars: e.chars }));
+    },
+
+    // R4 on app screens (run with JavaScript off): how much text the HTML itself carries in main (or the
+    // body), how many scripts would fill it, and the <noscript> line if there is one.
+    appInfo() {
+      const root = D.querySelector('main') || D.body;
+      let chars = 0;
+      if (root) {
+        const w = D.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let n = w.nextNode(); n; n = w.nextNode()) if (!n.parentElement?.closest('script, style, noscript, template')) chars += n.data.replace(/\s+/g, ' ').trim().length;
+      }
+      const ns = [...D.querySelectorAll('noscript')].map((x) => x.textContent.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()).find(Boolean) || '';
+      return { chars, scripts: D.scripts.length, noscript: ns.length > 60 ? `${ns.slice(0, 59)}…` : ns };
     },
   };
 }

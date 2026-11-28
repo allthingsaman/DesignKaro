@@ -51,12 +51,24 @@ invent a second button, card or heading style that already exists.
   - legal and regulated copy (terms, disclaimers, a licence or registration number, a price shown
     with tax), word for word;
   - auth, CMS fields and integrations (chat, maps, booking widgets).
+- **How it reaches the browser,** two lines in `system.md`, because they decide whether the owner will
+  ever see your change:
+  - **Cache-busting:** how the CSS and JS addresses change when the files change. Good: a content hash in
+    the name or query (`app.3f9a1c2b.js`, `?v=<hash>`, Vite, Next, Django's `ManifestStaticFilesStorage`,
+    Rails' digests, Laravel's `mix()`/`@vite`), or the file's modification time, or `Cache-Control:
+    no-cache` on them. Weak: a fixed address, or a version string (`?v=0.11.0`) that stays the same while
+    you edit. The first `dk shots` run reports weak ones (R19).
+  - **Live server:** a static folder, a dev server, or a running service (systemd, Docker, PM2, a hosted
+    app). A running service needs a restart for server changes, and its users may have the old page open.
 
 ## 2. See it
 
 - Run it if you can and take shots of the main pages:
   `node <skill-dir>/scripts/dk.mjs shots http://localhost:3000 --pages /,/pricing,/about` (or the folder
-  for a static site). Look at every screenshot, desktop and phone.
+  for a static site). Look at every screenshot, desktop and phone. For a single-page app, name its routes
+  by fragment (`--pages '#/,#/queue,#/settings'`). If it needs a login or a key, pass it with
+  `--cookie name=value` or `--header 'Name: value'` rather than in the URL; secret values are hidden in
+  everything `dk shots` prints and saves. Keep this "before" folder: it is what `--compare` reads later.
 - Run `node <skill-dir>/scripts/dk.mjs check <source folder> --existing`. `--existing` turns the "use
   your own tokens and fonts" rules into warnings, because their system is the starting point.
 - Write `.designkaro/system.md` describing what the site does now (look, type, colour, components), so
@@ -121,12 +133,42 @@ Sites made with AI builders carry claims nobody checked. Before the redesign, so
 - **Do not reformat files you only touched one line of**, and match their code style.
 - **Do not commit unless asked;** when asked, one commit per step with a plain message.
 
+### When CSS or JS changes: make sure people get it
+
+`dk shots` opens every page in a fresh browser, like a first visit. The owner and every returning
+visitor have the old files saved, and a browser keeps a saved file it believes is fresh. A normal reload
+then shows the old look, or runs old JavaScript against a new server, until a hard reload.
+
+- **Make the addresses change with the files,** as part of the change: use the stack's own way (a content
+  hash, `?v=` with the file's modification time or hash, the framework's manifest; `stacks.md`), or send
+  `Cache-Control: no-cache` on CSS and JS (the browser then checks each time, and the ETag keeps it
+  cheap). Name this in the plan as one of the changes. A fixed `?v=0.11.0` is not enough.
+- **If you may not touch that** (a hosted platform, someone else's server), tell the user plainly at
+  hand-over: "Reload the page. If it looks the same, press Ctrl+Shift+R (Cmd+Shift+R on a Mac)."
+- **Server code or an API changed too:** never hand over new JavaScript with an old server, or old
+  JavaScript with a new server.
+  - Keep the API backward compatible (the old response shape still works, new fields added beside it), or
+    change the asset addresses in the same step, so no browser runs old JS against the new API.
+  - Restart a running service only when it is not in the middle of work (a job, an upload, a post going
+    out); ask the user when you cannot tell.
+  - Then check the real running instance (see § 6), not only a copy.
+
 ## 6. Before and after
 
 Take shots of the same pages before and after (`--out .designkaro/shots/before` and `…/after`), look at
 both, and give the user the paths of matching pairs (`before/index/desktop-1.png` ↔
 `after/index/desktop-1.png`) with the check counts: `check: 14 FAIL · 31 WARN → 0 FAIL · 3 WARN
 (explained)`. For a redesign, finish with the fresh-eyes review (`review.md`) on the after shots.
+
+**Returning visitors:** on a site that runs at a URL, take the after shots with
+`--compare .designkaro/shots/before`. R18 fails when a CSS or JS file kept its address but changed its
+content: browsers that loaded the page before keep the old file. Fix the cache-busting and run it again.
+Take these shots on the real running instance (the service the owner uses, after its restart), not a
+second copy.
+
+**Never report "verified" from fresh-browser screenshots alone** when returning visitors could get
+something else. Say what was checked: "verified in a fresh browser; addresses change with the files
+(R18 clean), so a normal reload shows it". If R18 or R19 still stands, say the reload sentence above.
 
 ## Frameworks and stacks
 

@@ -211,27 +211,65 @@ reduced, and with JavaScript off (`--dark` asks for the dark colour scheme). It 
 `.designkaro/shots/` (long pages also as screen-sized pieces, `desktop-1.png`…), plus a squint view of
 each first screen (`desktop-1-squint.png`, `phone-1-squint.png`: blurred and grey, so you can judge what
 stands out first without reading the words). `--share` also saves `share.png` (1200 × 630, the hero at
-1440, for `og:image`) and prints the share tags the page is still missing. It checks:
+1440, for `og:image`) and prints the share tags the page is still missing. A small phone, 360 × 780, is
+checked too (R1, R20 and R22; no screenshots). Findings name the width they were found at, and list
+repeats once with a count: `at 390px ×64, 1440px ×70`.
+
+An **app screen** is a page whose HTML carries under 80 characters of text in `<main>` (or the body)
+and loads scripts that fill it, like `dk check`'s app shell. A **list or grid of like items** is a
+`ul`, `ol`, `table` (or a `role="list"`, `"grid"`…), or a parent with 3 or more children of the same tag
+and first class (classless children count when the parent is a grid or a flex row). It checks:
 
 | ID | Level | Finds |
 |---|---|---|
-| R1 | FAIL | The page scrolls sideways at 390px or 1440px (document wider than the window); names the widest element. |
+| R1 | FAIL | The page scrolls sideways at 360px, 390px or 1440px (document wider than the window); names the widest element. The same element at 360px and 390px is one finding. |
 | R2 | WARN | At 1280 × 800 the hero's headline or main action is below the fold. |
 | R3 | FAIL | Text below WCAG AA contrast: under 4.5:1 for body text, 3:1 for text 24px+ (or 19px+ bold), measured on the rendered colours; lists the worst five. |
-| R4 | FAIL | With JavaScript off, the page shows clearly less text than with it on (under 85% of the visible characters), or a section is empty. |
+| R4 | FAIL · WARN | With JavaScript off, the page shows clearly less text than with it on (under 85% of the visible characters), or a section is empty. On an app screen with a `<noscript>` line saying it needs JavaScript it is a WARN: explain it at hand-over (`references/dashboards.md`). |
 | R5 | FAIL | With reduced motion, content is still hidden (elements with opacity under 0.1 that are visible with motion on after scrolling through). |
 | R6 | FAIL | Console errors or failed requests (404) for the page's own files. |
-| R7 | WARN | Tap targets smaller than 44 × 44 px at 390px wide (counts them, shows the first five). |
-| R8 | WARN | Text cut off or overflowing its box (scrollWidth larger than clientWidth on text elements without intentional scrolling). |
+| R7 | WARN | Tap targets smaller than 44 × 44 px at 390px wide (counts them, shows the first five). An absolutely placed `::before` or `::after` larger than the control counts as its hit area. |
+| R8 | WARN | Text cut off or overflowing its box by more than 2px (scrollWidth larger than clientWidth on text elements without intentional scrolling, confirmed by where the text itself ends, so an empty `::before`/`::after` hit area or decoration never counts). |
 | R9 | WARN | Web fonts that failed to load, or text drawn in a fallback face. |
 | R10 | FAIL | Broken images (naturalWidth 0). |
 | R11 | WARN | The page's total transfer over 3 MB on first load, or the hero image over 600 KB. |
 | R12 | WARN | Text or pictures on the first screen still invisible 2 seconds after load (an entrance reveal waiting for a scroll that never comes). Menus, dialogs and closed parts are left out. |
-| R13 | WARN | At 1440 × 900 or 390 × 844, a card or box (a fill, a border on three sides, a shadow) cut by the bottom of the first screen with only 1–95px of it showing. Full-bleed bands, photos, controls, boxes under 64px tall and fixed or sticky parts are left out. |
-| R14 | WARN · FAIL | A section with one big blank area at 1440: the largest empty rectangle left by its visible content (text, pictures, controls, painted boxes and rules, each grown by 8px) covers over 35% of the section (FAIL over 50%). Spread-out whitespace (gutters, margins, line gaps) never adds up to one big rectangle; a half-empty hero or an empty column does. Photo sections, sections under 200px tall and sections whose content is hidden by an animation are left out. |
-| R15 | WARN | Text inside `main` starts at more than 4 different left edges at 1440 (edges within 8px count as one). Counted: blocks of text; left out: centred and right-aligned text, code, tables, forms, figures, nav, controls, and one-line bits under 40 characters (labels, dates, prices). |
+| R13 | WARN | At 1440 × 900 or 390 × 844, a card or box (a fill, a border on three sides, a shadow) cut by the bottom of the first screen with only 1–95px of it showing. Full-bleed bands, photos, controls, boxes under 64px tall, fixed or sticky parts, and lists and grids of like items and their items (a list running past the fold is normal) are left out. |
+| R14 | WARN · FAIL | A section with one big blank area at 1440: the largest empty rectangle left by its visible content (text, pictures, controls, painted boxes and rules, each grown by 8px) covers over 35% of the section (FAIL over 50%). Spread-out whitespace (gutters, margins, line gaps) never adds up to one big rectangle; a half-empty hero or an empty column does. A list or grid of like items counts as filled (its rows and tiles follow the data). Photo sections, sections under 200px tall, sections whose content is hidden by an animation and sections that are themselves a list or grid are left out. On an app screen it is a WARN at most. |
+| R15 | WARN | Text inside `main` starts at more than 4 different left edges at 1440 (edges within 8px count as one). Counted: blocks of text; left out: centred and right-aligned text, code, tables, forms, figures, nav, controls, and one-line bits under 40 characters (labels, dates, prices). A list or grid of like items counts once, at its leftmost text edge. |
 | R16 | WARN | The headline (`h1`) runs to more than 4 lines at 390px or more than 3 at 1440px. |
 | R17 | WARN | A header that stays at the top (fixed or sticky) covers what in-page links bring into view (a real click on up to three links; the target's first line lands under the header), or Shift+Tab leaves the focused control under it. `scroll-padding-top` on `html` (or `scroll-margin-top` on the targets) fixes both. |
+| R18 | FAIL | Needs `--compare <before shots folder>`. A CSS or JS file kept its address while its content changed since the before run (same address, different sha256), and its old copy came with headers that let a browser keep it without asking the server (a Last-Modified and no Cache-Control, a `max-age`, or an Expires): browsers that loaded the page before keep the old file until a hard reload. Not reported when the old copy came with `Cache-Control: no-cache`, `no-store` or `max-age=0` (browsers ask first); for a local folder, which dk serves itself, it is a note. |
+| R19 | WARN | The page's own CSS or JS (same site; CDN libraries pinned by version, `vendor/` folders and font CSS are left out) has no Cache-Control, a Last-Modified or Expires, and an address that will not change when the file does: no content hash or timestamp in its file name, folders or query (`app.3f9a1c2b.js`, `index-B_x3k-Qa.js`, `?v=3f9a1c2b`, `?v=1764312345` all count). A version string (`?v=0.11.0`, `?v=1`) does not: it changes only when someone bumps it, not on every edit. Browsers then guess how long to keep the file (10% of the time since it last changed). Not checked on local folders. |
+| R20 | FAIL | Text that overlaps other text or a control (button, link, field, label), screen by screen at 1440px, 390px and 360px. Text is measured by where its letters are (Range rects), not by its element's box; each pair is named by the control it sits in. Left out: hidden and fully transparent parts, `aria-hidden`, dialogs, menus and tooltips, a fixed or sticky header over content that scrolls under it (text inside the header still counts), a label over its own field, overlaps of 2px or less, and anything still moving after a second. Lists up to five pairs. |
+| R21 | FAIL | Two or more sibling parts (or parts of one list) with `position: sticky` and no background (transparent, no picture, no frosted glass), outside `header`, `nav`, `thead` and `[role=toolbar]`, that really pile up: the page is scrolled until two are stuck at once, and their boxes overlap. At 1440px and 390px. |
+| R22 | WARN | A word broken in the middle (its letters on two lines), or a heading, link or button whose box is narrower than about 6 characters of its own font ("0" × 6) and whose text wraps or spills. At 1440px, 390px and 360px. Hyphenation (`hyphens: auto`, hyphens and soft hyphens in a word), code, addresses and paths, and scripts written without spaces are left out. |
+
+### Returning visitors, single-page apps and secrets
+
+- **`assets.json`.** Every run saves `<page>/assets.json` beside the screenshots: each CSS and JS file the
+  page loaded, with its address (secrets hidden), a sha256 of its content, and its `Cache-Control`,
+  `ETag`, `Last-Modified` and `Expires` headers. Keep the "before" folder: `--compare` reads it.
+- **`--compare <before shots folder>`** matches pages by folder name, and files by address (path and query
+  on the site's own origin, the whole address elsewhere), and reports R18. The usual pair:
+  `--out .designkaro/shots/before`, change the site, then `--out .designkaro/shots/after --compare
+  .designkaro/shots/before`. The before files are read first, so `--out` may even be the same folder.
+- **`--returning`** opens each page once more and reloads it normally (F5, not a hard reload) in the same
+  browser, and adds a note naming the CSS and JS the browser took from its saved copy without asking the
+  server: what a returning visitor keeps after an update.
+- **Single-page apps:** `--pages '#/,#/queue,#/settings'` (or whole addresses with a `#/route`) opens
+  each route with a fresh load and waits for it to draw. Folders are named by path plus route: `#/queue`
+  → `index-queue`, `/#/post/19` → `index-post-19`. In a local folder, `#/queue` is a route of
+  `index.html` and `app.html#/queue` one of `app.html`. Two pages never share a folder (the second gets
+  `-2`).
+- **A login or a key:** `--cookie name=value` (repeatable) is set for the site's address before the first
+  request; `--header 'Name: value'` (repeatable) goes with every request the page makes, including to
+  other sites such as font hosts, so prefer `--cookie` for a secret. Then the key need not be in the address.
+- **Secrets are hidden:** the values of address parameters named `k`, `key`, `token`, `auth`, `sig`,
+  `signature`, `secret`, `password`, `api_key`, `apikey`, `access_token` and `session`, and the cookie and
+  header values given, show as `•••` (`?k=•••`) in everything `dk shots` prints and saves, even where the
+  page repeats them itself (a console message), and never become part of a folder name. Short plain
+  words (a cookie `theme=dark`) are left as they are.
 
 ## S · The design system
 

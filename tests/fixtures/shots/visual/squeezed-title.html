@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squeezed titles (test fixture)</title>
+<!-- R22: on phones each card's title sits beside three 44px buttons in a column about 30px wide;
+     overflow-wrap stops it overflowing (so R8 stays quiet), and it breaks a syllable per line. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; color: #1c1c1c; background: #fbfaf7; }
+  main { padding: 24px 16px; }
+  h1 { font-size: 32px; line-height: 1.15; margin: 0 0 24px; }
+  .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .card { border-top: 2px solid #1c1c1c; padding: 12px 0; }
+  .row { display: flex; align-items: center; gap: 4px; }
+  .row h2 { flex: 1; min-width: 0; margin: 0; font-size: 18px; line-height: 1.3; overflow-wrap: break-word; }
+  .row button { flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid #1c1c1c; border-radius: 6px; background: #fff; color: #1c1c1c; font: inherit; }
+  .card p { margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Queue</h1>
+  <div class="board">
+    <div class="card">
+      <div class="row"><h2>Today</h2><button aria-label="Edit">e</button><button aria-label="Move">m</button><button aria-label="Delete">d</button></div>
+      <p>Three clips wait for a title.</p>
+    </div>
+    <div class="card">
+      <div class="row"><h2>Scheduled</h2><button aria-label="Edit">e</button><button aria-label="Move">m</button><button aria-label="Delete">d</button></div>
+      <p>Two clips go out tonight.</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

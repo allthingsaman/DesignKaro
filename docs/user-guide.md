@@ -132,6 +132,10 @@ App screens and dashboards work too, with their own rules.
 Claims the old site made up (customer counts, star ratings, reviews, "as seen in" logos) are taken out
 unless you say they are real.
 
+**Seeing the changes:** your browser keeps copies of a site's style and script files. DesignKaro makes
+the site's file addresses change when the files change, so a normal reload shows the new design. Where it
+can't (a hosted platform), it tells you; then press **Ctrl+Shift+R** (Cmd+Shift+R on a Mac) once.
+
 ---
 
 ## Adding your photos later

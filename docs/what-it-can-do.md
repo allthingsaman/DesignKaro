@@ -215,8 +215,9 @@ it. Then it waits for your yes.
   in what order, which hero, menu and footer), so your sites never come out as one template.
 - **22 kinds of site:** what visitors of each kind need, from restaurants to coaching classes to real
   estate.
-- **109 automatic checks:** 92 read the code, 17 run in a real browser. They catch AI defaults, broken
-  basics, contrast, phones, motion safety and careless copy.
+- **114 automatic checks:** 92 read the code, 22 run in a real browser. They catch AI defaults, broken
+  basics, contrast, phones, overlapping text, motion safety and careless copy, and whether people who
+  visited before will get your new files.
 - **Guides** for type, colour, dark mode, photos, words, buttons and forms, menus and dialogs, phones,
   dashboards, charts, brands, launch details (share pictures, icons, page descriptions) and every
   common programming stack.

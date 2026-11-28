@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A long list (test fixture)</title>
+<!-- R13 stays quiet: a list of ten boxed rows crosses the bottom of the first screen (a row shows
+     36px at 1440 × 900 and 60px at 390 × 844). A list running past the fold is normal. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; color: #1c1c1c; background: #fbfaf7; }
+  .top { height: 72px; display: flex; align-items: center; padding: 0 24px; border-bottom: 1px solid #c8c8c8; font-weight: 700; }
+  main { max-width: 720px; margin: 0 auto; padding: 0 24px 48px; }
+  h1 { font-size: 40px; line-height: 64px; height: 64px; margin: 24px 0 0; }
+  .lead { height: 108px; margin: 16px 0 20px; }
+  .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .row { min-height: 72px; height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
+    background: #fff; border: 1px solid #c8c8c8; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="top">Queue</div>
+<main>
+  <h1>Waiting clips</h1>
+  <p class="lead">Ten clips are ready to post. They go out in this order.</p>
+  <ul class="rows">
+    <li class="row"><span>Interview, part one</span><span>9:00</span></li>
+    <li class="row"><span>Interview, part two</span><span>11:00</span></li>
+    <li class="row"><span>Stream highlight</span><span>13:00</span></li>
+    <li class="row"><span>Behind the scenes</span><span>15:00</span></li>
+    <li class="row"><span>Question of the week</span><span>17:00</span></li>
+    <li class="row"><span>Stream highlight two</span><span>19:00</span></li>
+    <li class="row"><span>Round-up</span><span>21:00</span></li>
+    <li class="row"><span>Teaser</span><span>22:00</span></li>
+    <li class="row"><span>Late show clip</span><span>23:00</span></li>
+    <li class="row"><span>Tomorrow's preview</span><span>23:30</span></li>
+  </ul>
+</main>
+</body>
+</html>
