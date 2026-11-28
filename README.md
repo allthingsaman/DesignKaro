@@ -18,6 +18,36 @@ it looks just right.
 > type for each situation, which look and motion level fits, and what you can do for free without
 > Claude. New to all this? Start with the [user guide](docs/user-guide.md).
 
+## See it
+
+**A typical AI-made page, and the same page after DesignKaro.** Same business, same order form, same
+data sent. The purple gradient, the slogan and the made-up numbers are gone. The first screen now says
+what the business is, where it is, and when it roasts.
+
+| Before: a typical AI-made page | After DesignKaro |
+|---|---|
+| ![Before: a purple gradient, a gradient headline saying Elevate Your Coffee Experience, two equal buttons](docs/images/redesign-before.webp) | ![After: warm paper, a headline saying where and when the coffee is roasted, roast days, delivery and shipping set as facts beside it](docs/images/redesign-after.webp) |
+
+**Sites made with DesignKaro while testing it** (all fictional businesses):
+
+| A writer's site (quiet, editorial) | A developer tool (dark, technical) |
+|---|---|
+| ![A writer's site: a large serif headline, a reading-first page and a newsletter band](docs/images/writer.webp) | ![A developer tool's page: install commands and a real sample of the tool's output instead of an illustration](docs/images/devtool.webp) |
+
+| A film festival (cinematic: the programme plays as you scroll) |
+|---|
+| ![A film festival site: the dates set huge on a dark page, the speakers in a row beneath](docs/images/conference.webp) |
+
+**Any language:** the same AI-made page, served by a Python Flask app and redesigned inside its own
+Jinja templates. Every route and form field stayed the same.
+
+| Flask app, before | Same Flask app, after |
+|---|---|
+| ![The Flask café page before: a purple gradient and a centred slogan](docs/images/flask-before.webp) | ![The Flask café page after: parchment paper, the price list and the order form on the first screen](docs/images/flask-after.webp) |
+
+👉 **[Everything it can do](docs/what-it-can-do.md):** real, well-known websites of each kind it can make
+(cinematic, classy, product, bold), and what it can't do.
+
 ## What it does
 
 **New website.** You describe the business ("a family bakery in Pune, warm and homely, people should
@@ -40,9 +70,6 @@ as Flutter, Jetpack Compose, SwiftUI or Android colours and sizes.
 
 **App screens too:** dashboards, admin panels and tools get their own rules (tables, charts, loading
 and empty states), not a landing page squeezed into an app.
-
-👉 **[What DesignKaro can do](docs/what-it-can-do.md):** the full picture, with real websites of each kind
-it can make, and what it can't.
 
 ## Why the sites don't look AI-made
 
