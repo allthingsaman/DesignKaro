@@ -259,3 +259,23 @@ test('the font links dk init prints pass dk check F6 (four weights and styles at
   }
   assert.deepEqual(over, [], `looks whose own font link trips F6: ${over.join(', ')}`);
 });
+
+test('dk init inside a Flask or Django static folder prints the framework\'s static links', async () => {
+  const { servedStatic } = await import('../scripts/lib/init.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'dk-init-fw-'));
+  try {
+    const { mkdirSync } = await import('node:fs');
+    mkdirSync(join(dir, 'flask', 'templates'), { recursive: true });
+    mkdirSync(join(dir, 'flask', 'static', 'css'), { recursive: true });
+    writeFileSync(join(dir, 'flask', 'app.py'), '');
+    assert.deepEqual(servedStatic(join(dir, 'flask', 'static', 'css')), { kind: 'flask', appRoot: join(dir, 'flask'), inStatic: 'css' });
+    mkdirSync(join(dir, 'dj', 'shop', 'static', 'css'), { recursive: true });
+    writeFileSync(join(dir, 'dj', 'manage.py'), '');
+    assert.equal(servedStatic(join(dir, 'dj', 'shop', 'static', 'css')).kind, 'django');
+    mkdirSync(join(dir, 'plain', 'public', 'css'), { recursive: true });
+    assert.equal(servedStatic(join(dir, 'plain', 'public', 'css')), null, 'a plain public/ folder keeps relative links');
+    const r = spawnSync(process.execPath, [new URL('../scripts/dk.mjs', import.meta.url).pathname, 'init', '--look', 'clay', '--out', join(dir, 'flask', 'static', 'css'), '--no-history'], { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1' } });
+    assert.match(r.stdout, /href="\{\{ url_for\('static', filename='css\/tokens\.css'\) \}\}"/);
+    assert.match(r.stdout, /templates\/base\.html/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

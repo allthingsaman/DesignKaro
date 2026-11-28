@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Our coffees · Kaapi Works{% endblock %}
+{% block description %}Baba Budangiri Estate, Monsoon Malabar and House Blend: 250 g bags from ₹420, roasted in Chikmagalur and sent whole or ground across India.{% endblock %}
+{% block canonical %}{{ url_for('menu', _external=True) }}{% endblock %}
+
+{% block content %}
+  <div class="container menu-page">
+    <div class="menu-page__main">
+      <h1>Our coffees</h1>
+      <p class="lede">Three coffees, each in a 250 g bag, roasted on {{ hours.roast_days | join(' and ') }}.</p>
+
+      <section id="coffees" aria-label="Coffees and prices">
+        {% include "partials/coffee_grid.html" %}
+      </section>
+    </div>
+
+    <div class="menu-page__side">
+      <section class="menu-page__grinds" aria-labelledby="grinds-title">
+        <h2 id="grinds-title">Whole or ground</h2>
+        <p>Choose the grind for any coffee when you order: {% for grind in grinds %}{{ grind.label | lower }}{% if loop.revindex == 2 %} or {% elif not loop.last %}, {% endif %}{% endfor %}.</p>
+        <p>We send it across India in {{ hours.shipping_days }} days, free above ₹{{ "{:,}".format(hours.free_shipping_above) }}.</p>
+      </section>
+
+      <figure class="menu-page__photo" data-slot="Photo of the roaster at work, or beans on the cooling tray (3:2)"></figure>
+    </div>
+  </div>
+{% endblock %}

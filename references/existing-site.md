@@ -26,6 +26,9 @@ invent a second button, card or heading style that already exists.
 
 - **A way back first:** if the site is not in git (or has uncommitted changes the user cares about),
   copy it to `.designkaro/before/` before changing anything, and say so.
+- **A short brief from what you find:** write `.designkaro/brief.md` (what the business is, who visits,
+  the one main action, the facts the site holds) from the site itself and the user's words. The review
+  (`review.md`) needs it, and it keeps the redesign about this business.
 
 - **Stack:** whatever language it is written in (`stacks.md` § Recognise the stack: `package.json`,
   `manage.py`, `Gemfile`, `composer.json`, `pom.xml`, `*.csproj`, `go.mod`, `mix.exs`, `theme.liquid`,

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Our Coffees | Kaapi Works{% endblock %}
+
+{% block content %}
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-blob blob-1"></div>
+    <div class="hero-blob blob-2"></div>
+    <div class="container hero-content fade-up">
+      <span class="hero-badge">✨ Freshly Roasted in Chikmagalur</span>
+      <h1 class="hero-title">Explore Our <span class="gradient-text">Premium Coffees</span></h1>
+      <p class="hero-subtitle">Unlock a world of flavor with our carefully curated selection.</p>
+      <div class="hero-buttons">
+        <a href="{{ url_for('index') }}#order" class="btn btn-primary btn-lg">Get Started →</a>
+        <a href="#coffees" class="btn btn-secondary btn-lg">Learn More</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Coffees -->
+  <section class="coffees" id="coffees">
+    <div class="container">
+      {% include "partials/coffee_grid.html" %}
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="container cta-content fade-up">
+      <h2>Ready to Elevate Your Mornings?</h2>
+      <p>Join thousands of coffee lovers who've made the switch to freshly roasted specialty coffee.</p>
+      <a href="{{ url_for('index') }}#order" class="btn btn-white btn-lg">Order Now</a>
+    </div>
+  </section>
+{% endblock %}

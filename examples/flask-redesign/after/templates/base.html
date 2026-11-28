@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% block head %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Kaapi Works · coffee roasted in Chikmagalur{% endblock %}</title>
+  <meta name="description" content="{% block description %}Three coffees roasted on Tuesdays and Fridays in Chikmagalur, Karnataka, and sent across India in 3–5 days. Order online.{% endblock %}">
+  <link rel="canonical" href="{% block canonical %}{{ url_for('index', _external=True) }}{% endblock %}">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ self.description() }}">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{{ url_for('static', filename='share.png', _external=True) }}">
+  <meta property="og:image:alt" content="Kaapi Works: coffee roasted in Chikmagalur, Karnataka, with the price list and the order form">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ url_for('static', filename='favicon-32.png') }}" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+  <meta name="theme-color" content="#f3eada">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Hanken+Grotesk:wght@400..600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+  {% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+
+  {% block header %}
+  {% include "partials/nav.html" %}
+  {% endblock %}
+
+  <main id="main">
+  {% block content %}{% endblock %}
+  </main>
+
+  {% block footer %}
+  <footer class="colophon">
+    <div class="container colophon__inner">
+      <p><span translate="no">Kaapi Works</span> roasts coffee in Chikmagalur, Karnataka, and sends it across India.</p>
+      <p>Questions about an order: <a href="mailto:{{ hours.email }}">{{ hours.email }}</a></p>
+    </div>
+  </footer>
+  {% endblock %}
+</body>
+</html>

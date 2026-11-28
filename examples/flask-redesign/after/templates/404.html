@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found · Kaapi Works{% endblock %}
+{% block description %}This page does not exist. The coffees and the order form are on the Kaapi Works home page.{% endblock %}
+
+{% block content %}
+  <div class="container not-found">
+    <h1>Page not found</h1>
+    <p class="lede">There is nothing at this address. The coffees and the order form are on the <a href="{{ url_for('index') }}">home page</a>, and every coffee is on <a href="{{ url_for('menu') }}">our coffees</a>.</p>
+  </div>
+{% endblock %}

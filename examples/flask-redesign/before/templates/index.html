@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-blob blob-1"></div>
+    <div class="hero-blob blob-2"></div>
+    <div class="container hero-content fade-up">
+      <span class="hero-badge">✨ Freshly Roasted in Chikmagalur</span>
+      <h1 class="hero-title">Elevate Your <span class="gradient-text">Coffee Experience</span></h1>
+      <p class="hero-subtitle">Discover the rich, bold flavors of handcrafted specialty coffee — sourced from the lush hills of Karnataka and roasted to perfection. Experience coffee like never before!</p>
+      <div class="hero-buttons">
+        <a href="#order" class="btn btn-primary btn-lg">Get Started →</a>
+        <a href="#coffees" class="btn btn-secondary btn-lg">Learn More</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Logo Strip -->
+  <section class="logo-strip">
+    <div class="container">
+      <p class="logo-strip-title">TRUSTED BY COFFEE LOVERS AT</p>
+      <div class="logos fade-up">
+        <span class="logo-item">BrewDaily</span>
+        <span class="logo-item">The Bean Journal</span>
+        <span class="logo-item">CaféCulture</span>
+        <span class="logo-item">Roast Magazine</span>
+        <span class="logo-item">UrbanSip</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-header fade-up">
+        <span class="section-eyebrow">WHY CHOOSE US</span>
+        <h2 class="section-title">Why Coffee Lovers Choose Kaapi Works</h2>
+        <p class="section-subtitle">We're on a mission to revolutionize the way India experiences coffee — one cup at a time.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card glass fade-up">
+          <div class="feature-icon">🔥</div>
+          <h3>Freshly Roasted</h3>
+          <p>Every batch is small-roasted on {{ hours.roast_days | join(' and ') }}, so your beans arrive at peak freshness.</p>
+        </div>
+        <div class="feature-card glass fade-up">
+          <div class="feature-icon">🌱</div>
+          <h3>Ethically Sourced</h3>
+          <p>We partner with the finest estates of Chikmagalur to bring you seamless farm-to-cup quality.</p>
+        </div>
+        <div class="feature-card glass fade-up">
+          <div class="feature-icon">🚚</div>
+          <h3>Fast Delivery</h3>
+          <p>Shipping across India in {{ hours.shipping_days }} days. Free shipping on all orders above ₹{{ "{:,}".format(hours.free_shipping_above) }}!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="container stats-grid">
+      <div class="stat fade-up">
+        <h3 class="stat-number">10,000+</h3>
+        <p>Happy Customers</p>
+      </div>
+      <div class="stat fade-up">
+        <h3 class="stat-number">4.9★</h3>
+        <p>Average Rating</p>
+      </div>
+      <div class="stat fade-up">
+        <h3 class="stat-number">50+</h3>
+        <p>Cities Served</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Coffees -->
+  <section class="coffees" id="coffees">
+    <div class="container">
+      <div class="section-header fade-up">
+        <span class="section-eyebrow">OUR COLLECTION</span>
+        <h2 class="section-title">Explore Our Premium Coffees</h2>
+        <p class="section-subtitle">Unlock a world of flavor with our carefully curated selection.</p>
+      </div>
+      {% include "partials/coffee_grid.html" %}
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials" id="testimonials">
+    <div class="container">
+      <div class="section-header fade-up">
+        <span class="section-eyebrow">TESTIMONIALS</span>
+        <h2 class="section-title">What Our Customers Say</h2>
+      </div>
+      <div class="testimonial-grid">
+        <div class="testimonial-card glass fade-up">
+          <div class="stars">★★★★★</div>
+          <p>"Absolutely the best coffee I've ever had! The Monsoon Malabar is a total game-changer for my mornings. Highly recommend!"</p>
+          <div class="testimonial-author">
+            <div class="avatar">PS</div>
+            <div>
+              <strong>Priya S.</strong>
+              <span>Bangalore</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card glass fade-up">
+          <div class="stars">★★★★★</div>
+          <p>"Super fresh beans and lightning-fast delivery. Kaapi Works has completely transformed my home brewing game!"</p>
+          <div class="testimonial-author">
+            <div class="avatar">RM</div>
+            <div>
+              <strong>Rahul M.</strong>
+              <span>Mumbai</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order Form -->
+  <section class="order" id="order">
+    <div class="container">
+      <div class="section-header fade-up">
+        <span class="section-eyebrow">ORDER NOW</span>
+        <h2 class="section-title">Place Your Order</h2>
+        <p class="section-subtitle">Fill in the form below and we'll get your coffee roasted and shipped!</p>
+        {% if thanks %}
+        <p class="section-subtitle" role="status">Thank you, {{ thanks.name }}! We got your order for {{ thanks.quantity }} × {{ thanks.coffee }}.</p>
+        {% endif %}
+      </div>
+      <form class="order-form glass fade-up" id="orderForm" action="/api/order" method="POST">
+        <div class="form-row">
+          <div class="form-group">
+            <input type="text" id="name" name="name" placeholder="Full Name" required>
+          </div>
+          <div class="form-group">
+            <input type="email" id="email" name="email" placeholder="Email Address" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <input type="tel" id="phone" name="phone" placeholder="Phone Number" required>
+            <small class="error-message" id="phoneError"></small>
+          </div>
+          <div class="form-group">
+            <select id="coffee" name="coffee" required>
+              <option value="">Select Coffee</option>
+              {% for coffee in coffees %}
+              <option value="{{ coffee.slug }}">{{ coffee.name }} - ₹{{ coffee.price }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <input type="number" id="quantity" name="quantity" min="1" max="20" value="1" placeholder="Quantity" required>
+          </div>
+          <div class="form-group">
+            <select id="grind" name="grind" required>
+              <option value="">Select Grind</option>
+              {% for grind in grinds %}
+              <option value="{{ grind.value }}">{{ grind.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <textarea id="address" name="address" rows="3" placeholder="Shipping Address" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Place Order 🚀</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="container cta-content fade-up">
+      <h2>Ready to Elevate Your Mornings?</h2>
+      <p>Join thousands of coffee lovers who've made the switch to freshly roasted specialty coffee.</p>
+      <a href="#order" class="btn btn-white btn-lg">Order Now</a>
+    </div>
+  </section>
+{% endblock %}

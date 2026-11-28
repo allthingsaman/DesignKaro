@@ -1,0 +1,151 @@
+/* DesignKaro base: the floor, written as CSS. Load after tokens.css and before the site's own styles.
+   Edit freely, but keep the floor: tokens only, focus rings, overflow-x: clip, reduced motion. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: clip;
+  color-scheme: var(--scheme, light);
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  font-weight: var(--weight-body);
+  line-height: var(--leading-body);
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
+input, button, textarea, select { font: inherit; color: inherit; }
+:root { accent-color: var(--accent); caret-color: var(--accent); }
+:where(a, button, [role="button"], input, select, textarea, summary, label) { touch-action: manipulation; }
+:where(dialog, [role="dialog"], [role="menu"]) { overscroll-behavior: contain; }
+p, h1, h2, h3, h4, h5, h6, figure, blockquote, dl, dd { margin: 0; }
+:where(ul, ol)[role="list"] { list-style: none; margin: 0; padding: 0; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-stretch: var(--stretch-display, 100%);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+h1 { font-size: var(--step-5); }
+h2 { font-size: var(--step-4); }
+h3 { font-size: var(--step-2); line-height: var(--leading-tight); }
+h4 { font-size: var(--step-1); line-height: var(--leading-tight); }
+
+p, li, dd, blockquote, figcaption { text-wrap: pretty; }
+/* Reading width for running text. List items used as grid cells are not capped; a text list inside
+   an article gets the measure from its container. */
+:where(p, dd, blockquote) { max-width: var(--measure); }
+strong, b { font-weight: var(--weight-strong); }
+small, figcaption, .caption { font-size: var(--step--1); color: var(--text-2); }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color var(--dur-2) var(--ease-out), text-decoration-color var(--dur-2) var(--ease-out); }
+a:hover { color: var(--accent); }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+::selection { background: var(--accent); color: var(--on-accent); }
+
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { text-align: start; font-weight: var(--weight-strong); }
+th, td { padding: var(--space-s) var(--space-m) var(--space-s) 0; border-bottom: var(--rule) solid var(--line); vertical-align: top; }
+
+hr { border: 0; border-top: var(--rule) solid var(--line); margin: 0; }
+
+/* Layout helpers */
+.container { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; }
+.measure { max-width: var(--measure); }
+/* Sections sit var(--section) apart: half above, half below. A band or surface keeps more inside. */
+.section { padding-block: calc(var(--section) / 2); }
+:where(.section.band, .section.surface) { padding-block: calc(var(--section) * 0.75); }
+.band { background: var(--band); color: var(--on-band); }
+.surface { background: var(--bg-2); }
+
+/* The way past the navigation for keyboard users */
+.skip-link {
+  position: absolute; left: var(--space-m); top: var(--space-m); z-index: var(--z-toast);
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  padding: var(--space-xs) var(--space-m); background: var(--text); color: var(--bg);
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible { transform: none; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Buttons: one main style, one quiet style. 44px tall at least. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+  min-height: 2.75rem; padding: var(--space-s) var(--space-l);
+  border: var(--rule) solid transparent; border-radius: var(--radius-1);
+  background: var(--accent); color: var(--on-accent);
+  font-family: var(--font-ui); font-weight: var(--weight-strong); font-size: var(--step-0); line-height: 1.2;
+  text-decoration: none; cursor: pointer;
+  /* no transform here: the 1px press needs no easing, and GSAP may move a button (a transition fights it) */
+  transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out);
+}
+.btn:hover { background: color-mix(in oklch, var(--accent), var(--text) 18%); color: var(--on-accent); }
+.btn:active { transform: translateY(1px); }
+.btn--quiet { background: transparent; color: var(--text); border-color: var(--line-2); }
+.btn--quiet:hover { background: var(--bg-2); color: var(--text); }
+.btn:disabled, .btn[aria-disabled="true"], .btn[data-slot] {
+  background: var(--bg-3); color: var(--text-3); border-color: var(--line); cursor: not-allowed; transform: none;
+}
+
+/* A slot is a marked place for material the owner has not given yet; `dk slots` lists them all.
+   Picture slot (a box with its label):
+     <figure data-slot="Photo of the dining room, 4:5" style="aspect-ratio: 4 / 5"></figure>
+     Put the real <img> inside and the label disappears.
+   Inline slot (a missing link, date or fact inside text: dashed underline, the label on hover):
+     <a data-slot="web address of this piece on Scroll" title="To add: web address">Who owns the Kaveri</a>
+     <span data-slot="price of the large cake">₹ —</span>
+   Form slot (where a form sends its data is not known yet; the form looks normal):
+     <form data-slot="form service for the newsletter sign-up" action="">…</form> */
+:where([data-slot]:not(a, span, time, abbr, form, button, label, td, th)) {
+  position: relative; display: grid; place-items: center; min-height: 8rem; padding: var(--space-l);
+  background: var(--bg-2); border: var(--rule) dashed var(--line-2); color: var(--text-2);
+  font-family: var(--font-ui); font-size: var(--step--1); text-align: center;
+}
+:where([data-slot]:not(a, span, time, abbr, form, button, label, td, th))::after { content: attr(data-slot); max-width: 28ch; }
+:where([data-slot]:has(> img, > picture, > video)) { padding: 0; border: 0; background: none; }
+:where([data-slot]:has(> img, > picture, > video))::after { content: none; }
+:where([data-slot]) > :where(img, picture, video) { width: 100%; height: 100%; object-fit: cover; }
+:where(a, span, time, abbr, td, th)[data-slot] {
+  text-decoration: underline dashed; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; cursor: help;
+}
+
+/* Entrance reveals exist only when the script adds .motion to <html> (it does not under reduced motion),
+   so the page is complete without JavaScript and when motion is turned off. */
+.motion [data-reveal] { opacity: 0; transform: translateY(0.75rem); }
+.motion [data-reveal].is-in {
+  opacity: 1; transform: none;
+  transition: opacity var(--dur-4) var(--ease-out), transform var(--dur-4) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+
+/* Motion off: CSS animation and transitions end at once. (Script-driven motion must check this itself.) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important; scroll-behavior: auto !important;
+  }
+}

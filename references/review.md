@@ -22,6 +22,8 @@ reviewer.
   purpose; every section has mass (no narrow column alone on a wide canvas: give it a picture, a wider
   body or a statement, never more words). A section head reads as a head (about 40px at 1440).
 - Each fact said once, where it does work: not the price in the hero, every card, the FAQ and the footer.
+  The allowed repeats: the first screen's one hard fact may come again in its full table, and the
+  practical facts (hours, address, phone) again in the footer.
 
 **Type and text**
 - A heading is one weight, one style, one colour; an italic display only when the look declares it.
@@ -63,6 +65,9 @@ reviewer.
 >
 > Brief: [paste .designkaro/brief.md]
 > Screenshots: [list the desktop, phone, reduced-motion and no-JavaScript screenshots of each page]
+>
+> Boxes with a dashed outline or a [bracketed note] are deliberate slots for material the owner has not
+> sent yet (a photo, a link, a fact). Judge the layout around them; do not list them as defects.
 >
 > Judge it as a visitor and as a designer. Answer in this order, briefly:
 >

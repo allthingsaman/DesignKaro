@@ -102,7 +102,8 @@ function targetsFrom(input, pagesOpt) {
       project: process.cwd(),
       pages: list.map((u) => {
         const url = new URL(u);
-        return { label: u, name: pageName(`${url.hostname}${url.pathname === '/' ? '' : url.pathname}`), url: u };
+        // named by path, like local files: / -> index, /menu -> menu (existing-site.md § 6 pairs them by name)
+        return { label: u, name: pageName(url.pathname === '/' ? 'index' : url.pathname + url.search), url: u };
       }),
     };
   }
@@ -230,7 +231,9 @@ async function sharePicture(page, file, pageUrl, isLocal) {
       h1: (document.querySelector('h1')?.innerText || '').replace(/\s+/g, ' ').trim(),
     };
   });
-  const imageUrl = isLocal ? 'https://YOUR-DOMAIN/share.png' : new URL('/share.png', pageUrl).href;
+  // A local dev server's address is never the public one: the domain stays a slot until the owner gives it.
+  const devHost = !isLocal && /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(new URL(pageUrl).hostname);
+  const imageUrl = isLocal || devHost ? 'https://YOUR-DOMAIN/share.png' : new URL('/share.png', pageUrl).href;
   const tags = [];
   if (!meta.og.title && meta.title) tags.push(`<meta property="og:title" content="${esc(meta.title)}">`);
   if (!meta.og.description && meta.description) tags.push(`<meta property="og:description" content="${esc(meta.description)}">`);
@@ -586,7 +589,7 @@ function print(results, total, browserName) {
       out.push(`  ${r.target.label}: ${shown(r.share.path)}`);
       if (r.share.existing) out.push(c.dim(`    the page already has og:image (${r.share.existing}); use share.png only to replace it`));
       if (r.share.tags.length) {
-        out.push(c.dim(`    copy share.png next to the page${r.target.file ? ', put your domain in the address' : ''} and add to <head>:`));
+        out.push(c.dim(`    copy share.png to where the site serves its files (next to the page on a static site; static/ in Flask and Django, public/ in Rails and Laravel), use its address on the real domain, and add to <head>:`));
         for (const t of r.share.tags) out.push(`    ${t}`);
       } else out.push(c.dim('    the page has every share tag already'));
     }

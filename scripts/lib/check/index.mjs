@@ -63,7 +63,12 @@ function readSource(abs) {
 }
 
 const SITE_MARKERS = ['index.html', 'index.htm', 'package.json', '.designkaro', 'manage.py', 'pyproject.toml', 'Gemfile', 'composer.json',
-  'pom.xml', 'build.gradle', 'build.gradle.kts', 'go.mod', 'mix.exs', 'Program.cs', 'config.ru', 'artisan'];
+  'pom.xml', 'build.gradle', 'build.gradle.kts', 'go.mod', 'mix.exs', 'Program.cs', 'config.ru', 'artisan',
+  'app.py', 'wsgi.py', 'asgi.py', 'requirements.txt', 'Pipfile', 'setup.py', 'Cargo.toml', 'hugo.toml', '_config.yml'];
+// An app folder holding its templates and its static files is one site, whatever its markers (Flask,
+// Express with views/, Spring's resources/): templates/index.html must not split it in two.
+const APP_PAIRS = [['templates', 'static'], ['templates', 'public'], ['views', 'public'], ['views', 'static']];
+const isAppFolder = (d) => APP_PAIRS.some(([t, s]) => existsSync(join(d, t)) && existsSync(join(d, s)));
 
 // Folders of generated or third-party files in other stacks (Python, Java, .NET, PHP, Elixir, Rails).
 const GENERATED = new Set(['.venv', 'venv', '__pycache__', 'site-packages', 'staticfiles', '.tox', '.mypy_cache', '.pytest_cache',
@@ -80,7 +85,7 @@ export function skipGenerated(name, full) {
 // The highest folder between the file and the path given that looks like a site root.
 function siteRootFor(file, argRoot, cache) {
   const marked = (d) => {
-    if (!cache.has(d)) cache.set(d, SITE_MARKERS.some((m) => existsSync(join(d, m))));
+    if (!cache.has(d)) cache.set(d, SITE_MARKERS.some((m) => existsSync(join(d, m))) || isAppFolder(d));
     return cache.get(d);
   };
   let dir = dirname(file);

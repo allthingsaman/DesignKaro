@@ -1,0 +1,265 @@
+/* Kaapi Works: the site's own styles.
+   Loaded after tokens.css (the Vellum look: colours, fonts, sizes, spacing) and base.css (the floor).
+   Every value comes from a token; change colours and fonts in tokens.css. */
+
+html { scroll-padding-top: var(--space-l); }
+
+/* ===== Headings ===== */
+/* Grenze Gotisch (the display face) only for the masthead name, h1 and h2, and never under 30px. */
+h1 { font-size: var(--step-4); }
+h2 { font-size: max(var(--step-3), 1.875rem); }
+h3 { font-family: var(--font-body); font-weight: var(--weight-strong); }
+
+.nowrap { white-space: nowrap; }
+
+.lede {
+  margin-block: var(--space-m) var(--space-xl);
+  font-size: var(--step-1);
+  line-height: var(--leading-tight);
+  color: var(--text-2);
+}
+
+/* ===== Masthead ===== */
+.masthead { padding-block-start: var(--space-l); }
+
+.masthead__name {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+  padding-block: var(--space-2xs) var(--space-s);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--step-4);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.masthead__nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-m);
+  padding-block: var(--space-xs);
+  border-top: 4px double var(--line-2);
+  border-bottom: var(--rule) solid var(--line);
+}
+
+.masthead__links {
+  grid-column: 2;
+  display: flex;
+  gap: var(--space-l);
+}
+
+.masthead__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+}
+
+.masthead__links a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+
+.masthead__action { grid-column: 3; justify-self: end; }
+
+/* ===== Notice (after an order) ===== */
+.notice {
+  max-width: none;
+  margin-block-start: var(--space-l);
+  padding: var(--space-s) var(--space-m);
+  border: var(--rule) solid var(--line-2);
+  border-radius: var(--radius-1);
+  background: var(--bg-2);
+  font-weight: var(--weight-strong);
+}
+
+/* ===== Counter: the coffees and the order form (home) ===== */
+.counter {
+  display: grid;
+  gap: var(--space-2xl) var(--space-3xl);
+  padding-block: var(--space-xl) var(--section);
+}
+
+.counter__terms { margin-block-start: var(--space-m); color: var(--text-2); }
+.counter__more { margin-block-start: var(--space-2xs); }
+.counter__more a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+/* ===== Price list ===== */
+/* The caption names the table for screen readers; the page's heading already names it on screen. */
+.price-list caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.price-list thead th {
+  padding-block: var(--space-xs);
+  border-top: 4px double var(--line-2);
+  border-bottom-color: var(--line-2);
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.price-list tbody th { font-weight: var(--weight-body); padding-block: var(--space-m); }
+.price-list td { padding-block: var(--space-m); }
+.price-list :is(th, td):last-child { padding-inline-end: 0; }
+
+.price-list .num {
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.price-list__name {
+  display: block;
+  font-size: var(--step-1);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+  color: var(--text);
+}
+
+.price-list__note {
+  display: block;
+  max-width: var(--measure);
+  margin-block-start: var(--space-2xs);
+  color: var(--text-2);
+}
+
+.price-list__order {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: var(--weight-strong);
+}
+
+.price-list td { color: var(--text-2); }
+.price-list td.price-list__price {
+  font-size: var(--step-1);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+  color: var(--text);
+}
+
+/* ===== Order form ===== */
+.order {
+  container-type: inline-size;
+  padding: var(--space-xl);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+}
+
+.order h2 { margin-block-end: var(--space-m); }
+
+/* One column in a narrow form; from 24rem the coffee takes a full row and the rest pair up. */
+.order-form {
+  display: grid;
+  gap: var(--space-m) var(--space-l);
+}
+
+@container (min-width: 24rem) {
+  .order-form { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .field--coffee, .field--name, .field--wide { grid-column: 1 / -1; }
+  .field--quantity { grid-column: span 2; }
+  .field--grind { grid-column: span 4; }
+  .field--email, .field--phone { grid-column: span 3; }
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2xs);
+}
+
+
+.field label {
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.field :is(input, select, textarea) {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-xs) var(--space-s);
+  border: var(--rule) solid var(--line-2);
+  border-radius: var(--radius-1);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.field textarea { min-height: 5rem; resize: vertical; }
+
+.field input.invalid,
+.field [aria-invalid="true"] { border-color: var(--error); }
+
+/* The hint line under a field; an error replaces the hint in the same line, so the form does not jump. */
+.field__msg {
+  min-height: 1lh;
+  font-size: var(--step--1);
+  color: var(--text-2);
+}
+.field__msg.is-error { color: var(--error); font-weight: 500; }
+
+.order-form__total { font-weight: var(--weight-strong); color: var(--text); }
+.order-form__total:empty { display: none; }
+
+.order-form__send { width: 100%; }
+
+/* ===== Coffees page ===== */
+.menu-page {
+  display: grid;
+  gap: var(--space-2xl) var(--space-3xl);
+  padding-block: var(--space-2xl) var(--section);
+}
+
+.menu-page__photo {
+  margin: 0;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-2);
+}
+
+.menu-page__side { display: grid; gap: var(--space-2xl); }
+.menu-page__grinds { display: grid; gap: var(--space-m); justify-items: start; }
+.menu-page__grinds h2 { margin-block-end: var(--space-2xs); }
+
+/* ===== Not found ===== */
+.not-found { padding-block: var(--section); }
+
+/* ===== Colophon (footer) ===== */
+.colophon {
+  padding-block: var(--space-xl) var(--space-2xl);
+  border-top: var(--rule) solid var(--line-2);
+  color: var(--text-2);
+}
+
+.colophon__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-s) var(--space-xl);
+}
+
+/* ===== Wider screens ===== */
+@media (min-width: 64rem) {
+  .counter { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+
+  .menu-page { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+}
+
+/* ===== Phones ===== */
+@media (max-width: 40rem) {
+  .masthead__nav { grid-template-columns: 1fr auto; }
+  .masthead__links { grid-column: 1; gap: var(--space-m); }
+  .masthead__action { grid-column: 2; }
+  .order { padding: var(--space-l) var(--gutter); margin-inline: calc(var(--gutter) * -1); border-radius: 0; }
+}

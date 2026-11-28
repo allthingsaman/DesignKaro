@@ -19,7 +19,8 @@ know how DesignKaro decides.
 
 **Sample sites** made with DesignKaro while testing it are in [../examples/](../examples/): a writer's
 site, a developer tool's page, a cinematic conference site, and a before/after redesign of a typical
-AI-made page, plus a lab where every GSAP animation recipe is tested. All are fictional.
+AI-made page, the same page as a Python Flask app redesigned in its own Jinja templates, and a lab where
+every GSAP animation recipe is tested. All are fictional.
 
 Also in the repository root: [README.md](../README.md) (overview), [CHANGELOG.md](../CHANGELOG.md)
 (what's new), [CREDITS.md](../CREDITS.md) (what inspired it) and [LICENSE](../LICENSE).

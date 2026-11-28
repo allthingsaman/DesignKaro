@@ -1,0 +1,15 @@
+<nav class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="#" class="logo">☕ Kaapi<span>Works</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="{{ url_for('index') }}#features">Features</a></li>
+        <li><a href="{{ url_for('menu') }}">Our Coffees</a></li>
+        <li><a href="{{ url_for('index') }}#testimonials">Testimonials</a></li>
+        <li><a href="{{ url_for('index') }}#order">Order</a></li>
+      </ul>
+      <a href="{{ url_for('index') }}#order" class="btn btn-primary nav-cta">Get Started</a>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>

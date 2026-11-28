@@ -31,6 +31,11 @@ things up.
   GreenSock's own gsap-skills included under MIT.
 - **Existing sites:** protected contracts (forms, URLs, analytics hooks, test selectors, SEO, legal copy),
   the riskiest change and the way back in every plan, Improve moves one step at most.
+- **Proved on a Python app:** `examples/flask-redesign`, an AI-made page served by Flask, redesigned in its
+  own Jinja templates (42 FAIL · 110 WARN → 0, form fields identical). What it found is fixed: an app with
+  `templates/` beside `static/` is checked as one site, A10 judges a layout's `<head>`, `dk init` prints the
+  framework's own static links (`url_for`, `{% static %}`, `asset()`), screenshot folders of a running app
+  are named by path, share-image advice for frameworks and dev servers.
 - **Fixes:** buttons no longer transition `transform` (it fought GSAP); the conference example's pinned
   section no longer traps slow scrolling at its end.
 

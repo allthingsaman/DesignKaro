@@ -47,6 +47,19 @@ know what a template prints: on a server-rendered stack the screenshots and the 
 | `pubspec.yaml` · `*.xcodeproj` + `.swift` · Compose in `build.gradle` · `app.json` with expo | Flutter · SwiftUI · Compose · React Native |
 | only a URL, or only a built `dist/` folder | a site you cannot edit: last section |
 
+## Templates: what to point the tools at
+
+- **`dk check` the app folder,** not `templates/` alone: an app folder with `templates/` beside `static/`
+  (or `views/` beside `public/`) is read as one site, so the pages get their stylesheets.
+- **`dk shots` the running app** (`http://127.0.0.1:5000`, `--pages /,/menu`): only the rendered page shows
+  what a visitor sees; the screenshot folders are named by path (`index`, `menu`).
+- **What reading templates cannot see:** a loop renders one item (count-based checks see less); the h1
+  and text of a page that extends a layout are judged in the page, its `<head>` (A10) in the layout; a
+  nav kept in an include is not counted for the skip link (A8), nor a heading jump across files (A5).
+  The browser checks on the running app cover these.
+- **`dk init --out <app>/static/css`** prints the framework's own link form (`url_for`, `{% static %}`,
+  `asset()`) for the base template.
+
 ## dk tokens: the formats
 
 `node <skill-dir>/scripts/dk.mjs tokens <look | path/to/tokens.css> --format <format> [--out <file>] [--both]`
@@ -178,7 +191,10 @@ header and footer as includes or macros · Flask: `url_for('static', filename='c
 `app.mount("/static", StaticFiles(directory="static"), name="static")`,
 `Jinja2Templates(directory="templates")` and `url_for('static', path='css/tokens.css')` (`path`, not
 `filename`) · run `flask --app app run --debug` (http://127.0.0.1:5000) or `fastapi dev main.py`
-(http://127.0.0.1:8000).
+(http://127.0.0.1:8000) · the current-page marker from `request.endpoint`
+(`aria-current="page" if request.endpoint == 'menu'`); a page's title and description as `{% block %}`s
+in `base.html` (`{{ self.title() }}` reuses one in og:title) · a 404 page in the look needs a small
+`@app.errorhandler(404)` in Python: name it in the plan, since it touches their wiring.
 
 **Streamlit** · no templates or stylesheets of your own: the theme lives in `.streamlit/config.toml`
 `[theme]`: `primaryColor` = accent, `backgroundColor` = bg, `secondaryBackgroundColor` = bg-2, `textColor`

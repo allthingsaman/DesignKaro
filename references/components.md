@@ -34,7 +34,9 @@ reader. Build from `base.css` (`.btn`, `.btn--quiet`, `:focus-visible`, `[data-s
 - Validate on submit and on leaving a field, never on every keystroke; messages under the field, linked
   with `aria-describedby`; move focus to the first error.
 - A form with no backend yet: `<form data-slot="form service for the booking requests" action="">`
-  (it looks normal; `dk slots` lists it), a note at hand-over, never a fake success message.
+  (it looks normal; `dk slots` lists it), a note at hand-over, never a fake success message. If a
+  visitor submits it anyway, the script checks the fields as usual, then says plainly that online
+  requests are not connected yet and gives the phone number or email to use instead.
 
 ## Navigation menu (phones)
 

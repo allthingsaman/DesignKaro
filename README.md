@@ -160,7 +160,7 @@ Claude runs these for you; you can run them too (`node ~/.claude/skills/designka
 - [docs/checks.md](docs/checks.md): every check, in plain words
 - [docs/architecture.md](docs/architecture.md): how DesignKaro is built
 - [docs/what-it-can-do.md](docs/what-it-can-do.md): everything it can do, with real-world examples
-- [examples/](examples/): four sample sites made while testing it, plus a lab of tested animations (all fictional)
+- [examples/](examples/): sample sites made while testing it, including a Python (Flask) redesign, plus a lab of tested animations (all fictional)
 - [CREDITS.md](CREDITS.md): what inspired it
 - Tests: `npm test` (or `node --test "tests/*.test.mjs"`)
 

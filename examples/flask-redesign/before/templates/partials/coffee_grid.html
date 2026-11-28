@@ -1,0 +1,14 @@
+<div class="coffee-grid">
+        {% for coffee in coffees %}
+        <div class="coffee-card glass{% if coffee.featured %} featured{% endif %} fade-up">
+          {% if coffee.featured %}<span class="popular-badge">Most Popular</span>{% endif %}
+          <div class="coffee-emoji">{{ coffee.emoji }}</div>
+          <h3>{{ coffee.name }}</h3>
+          <p class="coffee-desc">{{ coffee.description }}</p>
+          <div class="coffee-footer">
+            <span class="coffee-weight">{{ coffee.weight }}</span>
+            <span class="coffee-price">₹{{ coffee.price }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>

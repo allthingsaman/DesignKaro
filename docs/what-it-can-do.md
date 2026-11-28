@@ -181,6 +181,15 @@ Start Claude Code in your site's folder and say what you want:
 If your site runs in a browser, it takes screenshots of the real thing (`http://localhost:…`). For an app
 (Flutter, Android, iOS), it hands over the colours and sizes in that app's own format.
 
+**Proof: a Python (Flask) site, redesigned in its own templates.** The same AI-made café page, served by
+Flask with Jinja templates. DesignKaro redesigned it inside those templates. Every route, loop and form
+field name stayed the same, and the check went from 42 problems and 110 warnings to 0
+([examples/flask-redesign](../examples/flask-redesign/)).
+
+| Before (Flask, AI-made) | After DesignKaro (same Flask app) |
+|---|---|
+| ![The Flask café page before: purple gradient and a centred slogan](images/flask-before.webp) | ![The Flask café page after: parchment paper, the price list and the order form on the first screen](images/flask-after.webp) |
+
 **What it never breaks:**
 - form field names and where forms send;
 - page addresses and links;

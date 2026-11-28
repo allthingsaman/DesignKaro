@@ -154,6 +154,41 @@ export function siteRootOf(out) {
   return /^(css|styles?|assets|static|public)$/i.test(basename(out)) ? dirname(out) : out;
 }
 
+// Server frameworks serve a static folder under their own helper, so a page's <head> cannot link
+// css/tokens.css by a relative path. Returns { kind, appRoot, inStatic } when out is inside one.
+export function servedStatic(out) {
+  const parts = resolve(out).split(sep);
+  for (let i = parts.length - 1; i > 0; i--) {
+    const name = parts[i];
+    if (!/^(static|public|wwwroot)$/i.test(name)) continue;
+    const appRoot = parts.slice(0, i).join(sep) || sep;
+    const inStatic = parts.slice(i + 1).join('/');
+    const has = (f) => existsSync(join(appRoot, f));
+    const upHas = (f) => has(f) || existsSync(join(dirname(appRoot), f));
+    if (name === 'static' && upHas('manage.py')) return { kind: 'django', appRoot, inStatic };
+    if (name === 'static' && (has('templates') || has('app.py') || has('wsgi.py') || has('__init__.py'))) return { kind: 'flask', appRoot, inStatic };
+    if (name === 'public' && has('artisan')) return { kind: 'laravel', appRoot, inStatic };
+    if (name === 'public' && (has('Gemfile') || has('config.ru'))) return { kind: 'rails', appRoot, inStatic };
+    if (name === 'wwwroot') return { kind: 'dotnet', appRoot, inStatic };
+    return null;
+  }
+  return null;
+}
+const STATIC_LINK = {
+  django: (p) => `{% static '${p}' %}`,
+  flask: (p) => `{{ url_for('static', filename='${p}') }}`,
+  laravel: (p) => `{{ asset('${p}') }}`,
+  rails: (p) => `/${p}`,
+  dotnet: (p) => `~/${p}`,
+};
+const LAYOUT = {
+  django: 'your base template (templates/base.html), after {% load static %}',
+  flask: 'your base template (templates/base.html)',
+  laravel: 'your layout (resources/views/layouts/app.blade.php or the layout component)',
+  rails: 'app/views/layouts/application.html.erb',
+  dotnet: 'the shared layout (Pages/Shared/_Layout.cshtml or Views/Shared/_Layout.cshtml)',
+};
+
 const USAGE = `dk init --look <slug> [--out <folder>] [--both] [--tailwind] [--force]
 
   Writes tokens.css (the look's colours, fonts, sizes, spacing and timing) and base.css (the floor)
@@ -186,11 +221,16 @@ export async function run(argv) {
   }
   const theme = oklchToHex(look.light.bg);
   // Paths as seen from the site's own folder (where its pages are).
-  const root = siteRootOf(out);
-  const rel = (name) => (relative(root, join(out, name)) || name).split(sep).join('/');
-  console.log(`\nPut these in the <head> of every page in ${root} (adjust the paths for pages in sub-folders), in this order:\n`);
+  const served = servedStatic(out);
+  const root = served ? served.appRoot : siteRootOf(out);
+  const rel = served
+    ? (name) => STATIC_LINK[served.kind]([served.inStatic, name].filter(Boolean).join('/'))
+    : (name) => (relative(root, join(out, name)) || name).split(sep).join('/');
+  console.log(served
+    ? `\nPut these in the <head> of ${LAYOUT[served.kind]}, in this order:\n`
+    : `\nPut these in the <head> of every page in ${root} (adjust the paths for pages in sub-folders), in this order:\n`);
   for (const tag of fontLinkTags(look)) console.log(tag);
-  console.log(`<link rel="stylesheet" href="${rel('tokens.css')}">\n<link rel="stylesheet" href="${rel('base.css')}">\n<link rel="stylesheet" href="${rel('site.css')}">`);
+  console.log(`<link rel="stylesheet" href="${rel('tokens.css')}">\n<link rel="stylesheet" href="${rel('base.css')}">\n<link rel="stylesheet" href="${rel('site.css')}">  <!-- the site's own styles, after these -->`);
   console.log(`<meta name="theme-color" content="${theme}">`);
   if (args.tailwind) console.log('\nTailwind v4 (in your main CSS, after @import "tailwindcss"):\n\n' + tailwindTheme(look));
   if (look.fonts.display.family === 'Rozha One' || look.slug === 'saffron') console.log(c.dim('\nThis look sets Hindi (Devanagari) as well as English: write lang="hi" on Hindi passages.'));

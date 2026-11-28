@@ -33,6 +33,10 @@ it look generated.
 - Bilingual headings: the Hindi line and the English line at related sizes (same size, or English one
   step smaller), never squeezed into one line.
 - Hinglish (Hindi words in Latin letters) is set like English.
+- **The rupee sign (₹)** is missing from many display faces (Caprasimo, Grenze Gotisch and others):
+  the browser then draws it in a fallback face that does not match. Look at every price in the
+  screenshots; where the display face lacks it, set the ₹ (or the whole price) in the text face, which
+  usually has it. The same goes for other symbols the site needs (€, ½, →).
 
 ## The scale
 

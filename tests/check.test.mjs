@@ -1,7 +1,8 @@
 // Tests for `dk check` (scripts/lib/check). Run: node --test tests/
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkFiles, checkSources, parseFilter, formatText, run } from '../scripts/lib/check/index.mjs';
@@ -1373,4 +1374,24 @@ describe('S the design system', () => {
   test('S2 not when only the current-page marker changes', async () => {
     await silent('S2', { 'index.html': page(header(' class="active" aria-current="page"')), 'about.html': page(header()) }, { system: 'motion: quiet' });
   });
+});
+
+test('a Flask-style app (templates/ beside static/) is checked as one site, not two', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dk-flask-'));
+  try {
+    mkdirSync(join(dir, 'templates'), { recursive: true });
+    mkdirSync(join(dir, 'static', 'css'), { recursive: true });
+    writeFileSync(join(dir, 'templates', 'base.html'), '<!doctype html><html lang="en"><head><link rel="stylesheet" href="{{ url_for(\'static\', filename=\'css/site.css\') }}"></head><body>{% block content %}{% endblock %}</body></html>');
+    writeFileSync(join(dir, 'templates', 'index.html'), '{% extends "base.html" %}{% block content %}<main><h1>Kaapi</h1><p>Coffee.</p></main>{% endblock %}');
+    writeFileSync(join(dir, 'static', 'css', 'site.css'), 'body { margin: 0; }');
+    const r = (await quietly(() => checkFiles([dir]))).code;
+    assert.equal(r.sites.length, 1, `one site, got roots: ${r.sites.map((s) => s.root).join(', ')}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('A10 judges a template layout\'s <head> even though its h1 and text live in the pages', async () => {
+  const layout = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{% block title %}{% endblock %}</title></head><body>{% include "nav.html" %}{% block content %}{% endblock %}</body></html>';
+  await fires('A10', { 'templates/base.html': layout });
+  const done = layout.replace('</head>', '<meta name="description" content="{% block description %}{% endblock %}"><meta property="og:image" content="https://[domain]/share.png"><meta property="og:image:alt" content="The counter"><link rel="icon" href="/favicon.svg"></head>');
+  await silent('A10', { 'templates/base.html': done });
 });

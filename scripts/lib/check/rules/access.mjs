@@ -182,7 +182,10 @@ function checkMore(site, add) {
     const els = f.doc.elements;
     // only pages that carry their own text: not app shells or local tool screens
     const main = els.find((e) => e.tag === 'main') || els.find((e) => e.tag === 'body');
-    if (!main || textOf(main).replace(/\u2063/g, '').length < 200 || !els.some((e) => e.tag === 'h1')) continue;
+    // a template layout (base.html, application.html.erb, _Layout.cshtml) owns the <head> of every page
+    // that extends it, while the h1 and the text live in those pages: judge the layout's head
+    const layout = f.hasIncludes && els.some((e) => e.tag === 'head');
+    if (!layout && (!main || textOf(main).replace(/\u2063/g, '').length < 200 || !els.some((e) => e.tag === 'h1'))) continue;
     const head = els.find((e) => e.tag === 'head');
     const meta = (k, v) => els.find((e) => e.tag === 'meta' && (e.attrs[k] || '').toLowerCase() === v);
     const missing = [];

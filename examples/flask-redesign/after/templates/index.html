@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% if thanks %}
+  <div class="container">
+    <p class="notice" role="status">Thank you, {{ thanks.name }}. We got your order for {{ thanks.quantity }} × {{ thanks.coffee }}.</p>
+  </div>
+  {% endif %}
+
+  <div class="container counter">
+    <section class="counter__list" id="coffees" aria-labelledby="page-title">
+      <h1 id="page-title">Coffee roasted in Chikmagalur, Karnataka</h1>
+      <p class="lede" id="features">We roast on {{ hours.roast_days | join(' and ') }} and send the beans across India in <span class="nowrap">{{ hours.shipping_days }} days</span>.</p>
+      {% include "partials/coffee_grid.html" %}
+      <p class="counter__terms">Shipping is free above ₹{{ "{:,}".format(hours.free_shipping_above) }}; below that it costs <span data-slot="the shipping charge for orders under ₹1,000">₹ —</span>. Payment: <span data-slot="how customers pay for an order (UPI, card, bank transfer, cash on delivery)">—</span></p>
+      <p class="counter__more"><a href="{{ url_for('menu') }}">More about our coffees and grinds</a></p>
+    </section>
+
+    <section class="order" id="order" aria-labelledby="order-title">
+      <h2 id="order-title">Order coffee</h2>
+      <form class="order-form" id="orderForm" action="/api/order" method="POST">
+        <div class="field field--coffee">
+          <label for="coffee">Coffee</label>
+          <select id="coffee" name="coffee" required>
+            <option value="">Choose a coffee</option>
+            {% for coffee in coffees %}
+            <option value="{{ coffee.slug }}" data-price="{{ coffee.price }}"{% if request.args.get('coffee') == coffee.slug %} selected{% endif %}>{{ coffee.name }}, ₹{{ coffee.price }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field field--quantity">
+          <label for="quantity">Quantity</label>
+          <input type="number" id="quantity" name="quantity" min="1" max="20" value="1" inputmode="numeric" required>
+        </div>
+        <div class="field field--grind">
+          <label for="grind">Grind</label>
+          <select id="grind" name="grind" required>
+            <option value="">Choose a grind</option>
+            {% for grind in grinds %}
+            <option value="{{ grind.value }}">{{ grind.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field field--name">
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" autocomplete="name" required>
+        </div>
+        <div class="field field--email">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" autocomplete="email" spellcheck="false" autocapitalize="off" required>
+        </div>
+        <div class="field field--phone">
+          <label for="phone">Phone number</label>
+          <input type="tel" id="phone" name="phone" autocomplete="tel" aria-describedby="phoneError" required>
+          <small class="field__msg" id="phoneError">10-digit mobile number</small>
+        </div>
+        <div class="field field--wide">
+          <label for="address">Shipping address</label>
+          <textarea id="address" name="address" rows="3" autocomplete="street-address" required></textarea>
+        </div>
+        <output class="field--wide order-form__total" id="orderTotal" for="coffee quantity" aria-live="polite" data-free-above="{{ hours.free_shipping_above }}"></output>
+        <div class="field--wide">
+          <button type="submit" class="btn order-form__send">Place order</button>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

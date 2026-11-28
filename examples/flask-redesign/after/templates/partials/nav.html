@@ -1,0 +1,11 @@
+<header class="masthead">
+    <div class="container">
+      <a class="masthead__name" href="{{ url_for('index') }}" translate="no">Kaapi Works</a>
+      <nav class="masthead__nav" aria-label="Main">
+        <ul role="list" class="masthead__links">
+          <li><a href="{{ url_for('menu') }}"{% if request.endpoint == 'menu' %} aria-current="page"{% endif %}>Our coffees</a></li>
+        </ul>
+        <a href="{{ url_for('index') }}#order" class="btn btn--quiet masthead__action">Order coffee</a>
+      </nav>
+    </div>
+  </header>

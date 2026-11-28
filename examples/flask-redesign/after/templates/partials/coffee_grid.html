@@ -1,0 +1,23 @@
+<table class="price-list">
+        <caption>Coffees and prices</caption>
+        <thead>
+          <tr>
+            <th scope="col">Coffee</th>
+            <th scope="col" class="num">Bag</th>
+            <th scope="col" class="num">Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for coffee in coffees %}
+          <tr id="{{ coffee.slug }}">
+            <th scope="row">
+              <span class="price-list__name">{{ coffee.name }}</span>
+              <span class="price-list__note">{{ coffee.description }}</span>
+              {% if request.endpoint == 'menu' %}<a class="price-list__order" href="{{ url_for('index', coffee=coffee.slug) }}#order">Order {{ coffee.name }}</a>{% endif %}
+            </th>
+            <td class="num">{{ coffee.weight }}</td>
+            <td class="num price-list__price">₹{{ coffee.price }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
