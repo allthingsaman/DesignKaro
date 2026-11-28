@@ -944,13 +944,37 @@ export function pageLib() {
       }
       const items = [...texts.values()];
       for (const it of [...items, ...controls]) it.u = unionOf(it.rects);
+      // Is the lower of the two painted over at (x, y) by something solid on top of it (a card with a fill,
+      // a picture)? Then the two never show together there: a before/after divider, a panel over a panel.
+      const solid = (e) => {
+        const s = cs(e);
+        return op(e) >= 0.95 && (parseColor(s.backgroundColor)[3] >= 0.95 || s.backgroundImage !== 'none' || /^(IMG|VIDEO|CANVAS|PICTURE)$/.test(e.tagName));
+      };
+      const covered = (A, B, x, y) => {
+        const stack = D.elementsFromPoint(x, y);
+        const at = (el) => stack.findIndex((e) => e === el || el.contains(e));
+        const ia = at(A.el); const ib = at(B.el);
+        // one of them is not there to hit: clipped away at this point (clip-path, a divider) unless it only
+        // ignores the pointer (pointer-events: none), in which case it still shows
+        if (ia < 0 || ib < 0) return cs(ia < 0 ? A.el : B.el).pointerEvents !== 'none';
+        // A control covered by anything is the bug itself (a tab under a row of badges): never excused.
+        if (A.shownAs !== A.el || B.shownAs !== B.el || A.el.matches(CONTROL) || B.el.matches(CONTROL)) return false;
+        const [top, low, upEl, lowEl] = ia < ib ? [ia, ib, A.el, B.el] : [ib, ia, B.el, A.el];
+        for (let k = top + 1; k < low; k++) {
+          const e = stack[k];
+          // only the upper text's own panel (a card with a fill around it), stacked over another panel
+          if (e.contains(upEl) && !e.contains(lowEl) && solid(e)) return true;
+        }
+        return false;
+      };
       const hit = (A, B) => {
         if (A.layer !== B.layer || A.shownAs === B.shownAs || !overlaps(A.u, B.u) || A.el.contains(B.el) || B.el.contains(A.el)) return null;
         for (const a of A.rects) {
           for (const b of B.rects) {
-            const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-            const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-            if (w > 2 && h > 2) return { w: Math.round(w), h: Math.round(h) };
+            const l = Math.max(a.left, b.left); const t = Math.max(a.top, b.top);
+            const w = Math.min(a.right, b.right) - l;
+            const h = Math.min(a.bottom, b.bottom) - t;
+            if (w > 2 && h > 2 && !covered(A, B, l + w / 2, t + h / 2)) return { w: Math.round(w), h: Math.round(h) };
           }
         }
         return null;

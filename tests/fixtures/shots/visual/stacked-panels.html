@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stacked panels</title>
+<style>
+  body { margin: 0; font: 18px/1.5 system-ui, sans-serif; color: #1b1b1b; background: #fafaf7; }
+  main { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem; }
+  /* a before/after divider: two panels in one grid cell, the top one filled and clipped at the middle */
+  .compare { display: grid; }
+  .side { grid-area: 1 / 1; }
+  .card { padding: 1.5rem; background: #ecebe4; }
+  .side--after .card { background: #e3e8ee; }
+  .side--after { clip-path: inset(0 0 0 50%); }
+  .card p { margin: 0 0 .5rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Before and after</h1>
+  <figure class="compare">
+    <div class="side side--before"><div class="card"><p>Pinned chapter</p><p>When: one real sequence of steps</p><p>Budget: the site's one scroll story</p></div></div>
+    <div class="side side--after"><div class="card"><p><strong>Pinned chapter</strong></p><p>When · one real sequence of steps</p><p>Budget · the site's one scroll story</p></div></div>
+  </figure>
+  <p>The two panels sit in the same place; the filled one on top hides the other where it shows.</p>
+</main>
+</body>
+</html>

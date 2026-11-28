@@ -68,6 +68,8 @@ test('dk shots: R20, R21 and R22 fire on their fixtures, at the right widths; hi
   assert.deepEqual(ids('hit-area.html'), [], all('hit-area.html'));
   // (e) ten boxed rows crossing the fold: no R13
   assert.deepEqual(ids('long-list.html'), [], all('long-list.html'));
+  // (f) a before/after divider: the filled top panel hides the lower panel's text, so no R20
+  assert.deepEqual(ids('stacked-panels.html'), [], all('stacked-panels.html'));
 
   // An app screen with a <noscript> line: R4 is a WARN; repeated R8 boxes name each width once.
   assert.deepEqual(ids('app-screen.html'), ['R4', 'R8'], all('app-screen.html'));
