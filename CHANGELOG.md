@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.1.0 (November 2026)
+
+The knowledge release: DesignKaro now carries what it needs to design or audit any site without looking
+things up.
+
+- **Any website, any language.** `dk check` reads server templates and components in every common stack
+  (Django and Jinja, Flask, Rails ERB, Laravel Blade, PHP, Twig, Thymeleaf and JSP, Razor and Blazor, Go
+  templates, Phoenix HEEx, Handlebars, EJS, Liquid, Angular, Vue, Svelte, Astro, JSX), keeping exact line
+  numbers. A new stacks guide says where each keeps its templates, styles and fonts, and how to run it for
+  screenshots. `dk tokens` hands the look over as CSS, SCSS, Less, Tailwind 3 or 4, JSON, DTCG, a Figma
+  (Tokens Studio) file, Flutter, Jetpack Compose, SwiftUI or Android resources.
+- **55 looks** in 11 families (from 13): 42 adapted from Hallmark's themes with their AI habits taken out
+  (glass, blobs, neon, springy motion), every palette contrast-checked, fonts from Google Fonts and
+  Fontshare. Clay, Monograph and Graphite moved off the 2026 AI-default faces and colours.
+- **Page shapes:** 19 structures and `dk deal`, which deals a shape, hero, nav, footer and first section
+  for the kind of site and steps away from recent sites. 22 kinds of site, including trades, coaching
+  classes and real estate. Every first screen says what the business is, shows one real fact and the
+  working action.
+- **92 static checks** (from 61) and **17 browser checks** (from 12): the 2026 defaults (cream + serif +
+  terracotta, near-black + acid accent, the default fonts), second-generation AI copy, placeholder names,
+  fake send buttons, ghost cards, stock Tailwind colours, stale copyright years, the launch layer, cut-off
+  boxes on the first screen, big empty areas, headlines that run too long, in-page links hidden under a
+  sticky header. Blurred "squint" screenshots for judging hierarchy, and `dk shots --share` for the share
+  picture.
+- **New guides:** dashboards and app screens, charts, dark mode, interactions (menus, tabs, dialogs, forms,
+  native first), libraries (pinned, checked versions), brands, mock-ups, texture, launch (what a finished
+  site carries besides its pages), and a by-eye checklist before the fresh-eyes review.
+- **GSAP recipe book:** 9 recipe files, each tested in a 10-page lab (`examples/gsap-lab`), `dk gsap`, and
+  GreenSock's own gsap-skills included under MIT.
+- **Existing sites:** protected contracts (forms, URLs, analytics hooks, test selectors, SEO, legal copy),
+  the riskiest change and the way back in every plan, Improve moves one step at most.
+- **Fixes:** buttons no longer transition `transform` (it fought GSAP); the conference example's pinned
+  section no longer traps slow scrolling at its end.
+
 ## 1.0.0 (November 2026)
 
 The first version.

@@ -1,0 +1,82 @@
+/* Scroll recipes */
+
+/* Scrubbed progress line: only when the motion script runs (base.css draws nothing else). */
+.progress {
+  display: none; position: fixed; inset: 0 0 auto; z-index: var(--z-sticky);
+  height: 3px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0);
+}
+.motion .progress { display: block; }
+
+.chapter__skip, .strip__skip { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--text-2); }
+
+/* ---------------------------------------------------------------- pinned chapter */
+.chapter { padding-block: var(--space-4xl); border-bottom: var(--rule) solid var(--line); }
+.chapter__inner { display: grid; gap: var(--space-2xl); }
+.chapter__head { display: grid; gap: var(--space-s); align-content: start; }
+.chapter__head p { color: var(--text-2); }
+.chapter__rail { display: none; }
+.chapter__steps { display: grid; gap: var(--space-xl); }
+.chapter__step { display: grid; grid-template-columns: 3rem 1fr; column-gap: var(--space-m); row-gap: var(--space-2xs); }
+.chapter__step h3 { grid-column: 2; }
+.chapter__step p { grid-column: 2; color: var(--text-2); }
+.chapter__num { grid-row: span 2; font-family: var(--font-mono); font-size: var(--step-2); line-height: 1.1; color: var(--accent); }
+
+@media (min-width: 40rem) {
+  .chapter__inner { grid-template-columns: minmax(0, 5fr) auto minmax(0, 6fr); column-gap: var(--space-3xl); }
+  .chapter__rail { display: block; position: relative; width: 2px; background: var(--line); }
+  .chapter__fill { position: absolute; inset: 0; background: var(--accent); transform-origin: 50% 0; }
+}
+/* While pinned the chapter fills the window and holds its content in the middle. */
+.chapter.is-pinned { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding-block: var(--space-2xl); }
+
+/* ---------------------------------------------------------------- one-at-a-time viewer */
+.viewer { padding-block: var(--space-4xl); border-bottom: var(--rule) solid var(--line); }
+.viewer__inner { display: grid; gap: var(--space-2xl); }
+.viewer__head { display: grid; gap: var(--space-s); align-content: start; }
+.viewer__head p { color: var(--text-2); }
+.viewer__index { display: none; }
+.viewer__stage { display: grid; gap: var(--space-xl); }
+.viewer__panel { display: grid; gap: var(--space-l); align-content: start; padding: var(--space-xl); background: var(--bg-2); border: var(--rule) solid var(--line); border-radius: var(--radius-3); }
+.viewer__panel h3 { font-size: var(--step-5); line-height: var(--leading-display); }
+.viewer__panel dl > div { display: grid; grid-template-columns: minmax(7rem, 1fr) 2fr; gap: var(--space-m); padding-block: var(--space-xs); border-top: var(--rule) solid var(--line); }
+.viewer__panel dt { color: var(--text-2); }
+.viewer__panel dd { margin: 0; }
+
+@media (min-width: 40rem) {
+  .viewer__inner { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-3xl); }
+}
+.viewer.is-sequenced { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding-block: var(--space-2xl); }
+.viewer.is-sequenced .viewer__stage { gap: 0; }
+.viewer.is-sequenced .viewer__panel { grid-area: 1 / 1; }
+.viewer.is-sequenced .viewer__index { display: grid; gap: var(--space-2xs); margin-top: var(--space-l); color: var(--text-3); font-family: var(--font-mono); }
+.viewer__index li { padding-inline-start: var(--space-m); border-inline-start: 2px solid var(--line); }
+.viewer__index li.is-current { color: var(--text); border-color: var(--accent); }
+
+/* ---------------------------------------------------------------- horizontal strip */
+.strip { padding-block: var(--space-4xl); border-bottom: var(--rule) solid var(--line); }
+.strip__head { display: grid; gap: var(--space-s); margin-bottom: var(--space-2xl); }
+.strip__head p { color: var(--text-2); }
+.strip__viewport { overflow: clip; }
+/* Stacked by default: phones, reduced motion and no JavaScript. */
+.strip__track {
+  display: grid; gap: var(--space-l); width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+.strip__body { display: grid; gap: var(--space-s); align-content: start; height: 100%; padding: var(--space-xl); background: var(--bg-2); border: var(--rule) solid var(--line); border-radius: var(--radius-3); }
+.strip__body p { color: var(--text-2); }
+.strip__num { font-family: var(--font-mono); font-size: var(--step-3); line-height: 1; color: var(--accent); }
+/* Sideways: the track becomes one row, as wide as its panels, moved by the script. */
+/* minmax(0, 1fr): without it the one column grows to the track's full width and the head drifts right. */
+.strip.is-horizontal { min-height: 100svh; padding-block: var(--space-2xl); display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; }
+.strip.is-horizontal .strip__track {
+  display: flex; width: max-content; margin: 0; gap: var(--space-l);
+  padding-inline: max(var(--gutter), (100% - var(--container)) / 2);   /* % of the full-width viewport */
+}
+.strip.is-horizontal .strip__panel { width: min(26rem, 72vw); }
+.strip.is-horizontal .strip__body { min-height: 18rem; }
+
+/* ---------------------------------------------------------------- batch-revealed grid */
+.looks-grid { display: grid; gap: var(--space-xl) var(--space-l); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.looks-grid li { display: grid; gap: var(--space-2xs); align-content: start; padding-top: var(--space-m); border-top: var(--rule) solid var(--line-2); }
+.looks-grid p { color: var(--text-2); }
+.level { font-family: var(--font-mono); font-size: var(--step--1); color: var(--text-3); }

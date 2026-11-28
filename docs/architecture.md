@@ -10,7 +10,12 @@ screenshots, and ffmpeg for the footage tools; both are optional and found autom
 SKILL.md                 the designer's brief to Claude: modes, flow, the floor, what to load
 README.md                for people: what it does, install, how to use it
 references/              design knowledge, one topic per file, loaded only when needed
+references/shapes/       one file per page shape (sections, hero, nav, footer, phone); dealt by dk deal
+references/stacks.md     every language and framework: where templates, styles, tokens and fonts live
+references/gsap/         tested GSAP recipes (scroll, text, layout, SVG, interaction, menus), each verified in examples/gsap-lab
+references/vendor/       GreenSock's own gsap-skills (MIT), unchanged, for API detail
 looks/looks.json         the curated looks: tokens, fonts, character (read by dk.mjs and by Claude)
+looks/cards/             one short card per look: when to use it, its signature, what to avoid
 assets/base.css          the shared base stylesheet `dk init` copies into a project
 assets/footage-scroll.js the scroll-scrubbed footage engine (with footage-scroll.css)
 scripts/dk.mjs           the command-line tool; each command lives in scripts/lib/
@@ -30,12 +35,16 @@ list from `docs/checks.md`).
 |---|---|---|
 | `dk looks [list\|show <slug>\|suggest "<words>"\|tokens <slug>\|contrast <file>]` | `lib/looks.mjs` | Lists the looks, shows one, suggests three for a brief (avoids looks used recently on this computer, kept in `~/.designkaro/history.json`), prints a look's tokens without writing anything, checks a palette's contrast. |
 | `dk init --look <slug> [--out <dir>] [--custom] [--tailwind]` | `lib/init.mjs` | Writes `tokens.css` (the look's tokens, light and dark) and `base.css` (from `assets/base.css`) into the project, prints the font `<link>` tags and records the look in the history. `--tailwind` also prints a Tailwind v4 `@theme` block mapping the tokens. |
-| `dk check <paths> [options]` | `lib/check/index.mjs` + `lib/check/rules/*.mjs` | The static checks in `docs/checks.md` (groups T, F, M, L, A, C, I, S). |
-| `dk shots <file\|folder\|url> [--out <dir>] [--pages a.html,b.html] [--dark]` | `lib/shots.mjs` (uses `lib/browser.mjs`, `lib/serve.mjs`) | Screenshots (plus screen-sized pieces of long pages) and the R checks; `--dark` asks for the dark colour scheme. |
+| `dk check <paths> [options]` | `lib/check/index.mjs` + `lib/check/rules/*.mjs` | The static checks in `docs/checks.md` (groups T, F, M, L, A, C, I, S). `lib/check/templates.mjs` first blanks template syntax (Jinja/Django, Twig, Liquid, Handlebars, Go, ERB, EJS, JSP, PHP, Blade, Razor, Angular, HEEx, Thymeleaf, Smarty), keeping lengths and line numbers, so server templates and components in any language are read like HTML. |
+| `dk shots <file\|folder\|url> [--out <dir>] [--pages a.html,b.html] [--dark] [--share]` | `lib/shots.mjs` (uses `lib/browser.mjs`, `lib/serve.mjs`) | Screenshots (plus screen-sized pieces of long pages, and blurred grey "squint" views of the first screen) and the R checks; `--dark` asks for the dark colour scheme; `--share` saves a 1200 × 630 `share.png` from the hero and prints the share tags the page lacks. Works on any running site, whatever it is written in. |
+| `dk deal [--kind <k>] [--material photo\|product\|words] [--job <j>] [--look <slug>] [--seed <n>] [--json]` | `lib/deal.mjs` | Deals a page shape, hero posture, nav, footer, first section and two compositions to leave out, fitted to the kind of site and stepping away from recent deals on this computer (`~/.designkaro/deals.json`). |
+| `dk tokens <look\|tokens.css\|folder> --format <f> [--both] [--out <path>] [--prefix <p>]` | `lib/tokens.mjs` | Reads a look or a site's own `tokens.css` and writes it as CSS, SCSS, Less, Tailwind 3 or 4, JSON, DTCG, a Tokens Studio file (Figma), Flutter, Jetpack Compose, SwiftUI or Android resources. |
 | `dk slots <paths> [--json]` | `lib/slots.mjs` | Lists every `data-slot` (material still to give) with file and line. |
 | `dk footage encode <video> [--out <dir>] [--phone]` | `lib/footage.mjs` | ffmpeg recipes for scroll-scrubbed video, plus poster frames. |
 | `dk footage seams <file\|url>` | `lib/footage.mjs` (uses `lib/browser.mjs`) | Screenshots on both sides of each join and a similarity score. |
 | `dk footage demo [--out <dir>]` | `lib/footage.mjs` | Makes test clips with ffmpeg and a demo page for the engine. |
+| `dk footage plan [--parts 4] [--style "…"] [--phone] [--legs] [--out <file>]` | `lib/footage.mjs` | A fill-in plan for generating footage when the owner has none (`.designkaro/footage-plan.md`): one style line, start and end frames, joins. |
+| `dk gsap recipes [--json]` · `dk gsap add [--plugins ScrollTrigger,SplitText] [--out js/vendor] [--dry-run]` | `lib/gsap.mjs` | Lists the tested GSAP recipes in `references/gsap/`; `add` downloads the pinned GSAP core and plugins from cdnjs into a project (licence headers kept) and prints the `<script>` tags in order. |
 | `dk doctor` | `lib/doctor.mjs` | Node version, browser found, ffmpeg found, what works. |
 
 ## Browser access without dependencies (`lib/browser.mjs`)
@@ -51,7 +60,9 @@ const page = await browser.newPage({ width: 1440, height: 900, reducedMotion: fa
 await page.goto(url);                      // waits for load and a quiet network (500 ms, 10 s cap)
 await page.evaluate(fn | string, ...args); // returns JSON-able values
 await page.scrollTo(y);
-await page.screenshot(path, { fullPage });
+await page.screenshot(path, { fullPage, clip }); // clip: { x, y, width, height, scale }
+await page.click(x, y);                    // a real mouse click
+await page.press('Tab', { shift: true });  // a real key press (Tab, Enter, Escape)
 page.consoleErrors; page.failedRequests;   // collected since goto
 await browser.close();                     // always kills the process and removes the profile
 ```

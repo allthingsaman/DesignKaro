@@ -1,0 +1,26 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Appointments";
+}
+<h1>@Model.Heading</h1>
+<p>@Model.Intro</p>
+@if (Model.Doctors.Any())
+{
+    <ul>
+        @foreach (var doctor in Model.Doctors)
+        {
+            <li><a href="/doctors/@doctor.Slug">@doctor.Name</a></li>
+        }
+    </ul>
+}
+else
+{
+    <p>No doctors are listed yet.</p>
+}
+<form method="post">
+    <label asp-for="Email"></label>
+    <input asp-for="Email" />
+    <button type="submit">Request an appointment</button>
+</form>
+<p>Questions: frontdesk@harbourclinic.ca</p>

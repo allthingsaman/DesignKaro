@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<!-- dk-allow A10: a local test bench for the recipes, never published or shared, so it has no share picture -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Numbers · DesignKaro GSAP lab</title>
+  <meta name="description" content="A real figure counting up, tested in a real browser: the final value is in the page from the start, the digits never shift, and screen readers hear the number once.">
+  <meta name="theme-color" content="#16181c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="stylesheet" href="css/numbers.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js" defer></script>
+  <script src="js/numbers.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+  <header class="lab-header">
+    <div class="container lab-header__inner">
+      <a class="wordmark" href="index.html">GSAP lab <span>DesignKaro</span></a>
+      <nav class="lab-nav" aria-label="Recipe pages">
+        <ul role="list">
+          <li><a href="intro.html">Intros</a></li>
+          <li><a href="text.html">Text</a></li>
+          <li><a href="scroll.html">Scroll</a></li>
+          <li><a href="layout.html">Layout</a></li>
+          <li><a href="svg.html">SVG</a></li>
+          <li><a href="interaction.html">Interaction</a></li>
+          <li><a href="numbers.html" aria-current="page">Numbers</a></li>
+          <li><a href="menus.html">Menus</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="lab-intro">
+      <div class="container">
+        <h1>A real figure, counting up once.</h1>
+        <p>Only for a number that is true and has a source. The final value is written in the page, so it is right without JavaScript, and the digits never push the line around.</p>
+        <p class="file">Recipe: <code>references/gsap/numbers.md</code></p>
+      </div>
+    </section>
+
+    <section class="recipe" id="figures" aria-labelledby="figures-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="figures-title">Two figures with their sources</h2>
+          <p>Each counts up in 0.9 seconds the first time it comes into view, in the reader's number format: Indian grouping for a page written for India, two decimals where the source gives two.</p>
+        </header>
+        <div class="figures">
+          <figure class="figure">
+            <p class="figure__value"><span class="visually-hidden">29,97,92,458 metres per second</span><span class="figure__num" data-count="299792458" data-locale="en-IN" aria-hidden="true">29,97,92,458</span> <span class="figure__unit" aria-hidden="true">m/s</span></p>
+            <figcaption><strong>The speed of light in a vacuum.</strong> Exact by definition since 1983, when the metre was defined by it. Source: <a href="https://www.bipm.org/en/si-base-units/metre">BIPM, the SI base unit metre</a>.</figcaption>
+          </figure>
+          <figure class="figure">
+            <p class="figure__value"><span class="visually-hidden">8,848.86 metres</span><span class="figure__num" data-count="8848.86" data-decimals="2" data-locale="en-IN" aria-hidden="true">8,848.86</span> <span class="figure__unit" aria-hidden="true">m</span></p>
+            <figcaption><strong>The height of Mount Everest.</strong> Announced jointly by Nepal and China in December 2020. Source: <a href="https://en.wikipedia.org/wiki/Mount_Everest">Mount Everest on Wikipedia</a>, citing both surveys.</figcaption>
+          </figure>
+        </div>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion and no JavaScript:</strong> the final figures from the start.</p>
+          <p><strong>Screen readers</strong> read a hidden copy with the unit in words; the counting copy is hidden from them, so they never hear the digits run.</p>
+          <p><strong>No jumping:</strong> tabular figures and a width fixed to the final number's length keep the unit and the line still.</p>
+        </div>
+      </div>
+    </section>
+    <nav class="pager container" aria-label="Recipe pages, in order">
+      <a href="interaction.html">Back: Interaction</a>
+      <a href="menus.html">Next: Menus</a>
+    </nav>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container lab-footer__inner">
+      <a href="index.html">All recipe pages</a>
+      <span>DesignKaro · GSAP 3.15.1</span>
+    </div>
+  </footer>
+</body>
+</html>

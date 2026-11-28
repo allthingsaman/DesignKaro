@@ -22,6 +22,7 @@ function focusTargetOnly(site, fam) {
 }
 
 export function check(site, add) {
+  checkMore(site, add);
   const fvRules = site.rules.filter((r) => r.selectors?.some((s) => /focus-visible/.test(s)) || r.context.some((c) => /focus-visible/.test(c)));
   const twFocus = site.docs.some((f) => f.doc.elements.some((e) => classesOf(e).some((c) => /(^|:)focus-visible:/.test(c))));
   const hasFV = fvRules.length > 0 || twFocus;
@@ -29,7 +30,10 @@ export function check(site, add) {
   const fvFamilies = new Set(fvRules.flatMap((r) => r.selectors.map(familyOf)));
 
   // A1 · no focus-visible style anywhere
-  if (!hasFV) {
+  // unknown with no stylesheet read, or when only server-template partials are checked (the page's
+  // focus styles live with its layout)
+  const partialsOnly = !site.pages.length && site.docs.every((f) => f.template);
+  if (!hasFV && site.hasCss && !partialsOnly) {
     for (const f of site.docs) {
       const el = f.doc.elements.find(isInteractive);
       if (el) { add({ id: 'A1', level: 'FAIL', file: f, line: el.line, message: 'links and buttons but no :focus-visible style anywhere', fix: 'add a clear focus ring: :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px }' }); break; }
@@ -86,7 +90,9 @@ export function check(site, add) {
     if (html && (isDoc || f.mode === 'jsx') && (html.attrs.lang === undefined || (!html.dyn.has('lang') && !html.attrs.lang.trim()))) add({ id: 'A4', level: 'FAIL', file: f, line: html.line, message: '<html> without lang', fix: 'add the page language: <html lang="en">' });
     if (isDoc && f.kind === 'html') {
       const head = els.find((e) => e.tag === 'head');
-      if (!els.some((e) => e.tag === 'meta' && /^viewport$/i.test(e.attrs.name || ''))) add({ id: 'A4', level: 'FAIL', file: f, line: head ? head.line : 1, message: 'no <meta name="viewport">', fix: 'add <meta name="viewport" content="width=device-width, initial-scale=1">' });
+      const vp = els.find((e) => e.tag === 'meta' && /^viewport$/i.test(e.attrs.name || ''));
+      if (!vp) add({ id: 'A4', level: 'FAIL', file: f, line: head ? head.line : 1, message: 'no <meta name="viewport">', fix: 'add <meta name="viewport" content="width=device-width, initial-scale=1">' });
+      else if (/user-scalable\s*=\s*(no|0)\b|maximum-scale\s*=\s*1(\.0*)?(?![\d.])/i.test(vp.attrs.content || '')) add({ id: 'A4', level: 'FAIL', file: f, line: vp.line, message: `the viewport turns off zoom (${(vp.attrs.content || '').trim()})`, fix: 'remove user-scalable=no and maximum-scale=1: people must be able to zoom' });
       const title = els.find((e) => e.tag === 'title');
       if (!title || !textOf(title)) add({ id: 'A4', level: 'FAIL', file: f, line: title ? title.line : head ? head.line : 1, message: title ? 'empty <title>' : 'no <title>', fix: 'add a <title> naming the page and the site' });
     }
@@ -97,7 +103,7 @@ export function check(site, add) {
       const h1s = heads.filter((e) => e.tag === 'h1');
       const main = els.find((e) => e.tag === 'main') || els.find((e) => e.tag === 'body');
       const shell = main && textOf(main).length < 80 && (f.scripts.length > 0 || f.jsRanges.length > 0);
-      if (!h1s.length && !shell) { const body = els.find((e) => e.tag === 'body'); add({ id: 'A5', level: 'FAIL', file: f, line: body ? body.line : 1, message: 'no <h1> on the page', fix: 'give the page one <h1> saying what it is' }); }
+      if (!h1s.length && !shell && !f.hasIncludes) { const body = els.find((e) => e.tag === 'body'); add({ id: 'A5', level: 'FAIL', file: f, line: body ? body.line : 1, message: 'no <h1> on the page', fix: 'give the page one <h1> saying what it is' }); }
       for (const h of h1s.slice(1)) add({ id: 'A5', level: 'FAIL', file: f, line: h.line, message: `a second <h1> ("${textOf(h).slice(0, 40)}")`, fix: 'keep one <h1>; make the others <h2>' });
       let prev = 0;
       for (const h of heads) {
@@ -162,6 +168,44 @@ export function check(site, add) {
         const skip = els.some((e) => e.tag === 'a' && (e.attrs.href || '').startsWith('#') && (/skip/i.test(textOf(e)) || /skip/i.test(e.attrs.class || '')));
         if (!skip) add({ id: 'A8', level: 'WARN', file: f, line: nav.line, message: 'a long nav and no skip link', fix: 'add <a class="skip-link" href="#main">Skip to content</a> as the first thing in <body>' });
       }
+    }
+  }
+}
+
+// ---------- A10, A11 ----------
+
+function checkMore(site, add) {
+  // A10 · the launch layer: description, share image, favicon (full documents only; not Floor)
+  const descs = new Map();
+  for (const f of site.pages) {
+    if (f.kind !== 'html') continue;
+    const els = f.doc.elements;
+    // only pages that carry their own text: not app shells or local tool screens
+    const main = els.find((e) => e.tag === 'main') || els.find((e) => e.tag === 'body');
+    if (!main || textOf(main).replace(/\u2063/g, '').length < 200 || !els.some((e) => e.tag === 'h1')) continue;
+    const head = els.find((e) => e.tag === 'head');
+    const meta = (k, v) => els.find((e) => e.tag === 'meta' && (e.attrs[k] || '').toLowerCase() === v);
+    const missing = [];
+    const desc = meta('name', 'description');
+    if (!desc || !(desc.attrs.content || '').trim()) missing.push('a meta description');
+    else if (!/⁣/.test(desc.attrs.content)) {
+      const k = desc.attrs.content.trim().toLowerCase();
+      if (descs.has(k)) add({ id: 'A10', level: 'WARN', file: f, line: desc.line, message: `the same meta description as ${descs.get(k).rel}`, fix: 'write a description for each page: what this page holds, in a sentence' });
+      else descs.set(k, f);
+    }
+    const og = meta('property', 'og:image') || meta('name', 'og:image');
+    if (!og) missing.push('og:image');
+    else if (!meta('property', 'og:image:alt') && !meta('name', 'og:image:alt')) missing.push('og:image:alt');
+    if (!els.some((e) => e.tag === 'link' && /\bicon\b/i.test(e.attrs.rel || ''))) missing.push('a favicon link');
+    if (missing.length) add({ id: 'A10', level: 'WARN', file: f, line: head ? head.line : 1, message: `launch layer is missing ${missing.join(', ')}`, fix: 'add <meta name="description">, <meta property="og:image"> with og:image:alt, and <link rel="icon">' });
+  }
+
+  // A11 · a focus ring that fades in
+  for (const rule of site.rules) {
+    for (const d of rule.decls) {
+      if (d.prop !== 'transition' && d.prop !== 'transition-property') continue;
+      const m = /(^|[\s,])(outline(-offset|-color|-width)?)\b/.exec(d.value);
+      if (m) add({ id: 'A11', level: 'WARN', file: rule.file, line: d.line, anchors: [rule.line], message: `the focus ring fades in (transition on ${m[2]}) in ${where(rule)}`, fix: 'show the focus ring at once: take outline out of the transition' });
     }
   }
 }

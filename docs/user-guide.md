@@ -122,7 +122,12 @@ Start Claude Code in your site's folder (or have it running locally), then say o
 
 Before big changes it shows you a plan (which files, what changes, what stays) and waits for your yes.
 If your site isn't saved in git, it first copies it to `.designkaro/before/`, so you can always go back.
-It works with plain HTML sites and with Next.js, React, Astro, Vue, Svelte, Tailwind and WordPress themes.
+It works whatever your site is written in: plain HTML, React and Next.js, Vue, Svelte, Angular, Astro,
+Python (Django, Flask, FastAPI), Ruby on Rails, PHP (Laravel, WordPress), Java, .NET, Go, Shopify and
+more. It changes things in your site's own templates and styles, and keeps everything that makes the site
+work: forms, links, analytics, search settings and legal wording. If your site has a page that runs in
+the browser (`http://localhost:…`), start it first so DesignKaro can take screenshots of the real thing.
+App screens and dashboards work too, with their own rules.
 
 Claims the old site made up (customer counts, star ratings, reviews, "as seen in" logos) are taken out
 unless you say they are real.

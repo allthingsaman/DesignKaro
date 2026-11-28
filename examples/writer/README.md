@@ -27,11 +27,11 @@ Then: "go ahead".
 
 ## The look
 
-**Monograph** (book paper, near-black ink, ink-blue signal, Newsreader with Libre Franklin for the
-interface), motion **still**, light with a dark version that follows the reader's device. Chosen
-because the material is words: no photos, six titles, a bio and a letter, so the site is set in type.
-Signature: the **low-water strip**, a pale water band with gauge ticks along its surface line, which
-holds the sign-up for the letter called Low Water. Changes to the look: a `--water` colour for the
-strip, and a narrower `--measure` (48ch) so lines in Newsreader hold about 68 characters.
+**Monograph** (book paper, warm ink, petrol-ink links, Literata with Libre Franklin for the
+interface, soft corners and one blotting-paper band), motion **still**, light with a dark version that
+follows the reader's device. Chosen because the material is words: no photos, six titles, a bio and a
+letter, so the site is set in type. Signature: the **low-water strip**, the look's pale blotting band
+with petrol gauge ticks along its surface line, which holds the sign-up for the letter called Low
+Water. No changes to the look's tokens.
 
 The brief and the design system are in `.designkaro/brief.md` and `.designkaro/system.md`.

@@ -16,6 +16,13 @@ const CLOSES_P = new Set(['address', 'article', 'aside', 'blockquote', 'details'
 const INLINE = new Set(['a', 'abbr', 'b', 'bdi', 'bdo', 'cite', 'code', 'data', 'dfn', 'em', 'i', 'kbd', 'mark', 'q',
   's', 'samp', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'var', 'label', 'font']);
 
+const KNOWN_HTML = new Set(`html head body title meta link style script noscript base template slot main header footer nav section
+article aside h1 h2 h3 h4 h5 h6 hgroup p div span a em strong b i u s small mark abbr cite code pre kbd samp var sub sup q
+blockquote br hr wbr img picture source video audio track iframe embed object param canvas svg math map area figure figcaption
+ul ol li dl dt dd table caption thead tbody tfoot tr th td col colgroup form fieldset legend label input button select option
+optgroup textarea datalist output progress meter details summary dialog menu time data address bdi bdo del ins ruby rt rp search
+center font marquee frame frameset acronym big tt strike portal`.split(/\s+/));
+
 const KEYWORD_BEFORE_JSX = /(?:^|[^\w$])(return|yield|await|default|case|else|do|in|of|typeof|void|=>)\s*$/;
 
 // In JSX, is the `<` at i the start of a tag (and not a comparison or a TypeScript generic)?
@@ -122,7 +129,7 @@ function parseInto(src, start, end, mode, lineOf, root, elements) {
         continue;
       }
       if (src[i + 1] === '/') {
-        const m = /^<\/\s*([A-Za-z][\w:.-]*)?\s*>/.exec(src.slice(i, Math.min(end, i + 200)));
+        const m = /^<\/\s*((?:[A-Za-z]|[.:][A-Za-z])[\w:.-]*)?\s*>/.exec(src.slice(i, Math.min(end, i + 200)));
         if (m) {
           flushText(i);
           const name = m[1] ? (jsx ? m[1] : m[1].toLowerCase()) : '';
@@ -137,7 +144,7 @@ function parseInto(src, start, end, mode, lineOf, root, elements) {
           i += m[0].length;
           continue;
         }
-      } else if (/[A-Za-z]/.test(src[i + 1] || '') || (jsx && src[i + 1] === '>')) {
+      } else if (/[A-Za-z]/.test(src[i + 1] || '') || (jsx && src[i + 1] === '>') || (/[.:]/.test(src[i + 1] || '') && /[A-Za-z]/.test(src[i + 2] || ''))) {
         const tag = readTag(src, i, end, expr, jsx);
         if (tag) {
           flushText(i);
@@ -157,6 +164,9 @@ function parseInto(src, start, end, mode, lineOf, root, elements) {
             type: 'el', tag: tagName, rawTag: tag.name, attrs: tag.attrs, dyn: tag.dyn, children: [], parent,
             start: i, end: null, line: lineOf(i), motion: lower.startsWith('motion.'), _brace: 0, dynamic: tag.spread,
           };
+          // components and server tags (x-button, c:out, .link, a Vue <Card>) render content we cannot see
+          node.inSvg = !!(parent.inSvg || parent.tag === 'svg' || parent.tag === 'math');
+          node.custom = !node.inSvg && tagName !== 'svg' && tagName !== 'math' && (/[-:.]/.test(tagName) || (!jsx && !KNOWN_HTML.has(tagName)));
           parent.children.push(node);
           elements.push(node);
           i = tag.end;
@@ -196,7 +206,7 @@ function parseInto(src, start, end, mode, lineOf, root, elements) {
 
 function readTag(src, i, end, expr, jsx) {
   let j = i + 1;
-  const nm = /^[A-Za-z][\w:.-]*/.exec(src.slice(j, j + 100));
+  const nm = /^(?:[A-Za-z]|[.:][A-Za-z])[\w:.-]*/.exec(src.slice(j, j + 100)); // .link and :slot are Phoenix components
   const name = nm ? nm[0] : '';
   if (!name && !(jsx && src[j] === '>')) return null;
   j += name.length;
@@ -246,6 +256,18 @@ function readTag(src, i, end, expr, jsx) {
     else if (/^class:/.test(lk)) { attrs.class = `${attrs.class ?? ''} ${lk.slice(6)}`.trim(); continue; }
     else if (/^(:|v-bind:)/.test(lk)) { lk = lk.replace(/^(:|v-bind:)/, ''); isExpr = true; }
     else if (jsx) lk = /^aria[A-Z]/.test(lk) ? lk.replace(/^aria([A-Z])/, (_, c) => `aria-${c.toLowerCase()}`) : (/^(tabIndex|srcSet|fetchPriority|autoPlay|playsInline|crossOrigin|referrerPolicy)$/.test(lk) ? lk.toLowerCase() : lk);
+    if (!jsx) {
+      // Angular [alt] / [attr.alt] / bind-alt, Thymeleaf th:alt, Aurelia alt.bind, Alpine x-bind:alt
+      let b;
+      if ((b = /^\[class\.([\w-]+)\]$/.exec(lk))) { attrs.class = `${attrs.class ?? ''} ${b[1]}`.trim(); continue; }
+      if ((b = /^\[(?:attr\.)?([\w-]+)\]$/.exec(lk) || /^bind-([\w-]+)$/.exec(lk) || /^(?:data-)?th:([\w-]+)$/.exec(lk) || /^([\w-]+)\.bind$/.exec(lk) || /^x-bind:([\w-]+)$/.exec(lk))) {
+        const nm2 = b[1];
+        if (/^(innerhtml|textcontent|innertext|text|utext|html|insert|replace|include|substituteby)$/.test(nm2)) { spread = true; continue; }
+        if (nm2 === 'field') { if (attrs.id === undefined) { attrs.id = value.replace(/^[*$]\{|\}$/g, ''); dyn.add('id'); } continue; }
+        lk = /^(ngclass|classappend)$/.test(nm2) ? 'class' : nm2;
+        isExpr = true;
+      } else if (/^(v-html|v-text|x-text|x-html|data-bind|ng-bind|ng-bind-html)$/.test(lk)) { spread = true; }
+    }
     if (isExpr) {
       if (lk === 'class') value = `${attrs.class ?? ''} ${stringsIn(value)}`.trim();
       dyn.add(lk);
@@ -301,7 +323,7 @@ export function textOf(el, raw = false) {
 // Has the element (or a descendant) a {expression} whose text we cannot know?
 export function isDynamic(el) {
   if (el.dynamic) return true;
-  for (const d of walkEls(el)) if (d.dynamic) return true;
+  for (const d of walkEls(el)) if (d.dynamic || d.custom) return true;
   return false;
 }
 

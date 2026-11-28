@@ -1,0 +1,12 @@
+/* The lab's index */
+.pages { display: grid; gap: 0; border-top: var(--rule) solid var(--line); }
+.pages__link {
+  display: grid; gap: var(--space-2xs) var(--space-xl); grid-template-columns: minmax(0, 1fr);
+  padding-block: var(--space-l); border-bottom: var(--rule) solid var(--line); text-decoration: none;
+}
+@media (min-width: 48rem) { .pages__link { grid-template-columns: 12rem minmax(0, 1fr) auto; align-items: baseline; } }
+.pages__name { font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--step-2); }
+.pages__what { color: var(--text-2); max-width: 60ch; }
+.pages__link code { color: var(--text-3); }
+.pages__link:hover .pages__name { color: var(--accent); }
+.never-note { margin-top: var(--space-xl); color: var(--text-2); }

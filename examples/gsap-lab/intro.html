@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<!-- dk-allow A10: a local test bench for the recipes, never published or shared, so it has no share picture -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page intros · DesignKaro GSAP lab</title>
+  <meta name="description" content="The flash-free hero: a headline that rises line by line once GSAP has loaded, and shows at once without JavaScript or with reduced motion.">
+  <meta name="theme-color" content="#16181c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    // Hold the hero headline back until js/intro.js has split it: never under reduced motion, never
+    // longer than 2 s. Without JavaScript or with a blocked CDN the headline shows as written.
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("motion-wait");
+      setTimeout(() => document.documentElement.classList.remove("motion-wait"), 2000);
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="stylesheet" href="css/intro.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/SplitText.min.js" defer></script>
+  <script src="js/intro.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+  <header class="lab-header">
+    <div class="container lab-header__inner">
+      <a class="wordmark" href="index.html">GSAP lab <span>DesignKaro</span></a>
+      <nav class="lab-nav" aria-label="Recipe pages">
+        <ul role="list">
+          <li><a href="intro.html" aria-current="page">Intros</a></li>
+          <li><a href="text.html">Text</a></li>
+          <li><a href="scroll.html">Scroll</a></li>
+          <li><a href="layout.html">Layout</a></li>
+          <li><a href="svg.html">SVG</a></li>
+          <li><a href="interaction.html">Interaction</a></li>
+          <li><a href="numbers.html">Numbers</a></li>
+          <li><a href="menus.html">Menus</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__inner">
+        <h1 class="hero__title" id="hero-title">Motion that waits<br> for the words,<br> then moves once.</h1>
+        <p class="hero__lede" data-hero-after>The headline is held back for at most two seconds while GSAP loads, rises line by line behind a mask, and is never drawn, hidden and drawn again.</p>
+        <p class="hero__actions" data-hero-after>
+          <a class="btn" href="#how">How it is built</a>
+          <a class="hero__link" href="text.html">Next: text reveals</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="recipe" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="how-title">The flash-free hero</h2>
+          <p>For the first screen of a cinematic page: the one headline revealed line by line, then the lines after it settling in. It is the page's main reveal; nothing else in the first screen moves.</p>
+          <p class="file">Recipe: <code>references/gsap/intros.md</code> · verified in this lab</p>
+        </header>
+        <ol class="cases" role="list">
+          <li class="cases__item">
+            <h3>GSAP arrives in time</h3>
+            <p>A tiny script in the <code>&lt;head&gt;</code> hides only the headline. The motion script splits it into lines, moves each line below its mask, releases the hold and lets the lines rise. The visitor sees the headline once.</p>
+          </li>
+          <li class="cases__item">
+            <h3>GSAP arrives late or never</h3>
+            <p>After two seconds the hold lets go and the headline shows as written. If GSAP turns up after that, the intro is skipped instead of replayed.</p>
+          </li>
+          <li class="cases__item">
+            <h3>Reduced motion or no JavaScript</h3>
+            <p>Nothing is held back and nothing moves: the headline, the line under it and the buttons are there from the first paint.</p>
+          </li>
+        </ol>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion:</strong> the page is drawn complete and still; the hold never starts.</p>
+          <p><strong>No JavaScript:</strong> the same complete page; the hold is itself a script, so it never runs.</p>
+        </div>
+      </div>
+    </section>
+    <nav class="pager container" aria-label="Recipe pages, in order">
+      <a href="text.html">Next: Text</a>
+    </nav>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container lab-footer__inner">
+      <a href="index.html">All recipe pages</a>
+      <span>DesignKaro · GSAP 3.15.1</span>
+    </div>
+  </footer>
+</body>
+</html>

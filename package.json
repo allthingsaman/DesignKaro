@@ -1,6 +1,6 @@
 {
   "name": "designkaro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Your personal UI/UX designer for Claude Code: designs new websites and improves existing ones so they look classy and professional, never AI-generated.",
   "private": true,
   "type": "module",

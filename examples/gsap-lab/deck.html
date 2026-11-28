@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<!-- dk-allow A10: a local test bench for the recipes, never published or shared, so it has no share picture -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slides · DesignKaro GSAP lab</title>
+  <meta name="description" content="Observer for full-screen slides: five of DesignKaro's motion rules, one screen at a time, moved by the wheel, a swipe, a drag or the keyboard; a plain page with reduced motion or without JavaScript.">
+  <meta name="theme-color" content="#16181c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="stylesheet" href="css/deck.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/Observer.min.js" defer></script>
+  <script src="js/deck.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the slides</a>
+  <!-- dk-allow S2: the slides are one full-screen page with its own header (a way back), not the lab's navigation -->
+  <header class="lab-header deck-header">
+    <div class="container lab-header__inner">
+      <a class="wordmark" href="index.html">GSAP lab <span>DesignKaro</span></a>
+      <a class="deck-back" href="interaction.html#slides">Back to the interaction recipes</a>
+    </div>
+  </header>
+
+  <main id="main" class="deck">
+    <section class="slide" aria-labelledby="slide-1">
+      <div class="container slide__inner">
+        <h1 id="slide-1">Motion is a budget, not decoration.</h1>
+        <div class="slide__text">
+          <p>Five rules DesignKaro moves by, one screen at a time. Turn the wheel, swipe, drag, or press the arrow keys.</p>
+        </div>
+      </div>
+    </section>
+    <section class="slide" aria-labelledby="slide-2">
+      <div class="container slide__inner">
+        <p class="slide__num">1</p>
+        <h2 id="slide-2">Only transform and opacity.</h2>
+        <div class="slide__text">
+          <p>They move on the graphics card. Width, height, top and margins make the page lay itself out again, every frame.</p>
+        </div>
+      </div>
+    </section>
+    <section class="slide" aria-labelledby="slide-3">
+      <div class="container slide__inner">
+        <p class="slide__num">2</p>
+        <h2 id="slide-3">Reduced motion means still.</h2>
+        <div class="slide__text">
+          <p>When a visitor turns motion off, nothing moves by itself and every word is already there.</p>
+        </div>
+      </div>
+    </section>
+    <section class="slide" aria-labelledby="slide-4">
+      <div class="container slide__inner">
+        <p class="slide__num">3</p>
+        <h2 id="slide-4">Nothing is hidden without the script.</h2>
+        <div class="slide__text">
+          <p>Content hidden for an entrance is hidden only under a class the motion script adds, so a blocked script hides nothing.</p>
+        </div>
+      </div>
+    </section>
+    <section class="slide" aria-labelledby="slide-5">
+      <div class="container slide__inner">
+        <p class="slide__num">4</p>
+        <h2 id="slide-5">Exits are faster than entrances.</h2>
+        <div class="slide__text">
+          <p>Things leave in 60 to 75% of the time they took to arrive.</p>
+        </div>
+      </div>
+    </section>
+    <section class="slide" aria-labelledby="slide-6">
+      <div class="container slide__inner">
+        <p class="slide__num">5</p>
+        <h2 id="slide-6">Nothing bounces.</h2>
+        <div class="slide__text">
+          <p>Interface motion settles with an ease-out. No back, elastic or bounce easing, and no springs that overshoot.</p>
+          <p><a class="btn btn--quiet" href="interaction.html#slides">Back to the recipes</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="deck-bar" aria-label="Slides" hidden>
+    <button class="deck-bar__btn" type="button" data-go="-1">Previous</button>
+    <p class="deck-bar__count"><span class="deck-bar__now">1</span> / <span class="deck-bar__total">6</span></p>
+    <button class="deck-bar__btn" type="button" data-go="1">Next</button>
+    <button class="deck-bar__page" type="button">Show as one page</button>
+  </nav>
+  <p class="visually-hidden deck-status" aria-live="polite"></p>
+</body>
+</html>

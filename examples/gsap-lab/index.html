@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<!-- dk-allow A10: a local test bench for the recipes, never published or shared, so it has no share picture -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DesignKaro GSAP lab</title>
+  <meta name="description" content="Every GSAP recipe in DesignKaro's recipe book as a working section, tested in headless Chrome with motion, with reduced motion, without JavaScript and from the keyboard.">
+  <meta name="theme-color" content="#16181c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+  <header class="lab-header">
+    <div class="container lab-header__inner">
+      <a class="wordmark" href="index.html" aria-current="page">GSAP lab <span>DesignKaro</span></a>
+      <nav class="lab-nav" aria-label="Recipe pages">
+        <ul role="list">
+          <li><a href="intro.html">Intros</a></li>
+          <li><a href="text.html">Text</a></li>
+          <li><a href="scroll.html">Scroll</a></li>
+          <li><a href="layout.html">Layout</a></li>
+          <li><a href="svg.html">SVG</a></li>
+          <li><a href="interaction.html">Interaction</a></li>
+          <li><a href="numbers.html">Numbers</a></li>
+          <li><a href="menus.html">Menus</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="lab-intro">
+      <div class="container">
+        <h1>Every recipe, working, in one place.</h1>
+        <p>The test bench for DesignKaro's GSAP recipe book. Each page holds the recipes of one file in <code>references/gsap/</code>, built as a real section and checked in headless Chrome: moving, with reduced motion, without JavaScript and from the keyboard.</p>
+        <p class="file">GSAP 3.15.1 from cdnjs · motion level: cinematic · look: Graphite</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="pages-title">
+      <div class="container">
+        <h2 id="pages-title" class="visually-hidden">The recipe pages</h2>
+        <ul class="pages" role="list">
+          <li><a class="pages__link" href="intro.html"><span class="pages__name">Intros</span><span class="pages__what">The flash-free hero: a headline held back while GSAP loads, then rising line by line.</span><code>intros.md</code></a></li>
+          <li><a class="pages__link" href="text.html"><span class="pages__name">Text</span><span class="pages__what">Masked line and word reveals with room for descenders; ScrambleText on one technical label.</span><code>text.md</code></a></li>
+          <li><a class="pages__link" href="scroll.html"><span class="pages__name">Scroll</span><span class="pages__what">A pinned chapter, a one-at-a-time viewer, a horizontal section, batch reveals, a progress line.</span><code>scroll.md</code></a></li>
+          <li><a class="pages__link" href="layout.html"><span class="pages__name">Layout</span><span class="pages__what">Flip: filter and sort a grid, grid and list, a card that opens into its details.</span><code>layout.md</code></a></li>
+          <li><a class="pages__link" href="svg.html"><span class="pages__name">SVG</span><span class="pages__what">A diagram drawn once, a train on a real route, one icon that changes shape.</span><code>svg.md</code></a></li>
+          <li><a class="pages__link" href="interaction.html"><span class="pages__name">Interaction</span><span class="pages__what">A carousel you can throw, a before and after divider, Observer slides, one magnetic button.</span><code>interaction.md</code></a></li>
+          <li><a class="pages__link" href="numbers.html"><span class="pages__name">Numbers</span><span class="pages__what">A real figure counting up once, with its source, without the line jumping.</span><code>numbers.md</code></a></li>
+          <li><a class="pages__link" href="menus.html"><span class="pages__name">Menus</span><span class="pages__what">A drawer that reverses cleanly when interrupted, with focus moved in and given back.</span><code>menus.md</code></a></li>
+        </ul>
+        <p class="never-note">And the list of what never to do, each with its reason: <code>references/gsap/never.md</code>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container lab-footer__inner">
+      <a href="index.html">All recipe pages</a>
+      <span>DesignKaro · GSAP 3.15.1</span>
+    </div>
+  </footer>
+</body>
+</html>

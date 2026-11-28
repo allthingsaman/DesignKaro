@@ -1,0 +1,14 @@
+/* tokens and base: nothing here should be flagged */
+:root {
+  --paper: #f6f3ee;
+  --ink: #1d1b18;
+  --accent: #7a3e1d;
+  --font-body: "Source Sans 3", system-ui, sans-serif;
+  --radius: 6px;
+}
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 1.125rem; line-height: 1.6; }
+.wrap { max-width: 70rem; margin-inline: auto; padding-inline: 1.25rem; }
+p { max-width: 65ch; }
+img { max-width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.card { transition: all .15s ease; }

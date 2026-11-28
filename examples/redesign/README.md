@@ -42,11 +42,11 @@ an order form posting to `/api/order`.
 
 ## The plan (Redesign)
 
-- **Look:** Clay (warm sand paper, terracotta, Fraunces + Work Sans), set on the site's own token
+- **Look:** Clay (bisque paper, a celadon glaze green, Caprasimo + Work Sans), set on the site's own token
   names in `styles.css`. Motion: quiet (hover colours only; nothing fades in).
 - **Page:** wordmark and two links · the hero says what Kaapi Works is, with "Order coffee" and the
   roast days, delivery, shipping and email as a facts card · one photo slot · the three coffees set
-  as a printed price list (the signature) · one terracotta band with the shipping promise · the order
+  as a printed price list (the signature) · one glaze-green band with the shipping promise · the order
   form with visible labels · a footer with the facts.
 - **Files:** `index.html`, `styles.css`, `script.js` (phone check kept as it was; the scroll header,
   menu button and fade-up code removed with the parts they drove).

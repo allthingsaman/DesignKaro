@@ -1,0 +1,68 @@
+/* Layout recipes (Flip) */
+
+/* ---------------------------------------------------------------- controls */
+.browser__controls { display: flex; flex-wrap: wrap; gap: var(--space-m) var(--space-xl); margin-bottom: var(--space-m); }
+.browser__controls[hidden] { display: none; }
+.segmented { display: inline-flex; border: var(--rule) solid var(--line-2); border-radius: var(--radius-2); }
+.segmented button {
+  min-height: 2.75rem; padding: var(--space-xs) var(--space-m); border: 0; background: transparent; color: var(--text-2);
+  cursor: pointer; transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+.segmented button + button { border-inline-start: var(--rule) solid var(--line-2); }
+.segmented button:hover { color: var(--text); }
+.segmented button[aria-pressed="true"] { background: var(--bg-3); color: var(--text); }
+.browser__count { min-height: 1.6em; margin-bottom: var(--space-l); color: var(--text-2); }
+
+/* ---------------------------------------------------------------- the grid and the list
+   The text pieces are as wide as their words in both views, so Flip only moves them and never
+   stretches a letter; only the rule (a line) is scaled. */
+.looks { display: grid; gap: var(--space-xl) var(--space-l); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.look { position: relative; display: grid; gap: var(--space-2xs); align-content: start; justify-items: start; padding-top: var(--space-m); }
+.look[hidden] { display: none; }
+.look__rule { position: absolute; inset: 0 0 auto; height: 1px; background: var(--line-2); transform-origin: 0 50%; }
+.look__name, .look__feel, .look__meta { width: max-content; max-width: 100%; }
+.look__feel { color: var(--text-2); }
+.look__meta { font-family: var(--font-mono); font-size: var(--step--1); color: var(--text-3); }
+
+.looks.is-list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.looks.is-list .look { grid-template-columns: 10rem minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--space-l); padding-block: var(--space-s); }
+@media (max-width: 40rem) {
+  .looks.is-list .look { grid-template-columns: minmax(0, 1fr) auto; }
+  .looks.is-list .look__feel { grid-column: 1; grid-row: 2; }
+  .looks.is-list .look__meta { grid-column: 2; grid-row: 1; }
+}
+
+/* ---------------------------------------------------------------- cards that open */
+.modes { display: grid; gap: var(--space-l); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.mode { position: relative; display: grid; gap: var(--space-s); align-content: start; justify-items: start; padding: var(--space-xl); }
+.mode > :not(.mode__surface) { position: relative; z-index: 1; }
+.mode__surface { position: absolute; inset: 0; z-index: 0; background: var(--bg-2); border-radius: var(--radius-3); }
+.mode__title { width: fit-content; font-size: var(--step-2); }
+.mode__when, .mode__more { color: var(--text-2); }
+.mode__open {
+  margin-top: var(--space-xs); min-height: 2.75rem; padding: var(--space-xs) var(--space-m);
+  border: var(--rule) solid var(--line-2); border-radius: var(--radius-1); background: transparent; color: var(--text); cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+.mode__open:hover { border-color: var(--accent); color: var(--accent); }
+.mode > .mode__open { position: static; }
+.mode__open::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: var(--radius-3); }   /* the whole card opens it */
+/* With the script, the details live in the dialog; without it they stay on the card. */
+.js-modes .mode__more { display: none; }
+/* The card's surface and title are "lifted" into the dialog while it is open. */
+.mode.is-lifted .mode__surface, .mode.is-lifted .mode__title { visibility: hidden; }
+.mode.is-landing { z-index: 2; }
+
+.mode-dialog {
+  width: min(40rem, 100% - 2 * var(--gutter)); max-width: none; max-height: calc(100svh - 2 * var(--space-xl));
+  padding: 0; border: 0; background: transparent; color: var(--text); overflow: visible;
+}
+.mode-dialog::backdrop { background: color-mix(in oklch, var(--bg), transparent 25%); }
+.mode-dialog__surface { position: absolute; inset: 0; background: var(--bg-2); border-radius: var(--radius-3); }
+.mode-dialog__content { position: relative; display: grid; gap: var(--space-l); justify-items: start; padding: var(--space-2xl); }
+.mode-dialog__title { width: fit-content; font-size: var(--step-4); }
+.mode-dialog__body p { color: var(--text-2); font-size: var(--step-1); }
+@media (max-width: 40rem) { .mode-dialog__content { padding: var(--space-xl); } }
+/* GSAP moves this button in; a CSS transition on the same property (base.css .btn transitions transform
+   for its press) would fight it and leave it 8px low. */
+.mode-dialog__close { transition-property: background-color, color, border-color; }

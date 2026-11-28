@@ -1,0 +1,31 @@
+{{define "index"}}
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}}</title>
+  <meta name="description" content="{{.Description}}">
+  <link rel="icon" href="/favicon.ico">
+  <meta property="og:image" content="/og.jpg">
+  <meta property="og:image:alt" content="The shop front at opening time">
+  <link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+  <main id="main" class="wrap">
+    <h1>{{.Heading}}</h1>
+    {{/* each service on its own line */}}
+    <ul>
+    {{range .Services}}
+      <li><a href="{{.URL}}">{{.Name}}</a> {{if .New}}<span>new</span>{{end}}</li>
+    {{end}}
+    </ul>
+    <form method="post" action="/book">
+      <label for="phone">Phone</label>
+      <input id="phone" name="phone" type="tel">
+      <button type="submit">Book a repair 🔧</button>
+    </form>
+  </main>
+</body>
+</html>
+{{end}}

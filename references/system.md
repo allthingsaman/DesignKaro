@@ -11,23 +11,26 @@ reads it first.
 ---
 look: clay
 motion: quiet
-stack: html          # html | astro | next | react | vue | svelte | wordpress | other
+stack: html          # html | next | react | vue | svelte | angular | astro | django | flask | rails | laravel | wordpress | spring | dotnet | go | phoenix | shopify | other (stacks.md)
 tokens: css/tokens.css
 ---
 # Design system: Sunrise Bakery
 
 ## Look
-Clay: warm sand paper, terracotta signal, Fraunces for headings, Work Sans for text.
+Clay: warm paper, its signal colour and its two faces (see `dk looks show clay`).
 Changes from the look: none.            <- or: accent changed to the shop sign's green, oklch(45% 0.08 150)
+Not the default: the default café site would be cream, a serif and terracotta with three menu cards;
+here the counter photo leads and the menu is typeset.
+Light or dark: light, because regulars check the menu on their phones in the morning, outdoors.
 
 ## Type
-- Headings: Fraunces 600. h1 only on the hero; section heads are h2 at --step-4.
-- Text: Work Sans 400, --step-0 (17px), line length 60ch.
+- Headings: the look's display face at its weight. h1 only on the hero; section heads are h2 at --step-4.
+- Text: the look's text face, --step-0 (17px), line length --measure (about 66 characters).
 - Numbers in tables: tabular figures.
 - Hindi and Marathi item names: Mukta, lang="hi"/"mr", same size as the English line.
 
 ## Colour
-- Page: --bg. Alternate sections: --bg-2. One terracotta band per page, for the main action.
+- Page: --bg. Alternate sections: --bg-2. One glaze-green band per page, for the main action.
 - Links: underlined, --text; hover --accent.
 
 ## Layout
@@ -36,7 +39,7 @@ Changes from the look: none.            <- or: accent changed to the shop sign's
 - Footer: address, hours, phone, map link, Instagram. No newsletter.
 
 ## Components
-- Buttons: .btn (terracotta) for the one main action per screen; .btn--quiet otherwise.
+- Buttons: .btn (glaze green) for the one main action per screen; .btn--quiet otherwise.
 - Menu card: two columns ≥ 48rem, dotted leaders between item and price.
 - Photo: <figure> with a caption, ratio 4:5 or 3:2, radius --radius-2.
 - Slots: data-slot with a description of what belongs there.

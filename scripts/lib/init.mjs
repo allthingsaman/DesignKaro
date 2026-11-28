@@ -30,17 +30,49 @@ export function typeScale({ base, ratioPhone, ratioDesktop }) {
 
 const COLOUR_NAMES = { bg: 'bg', bg2: 'bg-2', bg3: 'bg-3', text: 'text', text2: 'text-2', text3: 'text-3', line: 'line', line2: 'line-2', accent: 'accent', onAccent: 'on-accent', band: 'band', onBand: 'on-band' };
 
+// The main roles, then the look's optional extra colours (palette.extra: { name: 'oklch(…)' }), each
+// with a job its card names (looks/cards/<slug>.md), written as --name.
 function colourBlock(p, indent = '  ') {
-  return Object.entries(COLOUR_NAMES).map(([k, name]) => `${indent}--${name}: ${p[k]};`).join('\n') + `\n${indent}--focus: var(--accent);`;
+  const main = Object.entries(COLOUR_NAMES).map(([k, name]) => `${indent}--${name}: ${p[k]};`).join('\n') + `\n${indent}--focus: var(--accent);`;
+  const extra = Object.entries(p.extra || {});
+  return extra.length ? `${main}\n${indent}/* this look's extra colours: each has one job (see the look's card) */\n${extra.map(([name, v]) => `${indent}--${name}: ${v};`).join('\n')}` : main;
 }
 
 const isDarkPalette = (p) => /oklch\(\s*([\d.]+)%/.exec(p.bg) && Number(/oklch\(\s*([\d.]+)%/.exec(p.bg)[1]) < 50;
 
 export function fontStack(f) { return `'${f.family}', ${f.fallback}`; }
 
+// The Google Fonts stylesheet for the look's Google families (null when it has none).
 export function googleUrl(look) {
-  const specs = Object.values(look.fonts).map((f) => f.google).filter(Boolean);
+  const specs = Object.values(look.fonts).filter((f) => (f.source || 'google') === 'google').map((f) => f.google).filter(Boolean);
   return specs.length ? `https://fonts.googleapis.com/css2?${specs.map((s) => 'family=' + s).join('&')}&display=swap` : null;
+}
+
+// Every font the look needs, from every source: { preconnect: [{ href, crossorigin }], stylesheets: [href] }.
+// Fontshare (ITF Free Font License) gets one stylesheet per family: its CDN answers a request for two
+// families with only the first.
+export function fontLinks(look) {
+  const preconnect = [], stylesheets = [];
+  const g = googleUrl(look);
+  if (g) {
+    preconnect.push({ href: 'https://fonts.googleapis.com', crossorigin: false }, { href: 'https://fonts.gstatic.com', crossorigin: true });
+    stylesheets.push(g);
+  }
+  const fs = Object.values(look.fonts).filter((f) => f.source === 'fontshare' && f.fontshare).map((f) => f.fontshare);
+  if (fs.length) {
+    preconnect.push({ href: 'https://api.fontshare.com', crossorigin: false }, { href: 'https://cdn.fontshare.com', crossorigin: true });
+    for (const spec of new Set(fs)) stylesheets.push(`https://api.fontshare.com/v2/css?f[]=${spec}&display=swap`);
+  }
+  return { preconnect, stylesheets };
+}
+
+// The <link> lines for the <head>, in order.
+export function fontLinkTags(look) {
+  const { preconnect, stylesheets } = fontLinks(look);
+  return [
+    ...preconnect.map((p) => `<link rel="preconnect" href="${p.href}"${p.crossorigin ? ' crossorigin' : ''}>`),
+    ...stylesheets.map((h) => `<link rel="stylesheet" href="${h}">`),
+  ];
 }
 
 export function tokensCss(look, { both = false } = {}) {
@@ -152,17 +184,12 @@ export async function run(argv) {
     writeFileSync(file, text);
     console.log(c.green('wrote ') + file);
   }
-  const url = googleUrl(look);
   const theme = oklchToHex(look.light.bg);
   // Paths as seen from the site's own folder (where its pages are).
   const root = siteRootOf(out);
   const rel = (name) => (relative(root, join(out, name)) || name).split(sep).join('/');
   console.log(`\nPut these in the <head> of every page in ${root} (adjust the paths for pages in sub-folders), in this order:\n`);
-  if (url) {
-    console.log('<link rel="preconnect" href="https://fonts.googleapis.com">');
-    console.log('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
-    console.log(`<link rel="stylesheet" href="${url}">`);
-  }
+  for (const tag of fontLinkTags(look)) console.log(tag);
   console.log(`<link rel="stylesheet" href="${rel('tokens.css')}">\n<link rel="stylesheet" href="${rel('base.css')}">\n<link rel="stylesheet" href="${rel('site.css')}">`);
   console.log(`<meta name="theme-color" content="${theme}">`);
   if (args.tailwind) console.log('\nTailwind v4 (in your main CSS, after @import "tailwindcss"):\n\n' + tailwindTheme(look));

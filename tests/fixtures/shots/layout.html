@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout problems (test fixture)</title>
+<meta name="description" content="A test page with layout problems for the browser checks.">
+<link rel="icon" href="ok.svg" type="image/svg+xml">
+<!-- A page that is fine on R1–R12 but has each layout problem R13–R17 looks for:
+     R13 a card cut by the bottom of the first screen at 1440 × 900 (50px showing),
+     R14 a section that is mostly empty, R15 text on six different left edges,
+     R16 a headline of more than four lines on phones and three on desktop, R17 a sticky header that
+     covers link targets and keyboard focus. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; color: #1c1c1c; background: #fbfaf7; }
+  header { position: sticky; top: 0; z-index: 2; height: 72px; display: flex; align-items: center; gap: 8px; padding: 0 24px; background: #fff; border-bottom: 1px solid #c8c8c8; }
+  header a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: #1c1c1c; }
+  main { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  .hero { height: 778px; padding-top: 24px; }                        /* the card below starts at 850px */
+  .hero__picture { height: 260px; background: #e6dfd0; border-radius: 8px; }
+  h1 { font-size: clamp(40px, 6vw, 72px); line-height: 1.05; margin: 0 0 16px; }   /* R16 */
+  .card { padding: 8px 24px; background: #fff; border: 1px solid #9a9a9a; border-radius: 8px; } /* R13 */
+  .story { padding: 48px 0; }
+  .story h2, .empty h2 { margin: 0; }                                 /* R17: headings at the very top of their sections */
+  .empty { min-height: 720px; }                                       /* R14 */
+  @media (min-width: 800px) {                                         /* R15: six left edges at 1440 */
+    .i1 { margin-left: 48px; } .i2 { margin-left: 104px; } .i3 { margin-left: 168px; }
+    .i4 { margin-left: 232px; } .i5 { margin-left: 312px; }
+  }
+  footer { padding: 32px 24px; }
+  footer a { display: inline-flex; align-items: center; min-height: 44px; color: #1c1c1c; }
+</style>
+</head>
+<body>
+<header><a href="#story">Story</a><a href="#visit">Visit</a></header>
+<main>
+  <section class="hero">
+    <h1>A headline that keeps on going well past the point where anyone is still reading it on a phone</h1>
+    <p>The bakery opens at seven every morning except Monday, and the first loaves come out of the wood oven at half past.</p>
+    <div class="hero__picture" role="img" aria-label="The wood oven"></div>
+  </section>
+  <section class="cards">
+    <div class="card">
+      <h2>This week</h2>
+      <p>A card whose top edge peeks over the bottom of the first screen; <a href="#visit">see when we are open</a>.</p>
+      <p>Sourdough every day, rye from Thursday, and the seeded loaf on Saturday morning while it lasts.</p>
+      <p>Orders for Sunday close on Friday at six in the evening.</p>
+    </div>
+  </section>
+  <section id="story" class="story">
+    <h2>Our story</h2>
+    <p>We started with one oven in a garage and a list of twelve neighbours who wanted bread on Saturdays.</p>
+    <p class="i1">The garage became a shop in the spring, and the list became a queue that ran round the corner.</p>
+    <p class="i2">Read about <a href="#visit">our opening hours</a> before you come, because the bread often runs out.</p>
+    <p class="i3">The rye takes two days from the first mix to the shelf, so it is only on sale from Thursday.</p>
+    <p class="i4">Every loaf is shaped by hand, and the seeded one is rolled in sunflower, flax and pumpkin seeds.</p>
+    <p class="i5">We bake less on rainy days, when fewer people walk past, and give what is left to the shelter.</p>
+  </section>
+  <section id="visit" class="empty">
+    <h2>Visit</h2>
+  </section>
+</main>
+<footer><a href="#story">Back to our story</a></footer>
+</body>
+</html>

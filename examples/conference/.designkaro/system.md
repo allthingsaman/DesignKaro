@@ -77,3 +77,9 @@ filmmaking"). No exclamation marks.
 
 ## Pages
 - index.html: header · hero (title card) · programme (sequence) · tickets · venue · write to us · footer
+
+## Launch layer
+index.html has a description, og:title, og:description, og:image (with og:image:alt), og:type and
+twitter:card. The share image is `share.png` (1200 × 630, from `dk shots --share`); its address is
+`https://[domain]/share.png` until the site has a domain. `favicon.svg` is a high-contrast F drawn as
+shapes on the brass accent (no web font needed). theme-color is the page, #100c0a.

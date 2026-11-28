@@ -28,16 +28,22 @@ const paint = (code) => (s) => (tty ? `\x1b[${code}m${s}\x1b[0m` : String(s));
 export const c = { red: paint(31), yellow: paint(33), green: paint(32), dim: paint(2), bold: paint(1), cyan: paint(36) };
 
 export const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', '.next', 'out', 'vendor', '.git', '.designkaro', '.svelte-kit', '.astro', '.cache', 'coverage', '.hallmark']);
-export const SOURCE_EXT = new Set(['.html', '.htm', '.css', '.scss', '.js', '.mjs', '.jsx', '.tsx', '.ts', '.vue', '.svelte', '.astro']);
+export const SOURCE_EXT = new Set(['.html', '.htm', '.css', '.scss', '.js', '.mjs', '.jsx', '.tsx', '.ts', '.vue', '.svelte', '.astro',
+  // server templates: Django/Jinja2, ERB, Blade/PHP, Twig, JSP, Razor, Go, templ, Phoenix, Handlebars, EJS, Nunjucks, Liquid, Smarty
+  '.jinja', '.jinja2', '.j2', '.djhtml', '.erb', '.php', '.twig', '.jsp', '.jspx', '.cshtml', '.razor', '.gohtml', '.tmpl', '.tpl',
+  '.templ', '.heex', '.eex', '.leex', '.hbs', '.handlebars', '.mustache', '.ejs', '.njk', '.liquid',
+  // stylesheets
+  '.less', '.sass', '.styl']);
 
 // Every source file under the given paths (files are taken as given; folders are walked).
-export function walk(paths, exts = SOURCE_EXT) {
+// `skip(name, fullPath)` may leave out more folders than SKIP_DIRS (optional).
+export function walk(paths, exts = SOURCE_EXT, skip = null) {
   const files = [];
   const visit = (p) => {
     let st;
     try { st = statSync(p); } catch { return; }
     if (st.isDirectory()) {
-      if (SKIP_DIRS.has(basename(p))) return;
+      if (SKIP_DIRS.has(basename(p)) || (skip && skip(basename(p), p))) return;
       for (const name of readdirSync(p).sort()) visit(join(p, name));
     } else if (exts.has(extname(p).toLowerCase()) && !/\.min\.[a-z]+$/i.test(p)) files.push(p);
   };

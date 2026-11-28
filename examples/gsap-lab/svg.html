@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<!-- dk-allow A10: a local test bench for the recipes, never published or shared, so it has no share picture -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SVG · DesignKaro GSAP lab</title>
+  <meta name="description" content="SVG recipes tested in a real browser: a diagram drawn once with DrawSVG, a train following a real route with MotionPath, and one play and pause icon that changes shape with MorphSVG.">
+  <meta name="theme-color" content="#16181c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="stylesheet" href="css/svg.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/DrawSVGPlugin.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/MotionPathPlugin.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/MorphSVGPlugin.min.js" defer></script>
+  <script src="js/svg.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+  <header class="lab-header">
+    <div class="container lab-header__inner">
+      <a class="wordmark" href="index.html">GSAP lab <span>DesignKaro</span></a>
+      <nav class="lab-nav" aria-label="Recipe pages">
+        <ul role="list">
+          <li><a href="intro.html">Intros</a></li>
+          <li><a href="text.html">Text</a></li>
+          <li><a href="scroll.html">Scroll</a></li>
+          <li><a href="layout.html">Layout</a></li>
+          <li><a href="svg.html" aria-current="page">SVG</a></li>
+          <li><a href="interaction.html">Interaction</a></li>
+          <li><a href="numbers.html">Numbers</a></li>
+          <li><a href="menus.html">Menus</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="lab-intro">
+      <div class="container">
+        <h1>Lines that explain something, drawn once.</h1>
+        <p>Three recipes, each for one real drawing: a diagram, a route and an icon. Never for decoration.</p>
+        <p class="file">Recipes: <code>references/gsap/svg.md</code></p>
+      </div>
+    </section>
+
+    <section class="recipe" id="diagram" aria-labelledby="diagram-title">
+      <div class="container diagram-layout">
+        <header class="recipe__head">
+          <h2 id="diagram-title">A diagram, drawn once</h2>
+          <p>For a real diagram or a signature, the first time it comes into view: each line draws in the order you would follow it, and the labels arrive with their boxes. A section reveal; one drawing per page.</p>
+          <p>This one shows how <code>dk shots</code> looks at a page.</p>
+        </header>
+        <figure class="diagram">
+          <svg viewBox="0 0 480 400" role="img" aria-labelledby="diagram-caption">
+            <rect class="d-box" data-draw x="140" y="10" width="200" height="56" rx="4"/>
+            <text class="d-label" x="240" y="44">Your page</text>
+            <path class="d-line" data-draw d="M240 66 V122"/>
+            <path class="d-line" data-draw d="M233 113 L240 122 L247 113"/>
+            <rect class="d-box d-box--main" data-draw x="110" y="124" width="260" height="56" rx="4"/>
+            <text class="d-label" x="240" y="158">Headless Chrome</text>
+            <path class="d-line" data-draw d="M240 180 V214 M80 214 H400 M80 214 V258 M240 214 V258 M400 214 V258"/>
+            <rect class="d-box" data-draw x="10" y="260" width="140" height="64" rx="4"/>
+            <text class="d-label" x="80" y="298">Screenshots</text>
+            <rect class="d-box" data-draw x="170" y="260" width="140" height="64" rx="4"/>
+            <text class="d-label" x="240" y="298">Checks</text>
+            <rect class="d-box" data-draw x="330" y="260" width="140" height="64" rx="4"/>
+            <text class="d-label" x="400" y="286">Reduced motion,</text>
+            <text class="d-label" x="400" y="310">no JavaScript</text>
+            <text class="d-note" x="240" y="370">at 1440 and 390 pixels wide</text>
+          </svg>
+          <figcaption id="diagram-caption">How <code>dk shots</code> works: your page opens in headless Chrome, which makes the screenshots, runs the browser checks, and repeats both with reduced motion and with JavaScript off, at 1440 and 390 pixels wide.</figcaption>
+        </figure>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion and no JavaScript:</strong> the whole diagram is drawn from the start.</p>
+          <p><strong>Screen readers</strong> read the caption; the drawing itself is one image with that caption as its name.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="recipe" id="route" aria-labelledby="route-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="route-title">A train on a real route</h2>
+          <p>MotionPath for an object that follows a real route: a delivery, a trail, a line on a map. The train eases into every station and turns with the line. The visitor starts it; a ride along the line is content, like a video, so it may run longer than a second.</p>
+          <p>The button's icon is the third recipe: MorphSVG turns play into pause and back, one icon, one change of state.</p>
+        </header>
+        <figure class="journey">
+          <div class="journey__frame">
+          <svg class="journey__map" viewBox="-30 0 990 250" role="img" aria-labelledby="route-caption">
+            <path class="j-line" id="route-line" d="M40 190 H190 L250 130 H470 L530 70 H900"/>
+            <g class="j-stations">
+              <g class="j-station"><circle cx="40" cy="190" r="7"/><text x="40" y="226">Churchgate</text></g>
+              <g class="j-station"><circle cx="190" cy="190" r="7"/><text x="190" y="226">Mumbai Central</text></g>
+              <g class="j-station"><circle cx="330" cy="130" r="7"/><text x="330" y="166">Dadar</text></g>
+              <g class="j-station"><circle cx="470" cy="130" r="7"/><text x="470" y="166">Bandra</text></g>
+              <g class="j-station"><circle cx="610" cy="70" r="7"/><text x="610" y="40">Andheri</text></g>
+              <g class="j-station"><circle cx="750" cy="70" r="7"/><text x="750" y="40">Goregaon</text></g>
+              <g class="j-station"><circle cx="900" cy="70" r="7"/><text x="900" y="40">Borivali</text></g>
+            </g>
+            <rect class="j-train" x="-15" y="-7" width="30" height="14" rx="7"/>
+          </svg>
+          </div>
+          <figcaption id="route-caption">Mumbai's Western line, selected stations from Churchgate to Borivali in their real order. A schematic: the bends and spacing are not to scale.</figcaption>
+          <div class="journey__controls">
+            <button class="btn journey__play" type="button" hidden>
+              <svg class="journey__icon" viewBox="0 0 24 24" aria-hidden="true"><path class="icon-a" d="M7 5 L12.5 8.5 L12.5 15.5 L7 19 Z"/><path class="icon-b" d="M12.5 8.5 L18 12 L18 12 L12.5 15.5 Z"/></svg>
+              <span class="journey__label">Run the train</span>
+            </button>
+            <p class="journey__now" hidden>At <span class="journey__station">Churchgate</span></p>
+          </div>
+        </figure>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion and no JavaScript:</strong> the line and all seven stations are drawn; there is no train and no button.</p>
+          <p><strong>Keyboard:</strong> the button runs, pauses and runs the train again with Enter or Space; its words say what it will do.</p>
+        </div>
+      </div>
+    </section>
+    <nav class="pager container" aria-label="Recipe pages, in order">
+      <a href="layout.html">Back: Layout</a>
+      <a href="interaction.html">Next: Interaction</a>
+    </nav>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container lab-footer__inner">
+      <a href="index.html">All recipe pages</a>
+      <span>DesignKaro · GSAP 3.15.1</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // Tests for the scrubbed-footage engine's math (assets/footage-scroll.js, loaded in a bare VM, so no
-// browser is needed) and for `dk footage encode` (skipped when ffmpeg is missing). The clips are tiny
-// (320 x 180, 2 s) and ffmpeg runs one call at a time.
+// browser is needed), for `dk footage plan`, and for `dk footage encode` (skipped when ffmpeg is
+// missing). The clips are tiny (320 x 180, 2 s) and ffmpeg runs one call at a time.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -237,6 +237,96 @@ test('--from/--to cut frame-exactly and keep the --to frame', { skip: !hasFfmpeg
     assert.equal(best(framePng(file, 0, join(dir, 'head.png')), [14, 15, 16]), 15, 'starts on frame 15');
     assert.equal(best(framePng(file, 15, join(dir, 'tail.png')), [29, 30, 31]), 30, 'ends on frame 30');
   } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+/* ---------- dk footage plan ---------- */
+
+// The rows of the Markdown table that follows `heading` (up to the next blank line).
+function tableRows(md, heading) {
+  const lines = md.split('\n');
+  let i = lines.findIndex((l) => l.startsWith(heading));
+  assert.ok(i >= 0, `no "${heading}" section`);
+  while (i < lines.length && !lines[i].startsWith('| ')) i++;
+  const rows = [];
+  for (i += 2; i < lines.length && lines[i].startsWith('| '); i++) rows.push(lines[i].split('|').slice(1, -1).map((c) => c.trim()));
+  return rows;
+}
+
+test('plan: parts and join clips, with every section in order', async () => {
+  const { planMarkdown } = await import('../scripts/lib/footage.mjs');
+  const md = planMarkdown({ parts: 4 });
+  const heads = md.split('\n').filter((l) => l.startsWith('## ')).map((l) => l.replace(/^## \d+\. /, ''));
+  assert.deepEqual(heads, ['Honesty', 'Style preamble', 'Parts (wide, 16:9)', 'Joins (wide)', 'Probes (before the build, at the cheapest settings)', 'Cost gate', 'After generating']);
+  const parts = tableRows(md, '## 3.');
+  assert.deepEqual(parts.map((r) => r[0]), ['01', '02', '03', '04']);
+  assert.ok(parts.every((r, i) => r[5] === `stills/0${i + 1}.png (approved)`), 'each part starts from its own approved still');
+  const joins = tableRows(md, '## 4.');
+  assert.deepEqual(joins.map((r) => r[0]), ['01-02', '02-03', '03-04']);
+  assert.deepEqual(joins[0].slice(1, 3), ['media/01-last.webp', 'media/02.webp'], 'a join runs from the exact last frame to the next first frame');
+  assert.match(md, /\[Art direction: brand-true or photoreal/, 'a slot for the style when none is given');
+  assert.match(md, /about 30 dB PSNR/);
+  assert.match(md, /False pass|false pass/);
+  assert.match(md, /above 70%/);
+  const cost = tableRows(md, '## 6.');
+  assert.deepEqual(cost.map((r) => [r[0], r[1]]).slice(0, 3), [['Stills, wide', '4'], ['Part clips, wide', '4'], ['Join clips, wide', '3']]);
+  assert.ok(cost.some((r) => /Retakes, about 15%/.test(r[0])) && cost.some((r) => /Total/.test(r[0])));
+  assert.ok(cost.every((r) => r.slice(2).every((c) => c === '______' || c === '')), 'costs are blanks to measure, never guesses');
+  assert.equal((md.match(/footage encode raw\//g) || []).length, 7, 'an encode line per part and join');
+  assert.ok(!/portrait/i.test(md.split('## 6.')[1] ?? ''), 'no phone rows without --phone');
+});
+
+test('plan: --phone adds the native portrait chain and doubles the clips', async () => {
+  const { planMarkdown } = await import('../scripts/lib/footage.mjs');
+  const md = planMarkdown({ parts: 3, phone: true, style: 'Photoreal film still, warm stone and olive.' });
+  assert.match(md, /```text\nPhotoreal film still, warm stone and olive\. No text, no letters/, 'the style goes into the preamble as given');
+  const phone = md.slice(md.indexOf('Phone chain'));
+  const partRows = phone.split('\n').filter((l) => /^\| 0\d \|/.test(l));
+  const joinRows = phone.split('\n').filter((l) => /^\| 0\d-0\d \|/.test(l));
+  assert.equal(partRows.length, 3);
+  assert.equal(joinRows.length, 2);
+  assert.ok(partRows.every((r) => r.includes('-phone.png (approved)')), 'portrait parts start from portrait stills');
+  assert.ok(joinRows[0].includes('media/01-phone-last.webp') && joinRows[0].includes('media/02-phone.webp'), 'portrait joins chain on portrait frames');
+  assert.match(md, /To generate: 6 stills, 10 clips/);
+  assert.match(md, /\| Part clips, portrait \| 3 \|/);
+  assert.match(md, /\| Join clips, portrait \| 2 \|/);
+  assert.ok(md.includes('--phone --phone-src raw/01-02-phone.mp4'));
+});
+
+test('plan: --legs chains each part from the last frame of the one before, with no joins', async () => {
+  const { planMarkdown } = await import('../scripts/lib/footage.mjs');
+  const md = planMarkdown({ parts: 3, legs: true, phone: true });
+  const parts = tableRows(md, '## 3.');
+  assert.deepEqual(parts.map((r) => r[5]), ['stills/01.png (approved)', 'media/01-last.webp', 'media/02-last.webp']);
+  assert.ok(!/^\| 0\d-0\d \|/m.test(md), 'no join rows');
+  assert.match(md, /data-fade="0\.05"/);
+  assert.match(md, /To generate: 2 stills, 6 clips/);
+  assert.ok(md.includes('media/01-phone-last.webp'), 'the phone legs chain on their own frames');
+  assert.ok(!/End frame:/.test(md), 'no end-frame probe without joins');
+});
+
+test('plan command: writes the file, keeps an existing one, checks its options', async () => {
+  const { run } = await import('../scripts/lib/footage.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'dk-footage-plan-'));
+  const log = console.log, err = console.error;
+  console.log = console.error = () => {};
+  try {
+    const out = join(dir, '.designkaro', 'footage-plan.md');
+    assert.equal(await run(['plan', '--parts', '2', '--out', out]), 0);
+    const first = readFileSync(out, 'utf8');
+    assert.match(first, /Parts: 2 · joins: 1/);
+    assert.equal(await run(['plan', '--parts', '5', '--out', out]), 1, 'an existing plan is not replaced');
+    assert.equal(readFileSync(out, 'utf8'), first);
+    assert.equal(await run(['plan', '--parts', '5', '--out', out, '--force']), 0);
+    assert.match(readFileSync(out, 'utf8'), /Parts: 5 · joins: 4/);
+    assert.equal(await run(['plan', '--parts', '0', '--out', join(dir, 'x.md')]), 2);
+    assert.equal(await run(['plan', '--parts', 'many', '--out', join(dir, 'x.md')]), 2);
+    assert.equal(await run(['plan', '--style']), 2);
+    assert.equal(await run(['plan', '--help']), 0);
+    assert.ok(!existsSync(join(dir, 'x.md')));
+  } finally {
+    console.log = log; console.error = err;
     rmSync(dir, { recursive: true, force: true });
   }
 });

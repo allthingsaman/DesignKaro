@@ -11,7 +11,7 @@
 // source.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, statSync, copyFileSync, writeFileSync, rmSync, mkdtempSync } from 'node:fs';
-import { join, basename, extname, resolve, relative } from 'node:path';
+import { join, basename, extname, resolve, relative, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { parseArgs, c, fail, SKILL_DIR } from './util.mjs';
 
@@ -417,6 +417,151 @@ async function demoCommand(argv) {
   }
 }
 
+/* ---------- The plan for generated footage ---------- */
+
+const STYLE_SLOT = '[Art direction: brand-true or photoreal. The medium (photograph, film still), the light, the palette by name, the materials, the lens.]';
+const CLIP_PROMPT = 'Single continuous camera move, no cuts. Continue the same slow, steady forward glide. [THE MOVE]. ' +
+  'The camera moves into [SCENE] toward [FOCAL POINT]. In the final second, settle into a slow, steady forward glide ' +
+  'toward [THE NEXT SCENE]. [STYLE PREAMBLE] Smooth, slow, subtle parallax. No text.';
+const JOIN_PROMPT = 'Single continuous camera move, no cuts. Continue the same slow, steady forward glide out of [SCENE BEFORE] ' +
+  'and on into [SCENE AFTER], arriving on the given last frame. Never pull back. [STYLE PREAMBLE] Smooth, slow. No text.';
+
+// A fill-in plan (Markdown) for generating a site's footage: references/footage-scroll.md section 8.
+// parts: how many parts; style: the art direction; phone: add the native portrait chain;
+// legs: sequential legs (each part starts from the last frame of the one before, no joins).
+export function planMarkdown({ parts = 4, style = '', phone = false, legs = false } = {}) {
+  const ids = Array.from({ length: parts }, (_, i) => String(i + 1).padStart(2, '0'));
+  const joins = legs ? [] : ids.slice(1).map((id, i) => `${ids[i]}-${id}`);
+  const art = String(style).trim() || STYLE_SLOT;
+  const preamble = /no text/i.test(art) ? art : `${art} No text, no letters, no numbers, no logos, no people.`;
+  const stills = legs ? 1 : parts;
+  const chains = phone ? ['wide', 'phone'] : ['wide'];
+  const sfx = (kind) => (kind === 'phone' ? '-phone' : '');
+
+  const partRows = (kind) => ids.map((id, i) => {
+    const from = legs && i ? `media/${ids[i - 1]}${sfx(kind)}-last.webp` : `stills/${id}${sfx(kind)}.png (approved)`;
+    const toward = i < parts - 1 ? `part ${ids[i + 1]}: ______` : 'the end of the story';
+    return `| ${id} | ______ | ______ | 8 s | 1.6 | ${from} | ${toward} |`;
+  });
+  const joinRows = (kind) => joins.map((j) => {
+    const [a, b] = j.split('-');
+    return `| ${j} | media/${a}${sfx(kind)}-last.webp | media/${b}${sfx(kind)}.webp | 4 s | leave it out |`;
+  });
+  const partHead = ['| Part | Scene (what is in it) | Camera move | Clip length | data-scroll | Starts from (exact still) | Ends drifting toward |',
+    '|---|---|---|---|---|---|---|'];
+  const joinHead = ['| Join | First frame (exact) | Last frame | Clip length | data-scroll |', '|---|---|---|---|---|'];
+
+  const L = [];
+  L.push('# Footage plan', '',
+    'Generated footage for this site, filled in with the owner before anything is generated.',
+    'Guide: DesignKaro `references/footage-scroll.md`, section 8.', '',
+    `- Parts: ${parts} · joins: ${joins.length} · chain: ${legs ? 'sequential legs (each part starts from the last frame of the one before)' : 'parts and join clips'}`,
+    `- Phone version: ${phone ? 'yes, a native 9:16 chain' : 'no (phones get the wide clips made smaller)'}`,
+    `- To generate: ${stills * chains.length} stills, ${(parts + joins.length) * chains.length} clips (before retakes)`, '');
+
+  L.push('## 1. Honesty', '',
+    '- [ ] The owner asked for generated footage, or has none and chose it over photographs.',
+    '- [ ] Nothing generated is shown as the real place or product. Where it matters the page says: "Illustrative footage" (where: ______).',
+    '- [ ] The look is brand-true or photoreal; the isometric clay miniature only because the owner asked for it.', '');
+
+  L.push('## 2. Style preamble', '',
+    'Pasted byte for byte into every still and every clip prompt. Never retyped.', '',
+    '```text', preamble, '```', '',
+    '- Image model and source (one for every still): ______',
+    '- Video model (one for every clip): ______',
+    '- Approved style reference still: ______ (none for photoreal rooms: a reference clones the room)',
+    `- [ ] Every start still is in its clip's shape (16:9 wide${phone ? ', 9:16 phone' : ''}), subject in the centre.`,
+    '- [ ] All stills reviewed side by side on one sheet before any video: same angle family, palette, light.', '');
+
+  L.push('## 3. Parts (wide, 16:9)', '',
+    'Camera move by concept: luxury, a half orbit; property, steadicam through doorways; industrial, a low',
+    'lateral track; travel, rise and reveal; craft, push in and ease back. Never reverse across a join.', '',
+    ...partHead, ...partRows('wide'), '',
+    'Every part prompt (keep the two drift sentences word for word):', '', '```text', CLIP_PROMPT, '```', '',
+    legs ? 'No end image for a leg: it would make the camera pull back. Check each last frame before the next leg.'
+      : 'Check each part\'s last frame: a calm forward glide, no sideways blur, no half-finished orbit.', '');
+
+  L.push('## 4. Joins (wide)', '');
+  if (legs) L.push('None: sequential legs hand over frame for frame. On the page, set `data-fade="0.05"` on the section and give every part the same clip length, data-scroll and data-linger.', '');
+  else L.push('Each join starts on the exact last frame of the part before and ends on the first frame of the part after.',
+    'Leave `data-scroll` out: the engine sets the length that keeps the speed continuous.', '',
+    ...joinHead, ...joinRows('wide'), '', 'Every join prompt:', '', '```text', JOIN_PROMPT, '```', '');
+
+  let n = 5;
+  if (phone) {
+    L.push(`## ${n++}. Phone chain (native portrait, 9:16)`, '',
+      'Its own portrait stills and its own frames, never the wide clips\' frames. It must be complete: one portrait',
+      'part between cropped neighbours pops at both seams.', '',
+      ...partHead, ...partRows('phone'), '');
+    if (!legs) L.push(...joinHead, ...joinRows('phone'), '');
+  }
+
+  L.push(`## ${n++}. Probes (before the build, at the cheapest settings)`, '',
+    'Again whenever the provider, the model or its options change.', '',
+    '- [ ] Start frame: frame 0 matches its input still at about 30 dB PSNR or more: ____ dB',
+    '      `ffmpeg -i probe.mp4 -i still.png -lavfi "[0:v]select=eq(n\\,0)[f];[1:v]scale=W:H[s];[f][s]psnr" -f null -` (W:H from ffprobe on the clip)',
+    '- [ ] The camera obeyed the prompt (it glides forward): ____',
+    ...(legs ? [] : ['- [ ] End frame: a join\'s last frame lands on the requested composition (a near miss around 27 dB is fine): ____ dB']),
+    '- [ ] Not a false pass: the image was really used (frame 0 matches, and the run was billed at the image price, not the text-only one).', '');
+
+  const row = (what, count) => `| ${what} | ${count} | ______ | ______ |`;
+  L.push(`## ${n++}. Cost gate`, '',
+    'Prices change: measure them. Generate one still and one clip at the final settings first.', '',
+    '| Item | Count | Cost each (measured) | Total |', '|---|---|---|---|');
+  for (const kind of chains) {
+    const k = kind === 'phone' ? 'portrait' : 'wide';
+    L.push(row(`Stills, ${k}`, stills), row(`Part clips, ${k}`, parts));
+    if (joins.length) L.push(row(`Join clips, ${k}`, joins.length));
+  }
+  L.push('| Retakes, about 15% (more for interiors) | | | ______ |', '| **Total** | | | ______ |', '',
+    '- Owner\'s balance: ______ · total as a share of it: ____ % (above 70%: warn the owner first)',
+    '- [ ] One still and one clip made first; the costs above are measured, not guessed.',
+    '- [ ] Draft pass at the cheapest tier approved (the journey and the seams): ______',
+    '- [ ] The owner said yes to the total on: ______', '');
+
+  const enc = (id) => `node <skill-dir>/scripts/dk.mjs footage encode raw/${id}.mp4 --name ${id} --out media${phone ? ` --phone --phone-src raw/${id}-phone.mp4` : ''}`;
+  L.push(`## ${n++}. After generating`, '',
+    `1. Download every result at once (links expire) into \`raw/\`.${legs ? ' Encode each leg before generating the next, so its -last.webp exists.' : ''}`,
+    '2. Encode:', '', '```sh', ...ids.map(enc), ...joins.map(enc), '```', '',
+    '3. Paste the printed `data-*` attributes into the parts and joins (`references/footage-scroll.md`, section 4).',
+    '4. `dk footage seams <page>`, then by eye. Judge a seam by its composition: a correct generated seam can read',
+    '   18 to 25 dB at full size from detail shimmer; a wrong one shows a different layout or props.', '');
+  return L.join('\n');
+}
+
+function planUsage() {
+  console.log(`${c.bold('dk footage plan')} · a fill-in plan for generating footage when the owner has none
+
+  dk footage plan [--parts 4] [--style "<art direction>"] [--phone] [--legs] [--out <file>] [--force]
+
+  --parts   how many parts (1 to 12, default 4); parts and joins get a row each
+  --style   the art direction, written into the style preamble (else a slot to fill)
+  --phone   add the native portrait (9:16) chain and its costs
+  --legs    sequential legs: each part starts from the last frame of the one before, no joins
+  --out     where to write it (default .designkaro/footage-plan.md); --force replaces an existing plan
+
+  Guide: references/footage-scroll.md, section 8.`);
+}
+
+async function planCommand(argv) {
+  const a = parseArgs(argv, ['phone', 'legs', 'force', 'help']);
+  if (a.help || a._.includes('-h') || a._.includes('help')) { planUsage(); return 0; }
+  const parts = a.parts == null ? 4 : Number(a.parts);
+  if (!Number.isInteger(parts) || parts < 1 || parts > 12) return fail('--parts needs a whole number from 1 to 12');
+  if (a.style === true) return fail('--style needs the art direction, in quotes');
+  if (a.out === true) return fail('--out needs a file name');
+  const out = resolve(a.out || join('.designkaro', 'footage-plan.md'));
+  if (existsSync(out) && !a.force) {
+    return fail(`${out} exists and may hold the owner's answers: pass --force to replace it, or --out <file>`, 1);
+  }
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, planMarkdown({ parts, style: a.style || '', phone: !!a.phone, legs: !!a.legs }));
+  const rel = relative(process.cwd(), out);
+  console.log(`${c.green('wrote')} ${rel && !rel.startsWith('..') ? rel : out}`);
+  console.log('  Fill it in with the owner; generate nothing until the cost gate says yes.');
+  return 0;
+}
+
 function usage() {
   console.log(`${c.bold('dk footage')} · scroll-scrubbed video
 
@@ -425,6 +570,8 @@ function usage() {
         desktop clip (keyframe every 8 frames) and, with --phone, a 720-wide phone clip (every 4),
         each with a first-frame poster and its exact last frame; never enlarged.
         --from/--to cut frame-exactly (the --to frame is kept, so the next piece can start on it).
+  plan  [--parts 4] [--style "..."] [--phone] [--legs] [--out <file>]
+        a fill-in plan for generating footage when the owner has none (.designkaro/footage-plan.md)
   demo  [--out footage-demo]      three test clips, two joins and a page that uses the engine
   seams <file|url>                screenshots on both sides of every join, with a similarity score`);
 }
@@ -432,6 +579,7 @@ function usage() {
 export async function run(args) {
   const [sub, ...rest] = args;
   if (sub === 'encode') return encodeCommand(rest);
+  if (sub === 'plan') return planCommand(rest);
   if (sub === 'demo') return demoCommand(rest);
   if (sub === 'seams') return (await import('./seams.mjs')).seams(rest);
   usage();

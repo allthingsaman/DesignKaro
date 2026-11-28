@@ -18,27 +18,39 @@ One page (`index.html`, `styles.css`, `script.js`), plain HTML and CSS, no build
   `coffee`, `quantity`, `grind`, `address`; `script.js` checks the phone number on submit.
 
 ## Changes (the redesign)
-- **Look:** Clay (warm sand paper, terracotta, Fraunces for headings, Work Sans for text), mapped
-  onto the site's own token names in `styles.css` `:root`. Changes from the look: an `--error` red
-  and a `--field` colour for inputs.
+- **Look:** Clay (bisque paper, a celadon glaze green, Caprasimo for headings, Work Sans for text),
+  mapped onto the site's own token names in `styles.css` `:root`. Changes from the look: an `--error`
+  red, a `--field` colour for inputs and `--on-dark-2` for secondary text in the ink footer.
 - **Token mapping (Clay role → this site's name):** bg → `--light`, bg-2 → `--light-2`,
   bg-3 → `--light-3`, field → `--field`, text → `--dark`, text-2 → `--gray`, text-3 → `--gray-2`,
   line → `--line`, line-2 → `--line-2`, accent → `--primary`, on-accent → `--on-primary`,
-  band → `--band`, focus → `--focus`, radius → `--radius` (and `--radius-sm`).
+  band → `--band`, on-band → `--on-band`, focus → `--focus`, radius-1 → `--radius-sm` (6px),
+  radius-2 → `--radius` (12px), radius-3 → `--radius-lg` (20px).
   Retired: `--secondary`, `--accent`, `--white`, `--gradient` (they existed only for the gradients,
   the pink hover and the glass).
-- **Fonts:** the same Google Fonts `<link>`, now Fraunces (500 to 700) and Work Sans (400, 500).
+- **Fonts:** the same Google Fonts `<link>`, now Caprasimo (its one weight, 400) and Work Sans (400,
+  500).
 
 ## Type
-- Headings: Fraunces 600, sentence case. One h1 (the hero). Section heads are h2.
-- Text: Work Sans 400 at `--step-0` (17px), line length `--measure` (about 66 characters).
-- Prices: tabular figures.
+- Headings: Caprasimo 400 (its only weight), sentence case, `font-synthesis: none` so the browser
+  never fakes a bold or an italic. One h1 (the hero). Section heads are h2. Caprasimo only at about
+  24px and up: the headings, the coffee names (`--step-3`, `--step-2` on small phones), the wordmark
+  (`--step-2`) and the line on the glaze band (`--step-3`). Never in paragraphs, labels or buttons.
+- Text: Work Sans 400 at `--step-0` (17px), line length `--measure` (about 66 characters). The facts'
+  values and the prices in Work Sans 500.
+- Prices: tabular, lining figures.
+- Caprasimo has no ₹ glyph: the one ₹ in the glaze band's line is a `.rupee` span in Work Sans 500
+  (the prices' face), so it never falls back to a thin system serif.
 
 ## Colour
-- Page `--light`. The hero's facts card and the order form sit on `--light-2`.
-- One terracotta band (`--band`) per page: the free-shipping line before the order form.
+- Page `--light` (bisque). The hero's facts card and the order form sit on `--light-2`.
+- One celadon glaze band (`--band`) per page: the free-shipping line, which leads into the order form.
+- Celadon (`--primary`) otherwise only for the main button, links on hover, the focus ring and text
+  selection: under a tenth of a screen. No second accent: warm colour will come from the photograph.
 - Footer: ink (`--dark`) with paper-coloured text.
-- Links: underlined, ink; hover terracotta.
+- Links: underlined, ink; hover celadon.
+- Corners: 6px on buttons and fields, 12px on the photo and the facts card, 20px on the order form
+  (the one large surface).
 
 ## Layout
 - Container 1180px, fluid gutter, sections `--section` apart. Left-aligned throughout.
@@ -46,7 +58,7 @@ One page (`index.html`, `styles.css`, `script.js`), plain HTML and CSS, no build
 - Footer: the practical facts (where, roast days, shipping, email). No link farm.
 
 ## Components
-- `.btn` (terracotta) is the one main action per screen: "Order coffee". `.link-arrow` otherwise.
+- `.btn` (celadon) is the one main action per screen: "Order coffee". `.link-arrow` otherwise.
 - Price list (`.price-list`): name and price on one line joined by a dotted leader, the tasting
   line below, set like the printed card on a roastery counter. This is the signature.
 - Facts card (`.facts`): roast days, delivery, shipping, email as a definition list.
@@ -63,3 +75,9 @@ marks, no claims the owner has not given.
 ## Pages
 - index.html: header · hero (name, line, Order coffee, facts card) · photo slot · the coffees ·
   shipping band · order form · footer
+
+## Launch layer
+index.html has a description, og:title, og:description, og:image (with og:image:alt), og:type and
+twitter:card. The share image is `share.png` (1200 × 630, from `dk shots --share`); its address is
+`https://[domain]/share.png` until the site has a domain. `favicon.svg` is a K drawn as lines on the
+celadon (no web font needed). theme-color is the bisque page, #f6e4d8.

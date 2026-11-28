@@ -13,21 +13,41 @@ a route or an integration is a failure however good it looks.
 | **Redesign** | the look (tokens, type, components' styling), section designs, page layouts | content, routes, URLs, data, forms, integrations, behaviour | yes: a file-level plan |
 | **Extend** | adds a page or section | everything existing; the new part follows `system.md` | no, unless it needs new components |
 
+**Improve moves one step at most.** Motion changes by one level at most (cinematic to quiet, still to
+quiet), and the layout keeps its character (a dense page stays dense, a calm one calm). Anything larger
+is a Redesign and needs the plan.
+
+**Extend copies or derives, component by component.** For every part the new page needs, either reuse
+an existing component as it is (copy) or build a new one from the site's tokens and the nearest existing
+component (derive). Say which for each in one line ("Event card: derived from the menu row"). Never
+invent a second button, card or heading style that already exists.
+
 ## 1. Inventory (read before you touch)
 
 - **A way back first:** if the site is not in git (or has uncommitted changes the user cares about),
   copy it to `.designkaro/before/` before changing anything, and say so.
 
-- **Stack:** `package.json` (framework, styling, UI libraries), config files (`tailwind.config.*`, CSS
-  entry with `@theme`, `postcss`), the folder layout, how pages and routes are defined, how to run it
-  (`npm run dev`, a static folder, a CMS theme).
+- **Stack:** whatever language it is written in (`stacks.md` § Recognise the stack: `package.json`,
+  `manage.py`, `Gemfile`, `composer.json`, `pom.xml`, `*.csproj`, `go.mod`, `mix.exs`, `theme.liquid`,
+  `theme.json`…), config files (`tailwind.config.*`, a CSS entry with `@theme`, `postcss`), the folder
+  layout, how pages and routes are defined, how to run it (`npm run dev`, `bin/dev`, `python manage.py
+  runserver`, `dotnet watch`, a static folder, a CMS theme).
 - **Styling system:** plain CSS, Sass, CSS modules, Tailwind (v3 config or v4 `@theme`), styled-
   components/Emotion, or a component library (shadcn/ui, MUI, Chakra, Bootstrap). Find where colours,
   fonts and spacing are defined: those are the levers.
 - **Existing tokens:** CSS variables, Tailwind theme values, Sass variables. Note their names.
 - **Components:** button, link, header, footer, card, form fields: where they live and who uses them.
-- **Content and behaviour you must not break:** forms and where they post, analytics, auth, CMS fields,
-  SEO metadata, URLs (and anything linking in).
+- **Protected contracts,** the things other people and programs rely on. List them before you change
+  anything, and keep every one unless the approved plan says otherwise:
+  - forms: where they post, the method, field names and validation;
+  - URLs and anchor IDs (`/menu#lunch` may be linked from Google, a QR code or an email);
+  - nav labels people know ("Book a table" stays, even if a new word reads better);
+  - analytics events and the classes, IDs or `data-*` attributes they hook onto;
+  - test selectors (`data-testid`, IDs the tests use);
+  - SEO: titles, descriptions, canonical links, structured data (JSON-LD), `hreflang`;
+  - legal and regulated copy (terms, disclaimers, a licence or registration number, a price shown
+    with tax), word for word;
+  - auth, CMS fields and integrations (chat, maps, booking widgets).
 
 ## 2. See it
 
@@ -56,7 +76,9 @@ three changes that would improve the site most.
 ## 4. The plan (Improve with many files, and every Redesign)
 
 One short message: the mode, the look (kept, adjusted, or new), the files you will change and why,
-what stays untouched, how it will be checked. Name every section you will remove (invented reviews, a
+what stays untouched, how it will be checked, **the riskiest change** and **the way back** (one line
+each: "Riskiest: the new header replaces the old menu script. Way back: the old header is kept in
+`.designkaro/before/`, or `git revert` of one commit"). Name every section you will remove (invented reviews, a
 stats band, a link farm, a menu that is not needed) and every behaviour you must keep (forms: action,
 method, field names and validation). Wait for a yes. Never delete a page, route or component without it
 being in the approved plan.
@@ -83,7 +105,9 @@ Sites made with AI builders carry claims nobody checked. Before the redesign, so
 - **Map the look onto their tokens,** do not add a parallel set. CSS variables: change the values, add
   missing roles with their naming style. Tailwind v4: edit `@theme` in the CSS entry. Tailwind v3: edit
   `theme.extend` in the config. Sass: the variables file. Component libraries: their theme object
-  (MUI `createTheme`, shadcn's CSS variables in `globals.css`, Bootstrap's Sass variables).
+  (MUI `createTheme`, shadcn's CSS variables in `globals.css`, Bootstrap's Sass variables; the role
+  mapping for each is in `stacks.md` § Component libraries). `dk tokens <look> --format <scss | tailwind3 |
+  json | …>` gives the look's values in their notation.
 - **Fonts:** swap through their font loading (`next/font`, `@fontsource`, a `<link>`), not a second
   mechanism.
 - **Components:** change the shared component once (Button, Header) rather than every use.
@@ -101,14 +125,18 @@ both, and give the user the paths of matching pairs (`before/index/desktop-1.png
 `after/index/desktop-1.png`) with the check counts: `check: 14 FAIL · 31 WARN → 0 FAIL · 3 WARN
 (explained)`. For a redesign, finish with the fresh-eyes review (`review.md`) on the after shots.
 
-## Frameworks: quick notes
+## Frameworks and stacks
 
-- **Next.js / React:** global styles in `app/globals.css` or `styles/`; fonts via `next/font`; images via
-  `next/image` (keep width/height); test with the dev server URL.
-- **Astro:** global CSS in a layout; `<ClientRouter />` for page transitions.
-- **Vue / Nuxt, Svelte / SvelteKit:** scoped styles per component; global tokens in the root CSS.
-- **WordPress:** change the theme's `theme.json` (palette, fonts, spacing) or the child theme's CSS;
-  never edit the parent theme directly.
-- **Shopify:** the theme's settings schema and CSS; keep Liquid logic untouched.
-- **Webflow / Wix / Squarespace:** you cannot edit their code here: deliver the audit and a written
-  spec (tokens, type, component changes) for the user to apply.
+Where each stack keeps its templates, styles, tokens and fonts, how to run it for `dk shots`, and how to
+theme its component library: [`stacks.md`](stacks.md). On an existing site, also:
+
+- **Never edit what updates underneath you:** a WordPress parent theme, a Hugo or Jekyll theme, a vendored
+  library, generated files (`app/assets/builds/`, `*_templ.go`, `dist/`). Override in the site's own files
+  (a child theme, the same path in the site's `layouts/`).
+- **Keep the template logic:** Liquid, Blade, Twig, ERB, Jinja, Razor, JSX conditions and loops, form
+  actions and field names stay as they are; change the markup's classes and the styles around them.
+- **Keep what people saved in an admin screen:** Shopify's `settings_data.json`, styles saved in the
+  WordPress Site Editor, a page builder's global settings. Change the defaults and tell the user what to
+  reset, rather than overwriting their choices.
+- **Hosted builders** (Webflow, Wix, Squarespace, Framer): audit the live URL and deliver a spec
+  (`stacks.md` § Stacks DesignKaro cannot edit directly).

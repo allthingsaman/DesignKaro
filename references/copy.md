@@ -25,6 +25,31 @@ and the same everywhere; designed copy is plain, specific and sounds like this b
 - **Practical facts in full:** hours, prices, address, delivery times, response times. Visitors come
   for these; do not hide them in a footer.
 
+## The second generation of tells
+
+Old AI copy was vague; new AI copy sounds crafted, which is why it survives review. Cap these per page
+(`dk check` C8 counts them): two-fragment headings ("Small batches. Big flavour.") once at most; no
+number-pair headings ("Four projects, four very different problems"); contrast frames ("not X but Y",
+"rather than", "without the") twice at most; negation runs ("No forms, no back-and-forth") once; no virtue
+words about the business itself (honest, genuinely, thoughtful, carefully, intentional, quietly, simply);
+no ", ensuring …" tails; no "The result? …"; no "Below, you'll find …"; no dead metaphors (journey,
+ecosystem, landscape, "in the heart of", nestled, "where X meets Y"); no hedging ("may help", "can
+potentially").
+
+**Do not over-correct.** "Short sentences and full stops" turned into a drumbeat of fragments is its own
+tell. Let each section have one longer, flowing sentence; colons and brackets are fine.
+
+## Specifics must be real
+
+The cure for vague copy is specific copy, and the risk is inventing the specifics. Every time, count,
+duration, year, response time, trial length, batch or edition number must come from the brief's "Real"
+line. "We reply within a day" only if the owner said so; otherwise a slot ("[how soon you reply]"), or
+leave the promise out. Numbers live inside the sentence they prove, not in a strip of big figures.
+
+**One fact, one wording.** Hours, phone numbers, prices and addresses are written the same way everywhere
+they appear; an action keeps its name through the flow ("Book a table" → "Table booked", never "Reserve"
+on one page and "Book" on another). Errors never apologise; they say what to do.
+
 ## Microcopy
 
 - Form labels say what to type ("Email address"); hints say why ("We send the booking confirmation

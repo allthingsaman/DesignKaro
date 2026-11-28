@@ -1,0 +1,16 @@
+<section class="hero">
+  <h1>{{ title }}</h1>
+  <p>{{ intro }}</p>
+  @if (photo) {
+    <img [src]="photo.url" [alt]="photo.alt" width="1200" height="800">
+  } @else {
+    <p>No photo yet.</p>
+  }
+  <ul>
+    @for (item of items; track item.id) {
+      <li><a [routerLink]="['/items', item.id]" href="/items">{{ item.name }}</a></li>
+    }
+  </ul>
+  <button type="button" (click)="save()" [attr.aria-label]="'Save ' + title"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button type="button" (click)="close()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12"/></svg></button>
+</section>

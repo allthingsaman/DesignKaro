@@ -98,6 +98,20 @@ said so (otherwise it is an invented claim). Real prices or a slot.
 Prefer showing the result in place. A toast only for things the page cannot show (saved in the
 background, sent an email), in a `role="status"` region, staying 4 to 6 seconds, dismissible.
 
+## Small things that read as care
+
+- Browser surfaces in the look: `accent-color` (checkboxes, radios, range) and `caret-color` from the
+  accent; `::selection` from the tokens (base.css does all three).
+- `touch-action: manipulation` on buttons and links (no double-tap zoom delay); `overscroll-behavior:
+  contain` on menus, drawers and dialogs so the page behind does not scroll.
+- Placeholders show an example ("riya@example.in"), never repeat the label.
+- Email and username fields: `spellcheck="false"`, `autocapitalize="off"`, the right `autocomplete`.
+- The submit button stays enabled until the request starts; then it shows progress.
+- Real characters: "…" not "...", "×" not "x", "–" for ranges.
+- `translate="no"` on the brand name.
+- Light text on a dark surface reads thinner: give it a little more line height and a slightly heavier
+  weight or size than the same text on paper.
+
 ## Accessibility checklist
 
 Landmarks (`header`, `nav`, `main`, `footer`), one `h1`, headings in order, alt text, labels, focus

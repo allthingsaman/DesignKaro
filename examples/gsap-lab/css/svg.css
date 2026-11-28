@@ -1,0 +1,36 @@
+/* SVG recipes */
+
+/* ---------------------------------------------------------------- the diagram */
+.diagram-layout { display: grid; gap: var(--space-2xl); }
+@media (min-width: 60rem) {
+  .diagram-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-3xl); }
+  .diagram-layout .recipe__notes { grid-column: 1 / -1; }
+}
+.diagram { display: grid; gap: var(--space-m); max-width: 30rem; }
+.diagram svg { width: 100%; height: auto; overflow: visible; }
+.d-box { fill: none; stroke: var(--line-2); stroke-width: 1.5; }
+.d-box--main { stroke: var(--accent); }
+.d-line { fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.d-label { fill: var(--text); font-family: var(--font-body); font-size: 18px; text-anchor: middle; }
+.d-note { fill: var(--text-2); font-family: var(--font-mono); font-size: 15px; text-anchor: middle; }
+
+/* ---------------------------------------------------------------- the route */
+.journey { display: grid; gap: var(--space-l); }
+.journey__map { width: 100%; height: auto; overflow: visible; }
+.j-line { fill: none; stroke: var(--line-2); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.j-station circle { fill: var(--bg); stroke: var(--text-2); stroke-width: 3; transition: fill var(--dur-2) var(--ease-out), stroke var(--dur-2) var(--ease-out); }
+.j-station.is-passed circle { fill: var(--accent); stroke: var(--accent); }
+.j-station text { fill: var(--text); font-family: var(--font-body); font-size: 17px; text-anchor: middle; }
+.j-train { fill: var(--accent); display: none; }
+.motion .j-train { display: inline; }
+.journey__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-l); }
+.journey__controls [hidden] { display: none; }
+.journey__icon { width: 1.25rem; height: 1.25rem; }
+.journey__icon path { fill: currentColor; }
+.journey__now { color: var(--text-2); font-family: var(--font-mono); }
+.journey__station { color: var(--text); }
+/* Phones get the same map at a readable size; it scrolls sideways inside its own frame. */
+@media (max-width: 40rem) {
+  .journey__frame { overflow-x: auto; padding-bottom: var(--space-xs); }
+  .journey__map { width: 47.5rem; max-width: none; }
+}

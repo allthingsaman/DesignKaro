@@ -117,7 +117,8 @@
       }
       tl.addLabel(`s${i}`, i);
     }
-    tl.to({}, { duration: 0.4 });                                   // the last session holds before the pin lets go
+    tl.to({}, { duration: 0.4 }).addLabel("end");                  // the last session holds, then a label at the very end:
+                                                                    // without it, slow wheel notches past the last session snap back into it
 
     return () => { ruler.remove(); section.classList.remove("is-sequenced"); };
   });

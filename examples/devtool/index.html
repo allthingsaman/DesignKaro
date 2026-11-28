@@ -5,14 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>logline · tail and search logs on every server over SSH</title>
   <meta name="description" content="logline is an open-source command-line tool that tails and searches logs on many servers at once over SSH, with no agent to install on the servers. MIT licence, written in Go.">
-  <meta name="theme-color" content="#111315">
+  <meta property="og:title" content="logline · tail and search logs on every server over SSH">
+  <meta property="og:description" content="An open-source command-line tool that tails and searches logs on many servers at once over SSH. Nothing to install on the servers.">
+  <!-- share image: replace [domain] with the site's address once it has one -->
+  <meta property="og:image" content="https://[domain]/share.png">
+  <meta property="og:image:alt" content="The top of the logline page: “Tail every server at once.” in pale type on graphite, the two install commands, and a sample of logline tail with each web server’s lines in its own colour">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#16181c">
   <script>
     document.documentElement.classList.add('js');
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/site.css">
@@ -155,12 +163,12 @@
 
         <dl class="hostlist" aria-label="What logline does">
           <div class="h1"><dt>ssh config</dt><dd>Reads your hosts from <code>~/.ssh/config</code>: the names you already type after <code>ssh</code>.</dd></div>
-          <div class="h2"><dt>@groups</dt><dd>Name a group like <code>@staging</code> and every host in it answers.</dd></div>
+          <div class="h2"><dt><code>@groups</code></dt><dd>Name a group like <code>@staging</code> and every host in it answers.</dd></div>
           <div class="h3"><dt>colour</dt><dd>Each host’s lines in their own colour, so one server never hides in another.</dd></div>
-          <div class="h4"><dt>--json</dt><dd>JSON output for jq and your own scripts.</dd></div>
-          <div class="h1"><dt>--since</dt><dd>A time window, with <code>--since</code> and <code>--until</code>.</dd></div>
+          <div class="h4"><dt><code>--json</code></dt><dd>JSON output for jq and your own scripts.</dd></div>
+          <div class="h1"><dt><code>--since</code></dt><dd>A time window, with <code>--since</code> and <code>--until</code>.</dd></div>
           <div class="h2"><dt>rotation</dt><dd>Keeps following a log file after it is rotated.</dd></div>
-          <div class="h3"><dt>ProxyJump</dt><dd>Works through a bastion host.</dd></div>
+          <div class="h3"><dt><code>ProxyJump</code></dt><dd>Works through a bastion host.</dd></div>
           <div class="h4"><dt>agent</dt><dd>None. Nothing to install, run or update on the servers.</dd></div>
         </dl>
       </div>

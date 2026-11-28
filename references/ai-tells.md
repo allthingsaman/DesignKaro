@@ -23,6 +23,24 @@ the rest needs your eye on the screenshots.
   quotes with full names and permission, or nothing. A missing fact is a marked slot.
 - **Fake faces** (I3): random avatars, AI portraits, stock people. Instead: the real team, or no faces.
 
+## 1a. Calibration: the new defaults (2026)
+
+Anti-AI advice itself became a default: by 2026 every model reaches for the same "tasteful" escapes.
+Treat these as tells too, unless the business's real material asks for exactly this:
+- **Warm cream paper + a high-contrast serif + a terracotta accent** (about `#F4F1EA`, `#D97757`): the
+  most generated "classy" look of 2026.
+- **Near-black + one acid-green or vermilion accent**, with mono labels.
+- **Broadsheet hairlines with zero radius** on everything, newspaper columns for a product.
+- **Flat ink with black boxes and heavy condensed display type** used for any brand.
+- **The SaaS card kit**: soft shadow cards, pill badges, a gradient-free "clean" grid of features.
+- **The 2026 default faces**: Fraunces, Playfair, Cormorant, Lora, Crimson, Newsreader, Syne, Space
+  Grotesk, Space Mono, IBM Plex, Inter as display, DM Sans/Serif, Outfit, Plus Jakarta Sans, Instrument
+  Sans/Serif, Geist.
+
+The cure is not a new default but a reason: the plan names the default for this kind of site, then says
+what this business's real material changes about it (SKILL.md § 4). **A subject association is never the
+reason** ("books → serif", "tech → mono", "café → cream and terracotta").
+
 ## 2. Layout tells
 
 - **The generated landing page**: centred hero with headline, subline and two buttons → logo strip →
@@ -42,6 +60,12 @@ the rest needs your eye on the screenshots.
   has mass: a picture, a table, a real list, a working control, or a statement set big.
 - **A hero that says nothing visual**: big headline on an empty wash. Instead: the hero shows the
   strongest real thing the business has.
+- **The stat strip**: three or four big numbers over one-word labels, even with real numbers. Instead:
+  each number inside the sentence it proves.
+- **Image and text split, three times in a row.** Instead: change the composition every section.
+- **A first screen with no hard fact.** Instead: one fact a visitor came for (today's hours, a starting
+  price, the date and city) and, where it exists, the action in its working form (the booking date and
+  party size, the menu itself), not a link to it.
 
 ## 3. Type tells
 
@@ -81,6 +105,16 @@ the rest needs your eye on the screenshots.
   pause on hover and focus.
 - **A loader before the page** ("Loading 87%"). Instead: the page itself, fast.
 
+## 5a. Surface tells
+
+- **A one-sided accent bar** on a rounded box (a thick left border with a radius).
+- **The ghost card**: a border and a wide soft shadow on the same element; or border + shadow + tinted
+  background together. Declare elevation once: a border, or a shadow, or a surface step.
+- **A hard offset shadow** (`4px 4px 0`) on anything that is not a deliberate poster look.
+- **Tailwind's default palette as brand colours** (`#10b981` success green, `#3b82f6`, `#6366f1`).
+- **The same hover on everything** (scale 1.05, or opacity 0.8, on every card and button).
+- **Gradient or rotating borders**; stripe or grid backgrounds and noise grain with no subject behind them.
+
 ## 6. Copy tells
 
 - **The vocabulary** (C1): unlock, elevate, seamless, revolutionise, supercharge, empower, unleash,
@@ -93,6 +127,15 @@ the rest needs your eye on the screenshots.
 - **Em-dash habits and exclamation marks** (C6, C7). Instead: short sentences and full stops.
 - **Headlines about the visitor's dreams** ("Your journey starts here"). Instead: say what the business
   is and does, in its own voice.
+- **The second generation** (lines that read like good copy, so they survive review): two-fragment
+  headings ("Small batches. Big flavour."); number pairs ("Four projects, four very different problems");
+  contrast frames ("not X but Y", "rather than", "without the") more than twice a page; negation runs ("No
+  forms, no back-and-forth"); virtue words about yourself (honest, genuinely, thoughtful, carefully,
+  intentional, quietly); a ", ensuring…" tail; "The result? …"; "Below, you'll find…"; dead metaphors
+  (journey, ecosystem, landscape, nestled, "where X meets Y"); hedging ("may help"). `dk check` C8 caps them.
+- **Invented specifics**: a batch number, "6:12 a.m.", "we reply within 2 hours", "a 14-day trial" that
+  nobody gave. Every time, count, duration, year, response time or trial length comes from the brief, or
+  it is a slot.
 
 ## 7. Picture tells
 
@@ -104,6 +147,10 @@ the rest needs your eye on the screenshots.
   real place; a marked slot when you do not have them yet.
 
 ## 8. Detail tells (look at the screenshots)
+
+- **Template chrome**: an arrow glued to every link ("Read more →"); a headline with two or three words in
+  another colour or italic; 01 / 02 / 03 markers on things that are not a sequence; meta strings joined
+  with " · "; "WORD — fragment" labels; mono type for prices and labels on a non-technical site.
 
 - Icons from three different sets; mixed corner radii (L7); shadows on everything.
 - Buttons with the same weight as links; two primary buttons side by side.

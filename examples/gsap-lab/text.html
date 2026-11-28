@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<!-- dk-allow A10: a local test bench for the recipes, never published or shared, so it has no share picture -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Text · DesignKaro GSAP lab</title>
+  <meta name="description" content="Text recipes tested in a real browser: a masked line reveal, a masked word reveal with room for descenders, and the one place ScrambleText is acceptable.">
+  <meta name="theme-color" content="#16181c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="stylesheet" href="css/text.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/SplitText.min.js" defer></script>
+  <!-- dk-allow M8: the lab's one ScrambleText use, on a technical product's status label, never a headline -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrambleTextPlugin.min.js" defer></script>
+  <script src="js/text.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+  <header class="lab-header">
+    <div class="container lab-header__inner">
+      <a class="wordmark" href="index.html">GSAP lab <span>DesignKaro</span></a>
+      <nav class="lab-nav" aria-label="Recipe pages">
+        <ul role="list">
+          <li><a href="intro.html">Intros</a></li>
+          <li><a href="text.html" aria-current="page">Text</a></li>
+          <li><a href="scroll.html">Scroll</a></li>
+          <li><a href="layout.html">Layout</a></li>
+          <li><a href="svg.html">SVG</a></li>
+          <li><a href="interaction.html">Interaction</a></li>
+          <li><a href="numbers.html">Numbers</a></li>
+          <li><a href="menus.html">Menus</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="lab-intro">
+      <div class="container">
+        <h1>Text that arrives in lines and words, never letters.</h1>
+        <p>Three recipes. Scroll down: each one plays once, when it comes into view.</p>
+        <p class="file">Recipes: <code>references/gsap/text.md</code></p>
+      </div>
+    </section>
+
+    <section class="recipe" id="lines" aria-labelledby="lines-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="lines-title">A statement, line by line</h2>
+          <p>For one statement or a section's lead line at display size. Each line rises from behind its own mask, in reading order. This is a cinematic page's section reveal; use it on one kind of element.</p>
+        </header>
+        <p class="statement" data-lines>A line that rises from behind its mask reads as one movement. Split the words into lines, keep the descenders, and let it play once.</p>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion and no JavaScript:</strong> the statement is plain text from the start; nothing is split.</p>
+          <p><strong>Screen readers</strong> hear the sentence once: SplitText puts the whole text in an <code>aria-label</code> and hides the line pieces.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="recipe" id="words" aria-labelledby="words-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="words-title">A short line, word by word</h2>
+          <p>For a short line of twelve words or fewer, set large. Each word rises behind its own mask, 40 ms apart, half a second in all. Longer text goes line by line instead.</p>
+        </header>
+        <p class="short-line" data-words>Every word keeps its descenders: gyp, jog, quay.</p>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion and no JavaScript:</strong> the line is plain text.</p>
+          <p><strong>Descender room:</strong> each word's mask reaches 0.15em below the line box, so the tails of g, y, p, q and j are never cut.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="recipe" id="scramble" aria-labelledby="scramble-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="scramble-title">ScrambleText, on one technical label</h2>
+          <p>Acceptable only on a technical product, on one short status label set in a monospace face, once. Never on a headline, a name or a sentence: there it is a gimmick and it hides the words while people try to read them.</p>
+        </header>
+        <div class="demo">
+          <dl class="spec">
+            <div><dt>Recipe</dt><dd>ScrambleText on one label</dd></div>
+            <div><dt>Plugin</dt><dd><code>ScrambleTextPlugin</code> 3.15.1</dd></div>
+            <div><dt>Status</dt><dd class="mono"><span class="visually-hidden">verified in the lab</span><span class="spec__status" data-scramble aria-hidden="true">verified in the lab</span></dd></div>
+          </dl>
+        </div>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion and no JavaScript:</strong> the label reads "verified in the lab" from the start.</p>
+          <p><strong>Screen readers</strong> read a hidden copy of the label; the scrambling copy is hidden from them, so they never hear random characters.</p>
+        </div>
+      </div>
+    </section>
+    <nav class="pager container" aria-label="Recipe pages, in order">
+      <a href="intro.html">Back: Intros</a>
+      <a href="scroll.html">Next: Scroll</a>
+    </nav>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container lab-footer__inner">
+      <a href="index.html">All recipe pages</a>
+      <span>DesignKaro · GSAP 3.15.1</span>
+    </div>
+  </footer>
+</body>
+</html>

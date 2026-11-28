@@ -1,8 +1,9 @@
 // F · Fonts and type
 import { parseFamilies, fontShorthandFamily, isGenericFamily, isSystemFamily, isIconFamily, isMonoFamily, aiFace, minFontPx, toPx, splitTop } from '../values.mjs';
-import { resolveVars, tw, classesOf } from '../context.mjs';
-import { textOf, prevEl, matchSelector, closest, stripPseudo } from '../html.mjs';
+import { resolveVars, tw, classesOf, sameSelectorDecls } from '../context.mjs';
+import { textOf, prevEl, matchSelector, closest, stripPseudo, childEls, walkEls, textBlocks } from '../html.mjs';
 import { where } from './colour.mjs';
+import { loadLooks, findLook } from '../../looks.mjs';
 
 export const group = 'F';
 
@@ -129,6 +130,8 @@ export function check(site, add) {
     if (s.kind !== 'family') continue;
     const face = aiFace(s.family);
     if (!face || reported.has(face)) continue;
+    // a mono face counts only as the body or display face (body, headings, --font-body / --font-display)
+    if (/mono/i.test(face) && !((s.rule && s.rule.selectors?.some((x) => /^(body|html|:root|h[1-3])$/.test(x.trim())) && !(s.decl && s.decl.prop.startsWith('--'))) || (s.decl && /^--(font|ff)-?(body|display|sans|serif|heading|base|text|main)$/i.test(s.decl.prop)))) continue;
     reported.add(face);
     add({ id: 'F2', level: 'WARN', file: s.file, line: s.line, anchors: s.rule ? [s.rule.line] : [],
       message: `${face} as a main face`, fix: `pick a pairing from the look; if ${face} is the client's brand font, keep it with "dk-allow F2: <why>"` });
@@ -284,7 +287,7 @@ export function check(site, add) {
       else if (!ch && px && px > 800 && isText) add({ id: 'F7', level: 'WARN', file: rule.file, line: d.line, anchors: [rule.line], message: `text column ${d.value} wide in ${where(rule)} (about ${Math.round(px / 8.5)} characters a line)`, fix: 'cap reading text at 55–75 characters: max-width: 65ch' });
     }
   }
-  if (!anyMeasure) {
+  if (!anyMeasure && site.hasCss) {
     for (const f of site.docs) {
       const long = f.doc.elements.find((e) => e.tag === 'p' && textOf(e).length >= 320);
       if (!long) continue;
@@ -293,6 +296,8 @@ export function check(site, add) {
       if (!measured) add({ id: 'F7', level: 'WARN', file: f, line: long.line, message: 'long paragraphs with no reading width', fix: 'cap text columns at 55–75 characters: max-width: 65ch (or a measure token)' });
     }
   }
+
+  checkMore(site, add);
 
   // F8 · eyebrow labels (styled uppercase, or capitals typed in the HTML) with wide letter-spacing
   const spacing = (v, fontPx) => {
@@ -351,6 +356,136 @@ export function check(site, add) {
     }
     if (brows.size >= 2) {
       for (const [p, where] of brows) add({ id: 'F8', level: 'WARN', file: f, line: p.line, message: `eyebrow label "${textOf(p)}" ${where} (${brows.size} on the page)`, fix: 'remove the spaced-capitals kicker; let the heading speak, or fold the word into it' });
+    }
+  }
+}
+
+// ---------- F9 to F18: chrome and craft (from the 2026 tell lists) ----------
+
+const HEAD = /^h[12]$/;
+const CODEISH = /(^|[\s>.#_-])(code|pre|kbd|samp|terminal|cli|shell|command|snippet|diff|log|console|repl|syntax|hljs|token|prompt)\b/i;
+const LABELY = /(^|[\s>.#_-])(label|labels|caption|meta|eyebrow|kicker|overline|tag|tags|badge|chip|pill|price|prices|cost|stat|stats|number|num|count|date|time|nav|menu|th|small|figcaption|byline|note|index|step|counter|amount|sku|unit)\b/i;
+const ARROW = /(?:→|›|»|↗|➜|⟶|➔|->|&rarr;)\s*$/;
+
+function checkMore(site, add) {
+  // a technical site (its look says so, or it shows real code) wears mono as its material
+  const showsCode = site.docs.some((f) => f.doc.elements.some((e) => e.tag === 'pre') || f.doc.elements.filter((e) => e.tag === 'code').length >= 3);
+  // A look with its own mono face (Graphite, Almanac, Sport…) sets measured figures in it on purpose.
+  let lookHasMono = false;
+  try { lookHasMono = !!(site.system?.look && findLook(loadLooks(), site.system.look)?.fonts?.mono); } catch { /* no looks file */ }
+  const technical = showsCode || lookHasMono || /tech|developer|devtool|terminal|code|mono|engineer|data|lab|cli/i.test(`${site.system?.look || ''} ${site.system?.text?.match(/^\s*(look|feel|genre):.*$/gim)?.join(' ') || ''}`);
+  const monoStack = (v) => { const fams = parseFamilies(resolveVars(site, v)); return fams.length > 0 && (fams.some((x) => /^(ui-)?monospace$/i.test(x)) || isMonoFamily(fams[0])); };
+  // Is running text itself set in mono (a technical look)? Then mono labels are the material, not a costume.
+  const bodyMono = site.rules.some((r) => r.selectors?.some((s) => /^(body|html|:root)$/.test(s.trim())) && r.decls.some((d) => d.prop === 'font-family' && monoStack(d.value)));
+
+  // F9 · the two-tone headline: 1 to 3 words in a heading set apart by colour, weight or italic
+  for (const f of site.docs) {
+    for (const h of f.doc.elements) {
+      if (!HEAD.test(h.tag)) continue;
+      const all = textOf(h);
+      if (!all || all.split(/\s+/).length < 3) continue;
+      for (const k of h.children || []) {
+        if (k.type !== 'el' || !/^(span|em|i|strong|b|mark)$/.test(k.tag)) continue;
+        const t = textOf(k);
+        const words = t.split(/\s+/).filter(Boolean).length;
+        if (!words || words > 3 || t === all) continue;
+        let why = k.tag === 'mark' ? 'a highlight' : (k.tag === 'em' || k.tag === 'i') ? 'italic' : null;
+        for (const c of classesOf(k)) {
+          const { base: b } = tw(c);
+          if (/^(text-(?!xs|sm|base|lg|xl|\dxl|left|right|center|balance|pretty|wrap|nowrap)[\w-]+|bg-clip-text|bg-gradient-to-\w+|italic|font-(semibold|bold|extrabold|black))$/.test(b)) why ||= /italic/.test(b) ? 'italic' : /font-/.test(b) ? 'weight' : 'colour';
+        }
+        for (const rule of site.rules) {
+          if (rule.token || rule.inline && rule.el !== k) continue;
+          if (!rule.inline && !rule.selectors?.some((s) => matchSelector(k, s) === true)) continue;
+          for (const d of rule.decls) {
+            if (/^(color|-webkit-text-fill-color|background(-image|-clip)?)$/.test(d.prop)) why ||= 'colour';
+            if (d.prop === 'font-style' && /italic|oblique/.test(d.value)) why ||= 'italic';
+            if (d.prop === 'font-weight' && (parseInt(d.value, 10) >= 600 || /bold/.test(d.value))) why ||= 'weight';
+          }
+        }
+        if (!why) continue;
+        add({ id: 'F9', level: 'WARN', file: f, line: k.line, message: `two-tone headline: "${t}" set apart by ${why} in "${all.slice(0, 50)}"`, fix: 'set the whole heading one way: one colour, one weight, one style; break the line if a word needs weight' });
+        break;
+      }
+    }
+  }
+
+  // F10 · monospace as costume: labels, prices, meta rows in mono on a look that is not technical
+  if (!technical && !bodyMono) {
+    const seen = new Set();
+    for (const rule of site.rules) {
+      if (rule.token || rule.keyframes || !rule.selectors) continue;
+      const d = rule.decls.find((x) => (x.prop === 'font-family' || x.prop === 'font') && monoStack(x.prop === 'font' ? (fontShorthandFamily(x.value) || '') : x.value));
+      if (!d) continue;
+      const sel = rule.selectors.find((s) => LABELY.test(s) && !CODEISH.test(s));
+      if (!sel || seen.has(sel)) continue;
+      seen.add(sel);
+      add({ id: 'F10', level: 'WARN', file: rule.file, line: d.line, anchors: [rule.line], message: `monospace on ${sel.length > 40 ? sel.slice(0, 37) + '…' : sel}, which is not code`, fix: 'set labels, prices and meta in the body face, a step smaller; keep mono for code' });
+    }
+    for (const f of site.docs) {
+      for (const el of f.doc.elements) {
+        if (!classesOf(el).includes('font-mono') || /^(code|pre|kbd|samp)$/.test(el.tag) || closest(el, (e) => /^(code|pre)$/.test(e.tag))) continue;
+        if (CODEISH.test(el.attrs.class || '') || [...walkEls(el)].some((e) => /^(code|pre|kbd)$/.test(e.tag))) continue;
+        add({ id: 'F10', level: 'WARN', file: f, line: el.line, message: `font-mono on <${el.tag}> "${textOf(el).slice(0, 30)}", which is not code`, fix: 'set labels, prices and meta in the body face, a step smaller; keep mono for code' });
+        break;
+      }
+    }
+  }
+
+  for (const f of site.docs) {
+    const els = f.doc.elements;
+    // F11 · arrows glued to link and button text
+    const arrows = els.filter((e) => (e.tag === 'a' || e.tag === 'button' || e.attrs.role === 'button') && ARROW.test(textOf(e)) && !closest(e.parent, (x) => x.tag === 'a' || x.tag === 'button'));
+    if (arrows.length >= 2) add({ id: 'F11', level: 'WARN', file: f, line: arrows[0].line, message: `${arrows.length} links or buttons end in an arrow ("${textOf(arrows[0]).slice(0, 30)}", …)`, fix: 'let the words carry the action; drop the arrow, or keep one for the single "next" link' });
+
+    // F12 · 01 / 02 / 03 markers outside an ordered list
+    const nums = els.filter((e) => !childEls(e).length && /^(\/\s*)?0[1-9](\s*[./])?$/.test(textOf(e)) && !closest(e, (x) => /^(ol|table|time|code|pre)$/.test(x.tag)));
+    if (nums.length >= 2) add({ id: 'F12', level: 'WARN', file: f, line: nums[0].line, message: `${nums.length} numbered markers (${nums.slice(0, 3).map((e) => textOf(e)).join(', ')}) outside an ordered list`, fix: 'if the order matters, use an <ol> and let the list number it; if it does not, drop the numbers' });
+
+    // F13 · meta strings joined with middle dots, three or more on a page
+    const blocks = textBlocks(f.doc);
+    const dotted = blocks.filter((b) => b.text.trim().length <= 140 && (b.text.match(/\s·\s/g) || []).length >= 2);
+    if (dotted.length >= 3) add({ id: 'F13', level: 'WARN', file: f, line: f.lineOf(dotted[0].map[0] ?? dotted[0].el.start), message: `${dotted.length} meta lines joined with " · " ("${dotted[0].text.trim().slice(0, 40)}")`, fix: 'set meta as a short list, columns or separate lines; keep a middle dot for one byline at most' });
+
+    // F14 · "WORD — fragment" labels
+    const dashLabels = els.filter((e) => { const t = textOf(e); return t.length <= 70 && /^[A-Z][A-Z0-9&'.]{1,}(\s[A-Z0-9&'.]+){0,3}\s+[—–-]\s+\S/.test(t) && !childEls(e).some((c) => textOf(c) === t); });
+    if (dashLabels.length >= 2) add({ id: 'F14', level: 'WARN', file: f, line: dashLabels[0].line, message: `${dashLabels.length} "WORD — fragment" labels ("${textOf(dashLabels[0]).slice(0, 40)}")`, fix: 'write the label as a plain phrase or a heading; the shouted word and dash are a template habit' });
+
+    // F15 · reading text at weight 600 or more (Tailwind on long paragraphs)
+    for (const el of els) {
+      if (el.tag !== 'p' && el.tag !== 'body') continue;
+      const bold = classesOf(el).find((c) => /^font-(semibold|bold|extrabold|black)$/.test(c));
+      if (bold && (el.tag === 'body' || textOf(el).length >= 120)) { add({ id: 'F15', level: 'WARN', file: f, line: el.line, message: `reading text set ${bold}`, fix: 'set running text at 400 (or 300 to 450 for a light look); keep weight for headings and short emphasis' }); break; }
+    }
+  }
+
+  for (const rule of site.rules) {
+    if (rule.token || rule.keyframes || rule.inline || !rule.selectors) continue;
+    const sels = rule.selectors.map((s) => stripPseudo(s).trim());
+    const reading = sels.some((s) => /(^|[\s>])(body|p|li|main|article)$/.test(s) && readingContext(s.replace(/article$/, 'p')));
+    const all = rule.decls;
+    // F15 · reading text at weight 600 or more
+    const fw = all.find((d) => d.prop === 'font-weight' && (parseInt(resolveVars(site, d.value), 10) >= 600 || /^(bold|bolder)$/.test(d.value.trim())));
+    if (fw && reading) add({ id: 'F15', level: 'WARN', file: rule.file, line: fw.line, anchors: [rule.line], message: `reading text at weight ${fw.value} in ${where(rule)}`, fix: 'set running text at 400 (or 300 to 450 for a light look); keep weight for headings and short emphasis' });
+    // F16 · capital display heads leaded under 1.0
+    const upper = all.some((d) => d.prop === 'text-transform' && /uppercase/.test(d.value));
+    const lh = all.find((d) => d.prop === 'line-height');
+    if (upper && lh && sels.some((s) => /(^|[\s>.])(h1|h2|h3|display|headline|title|hero__title|hero-title)\b/.test(s))) {
+      const v = parseFloat(lh.value);
+      if (/^[\d.]+$/.test(lh.value.trim()) && v < 1) add({ id: 'F16', level: 'WARN', file: rule.file, line: lh.line, anchors: [rule.line], message: `capitals at line-height ${lh.value} in ${where(rule)}: wrapped lines will touch`, fix: 'give capital headings a line-height of 1.0 at least (1.02 to 1.08 reads well)' });
+    }
+    // F17 · running text leaded tighter than 1.3
+    if (lh && reading) {
+      const v = lh.value.trim();
+      const ratio = /^[\d.]+$/.test(v) ? parseFloat(v) : /%$/.test(v) ? parseFloat(v) / 100 : null;
+      if (ratio != null && ratio > 0 && ratio < 1.3) add({ id: 'F17', level: 'WARN', file: rule.file, line: lh.line, anchors: [rule.line], message: `running text at line-height ${v} in ${where(rule)}`, fix: 'lead running text at 1.5 to 1.65' });
+    }
+    // F18 · justified text without hyphenation
+    const just = all.find((d) => d.prop === 'text-align' && /^justify$/.test(d.value.trim()));
+    if (just) {
+      const hy = sameSelectorDecls(site, rule).some((d) => /^(-webkit-)?hyphens$/.test(d.prop) && /auto/.test(d.value))
+        || site.rules.some((r) => r.selectors?.some((s) => /^(html|body|:root|\*)$/.test(s.trim())) && r.decls.some((d) => /^(-webkit-)?hyphens$/.test(d.prop) && /auto/.test(d.value)));
+      if (!hy) add({ id: 'F18', level: 'WARN', file: rule.file, line: just.line, anchors: [rule.line], message: `justified text without hyphens in ${where(rule)}`, fix: 'add hyphens: auto (with a lang on <html>), or set the text ragged right' });
     }
   }
 }

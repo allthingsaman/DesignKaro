@@ -142,6 +142,108 @@ export function pageLib() {
   const hex = (c) => `#${c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
   const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
+  // The colour drawn behind an element: its ancestors' backgrounds, composited, over the white canvas.
+  function behind(el) {
+    const layers = [];
+    for (let a = el.parentElement; a; a = a.parentElement) {
+      const bg = parseColor(cs(a).backgroundColor);
+      if (bg[3] > 0) { layers.push(bg); if (bg[3] >= 0.99) break; }
+    }
+    let c = [255, 255, 255, 1];
+    for (let i = layers.length - 1; i >= 0; i--) c = over(layers[i], c);
+    return c;
+  }
+
+  // A box a visitor sees as a box: a fill that differs from what is behind it, a border on three or
+  // more sides, a shadow, or a background picture or gradient.
+  function painted(el) {
+    const s = cs(el);
+    if (s.backgroundImage && s.backgroundImage !== 'none') return true;
+    if (s.boxShadow && s.boxShadow !== 'none') return true;
+    const sides = ['Top', 'Right', 'Bottom', 'Left'].filter((k) => parseFloat(s[`border${k}Width`]) >= 1
+      && !/none|hidden/.test(s[`border${k}Style`]) && parseColor(s[`border${k}Color`])[3] > 0.1).length;
+    if (sides >= 3) return true;
+    const fill = parseColor(s.backgroundColor);
+    if (fill[3] <= 0.1) return false;
+    const b = behind(el);
+    const f = over(fill, b);
+    return Math.abs(f[0] - b[0]) + Math.abs(f[1] - b[1]) + Math.abs(f[2] - b[2]) > 12;
+  }
+
+  const inFixed = (el) => { for (let a = el; a && a !== D.documentElement; a = a.parentElement) { const p = cs(a).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
+  const firstHeading = (el) => { const h = el.querySelector('h1, h2, h3, h4'); return h ? snippet(h, 36) : snippet(el, 36); };
+
+  // How many lines a block's text runs to (line fragments grouped by their height on screen).
+  function lineCount(el) {
+    const range = D.createRange();
+    const rects = [];
+    const walker = D.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.data.trim()) continue;
+      range.selectNodeContents(n);
+      for (const r of range.getClientRects()) if (r.width > 1 && r.height > 1) rects.push(r);
+    }
+    rects.sort((a, b) => a.top - b.top);
+    let lines = 0; let bottom = -Infinity;
+    for (const r of rects) {
+      const mid = (r.top + r.bottom) / 2;
+      if (mid > bottom) { lines++; bottom = r.bottom; } else bottom = Math.max(bottom, r.bottom);
+    }
+    return lines;
+  }
+
+  // The largest all-empty rectangle in a grid of cells (1 = content), by the histogram method.
+  function largestEmpty(grid, W, H) {
+    const hts = new Int32Array(W);
+    let best = { area: 0, x: 0, y: 0, w: 0, h: 0 };
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) hts[x] = grid[y * W + x] ? 0 : hts[x] + 1;
+      const stack = [];
+      for (let x = 0; x <= W; x++) {
+        const h = x < W ? hts[x] : 0;
+        let start = x;
+        while (stack.length && stack[stack.length - 1][1] >= h) {
+          const [sx, sh] = stack.pop();
+          const area = sh * (x - sx);
+          if (area > best.area) best = { area, x: sx, y: y - sh + 1, w: x - sx, h: sh };
+          start = sx;
+        }
+        stack.push([start, h]);
+      }
+    }
+    return best;
+  }
+
+  // The header that stays at the top of the window while the page scrolls (fixed or sticky).
+  function stickyHeader() {
+    const vw = innerWidth; const vh = innerHeight;
+    const op = opacityChain();
+    let best = null;
+    for (const el of D.body.querySelectorAll('*')) {
+      const p = cs(el).position;
+      if (p !== 'fixed' && p !== 'sticky') continue;
+      const r = el.getBoundingClientRect();
+      if (r.top > 2 || r.bottom < 24 || r.bottom > Math.min(240, vh * 0.35) || r.width < vw * 0.5) continue;
+      if (cs(el).visibility !== 'visible' || op(el) < 0.1) continue;
+      if (!best || r.bottom > best.bottom) best = { el, top: r.top, bottom: r.bottom, where: name(el) };
+    }
+    return best;
+  }
+
+  // Where a link target's first visible words (or the target itself) sit on screen.
+  function targetTop(t) {
+    const range = D.createRange();
+    const walker = D.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.data.trim() || !n.parentElement || cs(n.parentElement).visibility !== 'visible') continue;
+      range.selectNodeContents(n);
+      const r = range.getBoundingClientRect();
+      if (r.width > 1 && r.height > 1) return { top: r.top, bottom: r.bottom, text: n.data.trim().replace(/\s+/g, ' ').slice(0, 36) };
+    }
+    const r = t.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, text: snippet(t, 36) };
+  }
+
   return {
     // R1: is the document wider than the window, and which element sticks out furthest?
     overflowX() {
@@ -460,5 +562,197 @@ export function pageLib() {
     },
 
     pageHeight() { return Math.max(D.documentElement.scrollHeight, D.body ? D.body.scrollHeight : 0); },
+
+    // R13: cards and boxes cut by the bottom of the first screen, with only 1–95px of them showing.
+    // Full-bleed bands and photos, pictures, controls, small boxes and fixed/sticky parts are left out.
+    foldCut() {
+      const vw = innerWidth; const vh = innerHeight;
+      const op = opacityChain();
+      const cut = [];
+      for (const el of D.body.querySelectorAll('*')) {
+        if (/^(IMG|VIDEO|PICTURE|CANVAS|SVG|IFRAME|INPUT|SELECT|TEXTAREA|BUTTON|OPTION)$/i.test(el.tagName) || el.closest('svg')) continue;
+        const r = el.getBoundingClientRect();
+        const showing = vh - r.top;
+        if (r.top >= vh || r.bottom <= vh || showing < 1 || showing > 95) continue;
+        if (r.height < 64 || r.width < 100) continue;
+        if (r.left <= 1 && r.right >= vw - 1) continue; // a full-bleed band
+        if (cs(el).visibility !== 'visible' || op(el) < 0.1 || inFixed(el)) continue;
+        if (clippedAway(el, { left: r.left, right: r.right, top: r.top, bottom: vh })) continue;
+        if (!painted(el)) continue;
+        cut.push({ el, showing: Math.round(showing), w: Math.round(r.width), h: Math.round(r.height) });
+      }
+      return cut.filter((c) => !cut.some((o) => o !== c && o.el.contains(c.el)))
+        .map((c) => ({ where: name(c.el), text: snippet(c.el, 30), showing: c.showing, w: c.w, h: c.h }));
+    },
+
+    // R14: sections with a big blank area. The largest empty rectangle left by the section's visible
+    // content (text blocks, pictures, controls and painted boxes, each grown by 8px) as a share of the
+    // section's box. Spread-out whitespace (gutters, margins, line gaps) never makes one big rectangle;
+    // a half-empty hero or an empty column does. Photo sections and sections under 200px are left out.
+    emptyAreas(min = 0.35) {
+      const vw = innerWidth;
+      const op = opacityChain();
+      const out = [];
+      const C = 8;
+      for (const sec of new Set(D.querySelectorAll('main > *, section, article, header'))) {
+        const R = sec.getBoundingClientRect();
+        if (R.height < 200 || R.width < 200) continue;
+        const ss = cs(sec);
+        if (ss.visibility !== 'visible' || op(sec) < 0.1 || /url\(/.test(ss.backgroundImage)) continue;
+        if (R.right <= 0 || R.left >= vw || clippedAway(sec, R)) continue; // off to the side (a sideways track)
+        // GSAP's pin spacer is scroll distance, not blank design: skip it and anything holding one
+        if (sec.classList.contains('pin-spacer') || sec.querySelector('.pin-spacer')) continue;
+        const boxes = [];
+        let photo = false; let hiddenText = false;
+        const contentful = (el) => [...el.querySelectorAll('*')].some((d) => ownText(d) > 0 || /^(IMG|VIDEO|SVG|CANVAS|PICTURE|IFRAME|INPUT|SELECT|TEXTAREA|BUTTON)$/i.test(d.tagName));
+        for (const el of sec.querySelectorAll('*')) {
+          if (el.parentElement?.closest('svg')) continue;
+          const tag = el.tagName.toUpperCase();
+          const r = el.getBoundingClientRect();
+          if (r.width < 2 || r.height < 2) continue;
+          const s = cs(el);
+          const text = !SKIP_TEXT.has(el.tagName) && ownText(el) > 0;
+          if (s.visibility !== 'visible' || op(el) < 0.1) { if (text) hiddenText = true; continue; }
+          const media = /^(IMG|VIDEO|SVG|CANVAS|PICTURE|IFRAME|OBJECT|EMBED|INPUT|SELECT|TEXTAREA|BUTTON)$/.test(tag);
+          // A painted box the size of the section that holds the content is the section's own
+          // background; one with nothing inside (a picture slot, a colour block) is content itself.
+          const full = r.left <= R.left + 1 && r.right >= R.right - 1 && r.top <= R.top + 1 && r.bottom >= R.bottom - 1;
+          const box = painted(el) && (!full || !contentful(el));
+          if ((media || /url\(/.test(s.backgroundImage)) && r.width * r.height >= 0.6 * R.width * R.height) photo = true;
+          if (media || text || box) boxes.push(r);
+          // Rules (a border on one side, an <hr>) are ink too: a ruled list is not an empty area.
+          if (!box) {
+            for (const k of ['Top', 'Bottom', 'Left', 'Right']) {
+              const w = parseFloat(s[`border${k}Width`]);
+              if (!(w >= 1) || /none|hidden/.test(s[`border${k}Style`]) || parseColor(s[`border${k}Color`])[3] <= 0.1) continue;
+              boxes.push(k === 'Top' ? { left: r.left, right: r.right, top: r.top, bottom: r.top + w }
+                : k === 'Bottom' ? { left: r.left, right: r.right, top: r.bottom - w, bottom: r.bottom }
+                  : k === 'Left' ? { left: r.left, right: r.left + w, top: r.top, bottom: r.bottom }
+                    : { left: r.right - w, right: r.right, top: r.top, bottom: r.bottom });
+            }
+          }
+        }
+        // Content hidden by an animation or a state (a carousel, stacked panels, a reveal still to
+        // come) cannot be judged: leave the section out rather than guess.
+        if (hiddenText) continue;
+        if (photo) continue; // a deliberate full-bleed picture
+        const W = Math.ceil(R.width / C); const H = Math.ceil(R.height / C);
+        const grid = new Uint8Array(W * H);
+        for (const r of boxes) {
+          const x0 = Math.max(0, Math.floor((r.left - R.left - C) / C)); const x1 = Math.min(W, Math.ceil((r.right - R.left + C) / C));
+          const y0 = Math.max(0, Math.floor((r.top - R.top - C) / C)); const y1 = Math.min(H, Math.ceil((r.bottom - R.top + C) / C));
+          for (let y = y0; y < y1; y++) grid.fill(1, y * W + x0, y * W + Math.max(x0, x1));
+        }
+        const e = largestEmpty(grid, W, H);
+        const share = e.area / (W * H);
+        if (share <= min) continue;
+        const cx = (e.x + e.w / 2) / W; const cy = (e.y + e.h / 2) / H;
+        const where = [cy < 0.34 ? 'at the top' : cy > 0.66 ? 'at the bottom' : '', cx < 0.34 ? 'on the left' : cx > 0.66 ? 'on the right' : '']
+          .filter(Boolean).join(', ') || 'in the middle';
+        out.push({ el: sec, where: name(sec), text: firstHeading(sec), share: Math.round(share * 100), w: Math.round(e.w * C), h: Math.round(e.h * C), place: where, secW: Math.round(R.width), secH: Math.round(R.height) });
+      }
+      // A flagged section that holds another flagged one: report the inner one only.
+      return out.filter((o) => !out.some((i) => i !== o && o.el.contains(i.el))).map(({ el, ...rest }) => rest);
+    },
+
+    // R15: distinct left edges of text blocks inside main (x positions within 8px are one edge).
+    // Centred and right-aligned text, code, tables, forms, figures, nav and controls are left out, and
+    // so are one-line blocks under 40 characters (labels, dates, prices, captions).
+    textEdges() {
+      const main = D.querySelector('main') || D.body;
+      const op = opacityChain();
+      const SKIP = 'pre, code, table, svg, figure, form, nav, button, select, label, summary, [role="button"], [aria-hidden="true"], dialog';
+      const blocks = new Set();
+      const walker = D.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!n.data.trim()) continue;
+        let b = n.parentElement;
+        while (b && b !== main && /^inline|^contents$/.test(cs(b).display)) b = b.parentElement;
+        if (b) blocks.add(b);
+      }
+      const items = [];
+      for (const b of blocks) {
+        if (b.closest(SKIP) || SKIP_TEXT.has(b.tagName)) continue;
+        const s = cs(b);
+        if (s.direction === 'rtl' || /center|right|end/.test(s.textAlign)) continue;
+        const r = b.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2 || s.visibility !== 'visible' || op(b) < 0.1 || clippedAway(b, r)) continue;
+        const text = (b.innerText || '').replace(/\s+/g, ' ').trim();
+        if (!text || (text.length < 40 && lineCount(b) <= 1)) continue;
+        items.push({ x: r.left + scrollX + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft) + (parseFloat(s.textIndent) || 0), where: name(b), text: snippet(b, 30) });
+      }
+      items.sort((a, b) => a.x - b.x);
+      const edges = [];
+      for (const it of items) {
+        const e = edges[edges.length - 1];
+        if (e && it.x - e.x <= 8) e.n++;
+        else edges.push({ x: it.x, n: 1, where: it.where, text: it.text });
+      }
+      return edges.map((e) => ({ ...e, x: Math.round(e.x) }));
+    },
+
+    // R16: how many lines the headline runs to.
+    headlineLines() {
+      const op = opacityChain();
+      const h1 = [...D.querySelectorAll('h1')].find((h) => { const r = h.getBoundingClientRect(); return r.width > 0 && r.height > 0 && op(h) >= 0.1; });
+      return h1 ? { lines: lineCount(h1), text: snippet(h1, 48) } : null;
+    },
+
+    // R17: the sticky header, and in-page links (tagged data-dk-anchor) to check against it.
+    stickyHeader() { const h = stickyHeader(); return h ? { where: h.where, bottom: Math.round(h.bottom) } : null; },
+    anchorLinks(max = 3) {
+      const h = stickyHeader();
+      const op = opacityChain();
+      const seen = new Set();
+      const links = [];
+      for (const a of D.querySelectorAll('a[href*="#"]')) {
+        if (a.origin !== location.origin || a.pathname !== location.pathname || a.hash.length < 2) continue;
+        let id; try { id = decodeURIComponent(a.hash.slice(1)); } catch { continue; }
+        const t = D.getElementById(id) || D.getElementsByName(id)[0];
+        if (!t || seen.has(t)) continue;
+        const tr = t.getBoundingClientRect();
+        if (tr.width < 1 || tr.height < 1 || tr.top + scrollY < 300) continue; // near the top a header covers nothing
+        const r = a.getBoundingClientRect();
+        if (r.width < 4 || r.height < 4 || cs(a).visibility !== 'visible' || op(a) < 0.1 || clippedAway(a, r)) continue;
+        seen.add(t);
+        links.push({ a, id, inHeader: !!(h && h.el.contains(a)) });
+      }
+      links.sort((x, y) => Number(y.inHeader) - Number(x.inHeader));
+      return links.slice(0, max).map((l, i) => { l.a.setAttribute('data-dk-anchor', String(i)); return { i, id: l.id, inHeader: l.inHeader, text: snippet(l.a, 24) }; });
+    },
+    // Brings a tagged link into view and gives the middle of its box, for a real mouse click.
+    clickPoint(i) {
+      const a = D.querySelector(`[data-dk-anchor="${i}"]`);
+      if (!a) return null;
+      const h = stickyHeader();
+      if (!(h && h.el.contains(a))) a.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const r = a.getBoundingClientRect();
+      return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+    },
+    // After the click: is the target's first line under the header?
+    targetState(id) {
+      const t = D.getElementById(id) || D.getElementsByName(id)[0];
+      const h = stickyHeader();
+      if (!t || !h) return null;
+      const f = targetTop(t);
+      return { hidden: f.top < h.bottom - 4 && f.bottom > h.top, top: Math.round(f.top), headerBottom: Math.round(h.bottom), header: h.where, text: f.text };
+    },
+    // Focus the last control on the page (without scrolling) and go to the bottom, ready for Shift+Tab.
+    focusLast() {
+      const all = [...D.querySelectorAll(INTERACTIVE)].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && cs(el).visibility !== 'hidden' && !el.disabled; });
+      const last = all[all.length - 1];
+      window.scrollTo({ top: D.documentElement.scrollHeight, left: 0, behavior: 'instant' });
+      if (last) last.focus({ preventScroll: true });
+      return !!last;
+    },
+    // Is the focused element (mostly) under the sticky header?
+    focusState() {
+      const el = D.activeElement;
+      const h = stickyHeader();
+      if (!el || el === D.body || !h || h.el.contains(el)) return null;
+      const r = el.getBoundingClientRect();
+      const covered = Math.min(r.bottom, h.bottom) - Math.max(r.top, h.top);
+      return { hidden: r.height > 0 && covered >= r.height * 0.5, where: name(el), text: snippet(el, 24), top: Math.round(r.top), headerBottom: Math.round(h.bottom), header: h.where };
+    },
   };
 }

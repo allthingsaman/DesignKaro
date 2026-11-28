@@ -62,6 +62,10 @@ const words = (s) => {
   return out;
 };
 
+// Everyday words that say little on their own: "studio" in "game studio" must not pull a game look into a
+// pottery studio's brief. Inside a longer "best for" phrase they count 1 instead of 3.
+const GENERIC = new Set(['studio', 'shop', 'club', 'company', 'app', 'brand', 'night', 'software', 'service', 'business', 'store', 'team', 'house', 'centre', 'center']);
+
 // Score each look against the brief's words: exact matches on "best for" count most, then tags, then the feel.
 export function suggest(looks, brief, recent = []) {
   const want = words(brief);
@@ -70,8 +74,10 @@ export function suggest(looks, brief, recent = []) {
     let score = 0; const why = [];
     const feel = words(l.feel).map((x) => x.w);
     for (const { w, weight, from } of want) {
-      const best = l.bestFor.find((b) => hit(w, b));
+      const hits = l.bestFor.filter((b) => hit(w, b));
+      const best = hits.find((b) => !GENERIC.has(stem(w)) || !/[\s-]/.test(b));
       if (best) { score += 3 * weight; why.push(from ? `${w} (from "${from}")` : best); continue; }
+      if (hits.length) { score += weight; continue; }
       const tag = l.tags.find((t) => hit(w, t));
       if (tag) { score += (FEEL.has(tag) ? 3 : 2) * weight; why.push(from ? `${w} (from "${from}")` : tag); continue; }
       if (feel.some((f) => hit(w, f))) score += weight;
@@ -85,16 +91,32 @@ export function suggest(looks, brief, recent = []) {
   return good.length ? good : scored.slice(0, 3);
 }
 
+// The families the looks are grouped in (looks.json "family"), in the order `list` prints them.
+export const FAMILIES = {
+  editorial: 'Quiet and editorial', warm: 'Warm and hand-made', calm: 'Calm and caring', trust: 'Trust and public service',
+  work: 'The work first', product: 'Products and apps', technical: 'Technical and exact', bold: 'Bold and loud',
+  playful: 'Playful and printed', dark: 'Dark and moody', indian: 'Indian',
+};
+
+// The look's long card (looks/cards/<slug>.md), or null.
+export function cardText(slug) {
+  const file = join(SKILL_DIR, 'looks', 'cards', `${slug}.md`);
+  return existsSync(file) ? readFileSync(file, 'utf8') : null;
+}
+
 function card(l) {
   const f = l.fonts;
   const out = [];
-  out.push(c.bold(`${l.name}`) + c.dim(` (${l.slug})`) + ` · motion: ${l.motion}`);
+  const src = (x) => (x.source === 'fontshare' ? ' from Fontshare' : '');
+  out.push(c.bold(`${l.name}`) + c.dim(` (${l.slug})`) + ` · ${FAMILIES[l.family] || 'look'} · motion: ${l.motion}`);
   out.push(l.feel);
   out.push(c.dim('best for: ') + l.bestFor.join(', '));
-  out.push(c.dim('type: ') + `${f.display.family} (headings, ${f.display.weight})` + (f.body.family !== f.display.family ? ` + ${f.body.family} (text)` : ' for everything') + (f.ui ? ` + ${f.ui.family} (interface)` : '') + (f.mono ? ` + ${f.mono.family} (code)` : ''));
+  out.push(c.dim('type: ') + `${f.display.family}${src(f.display)} (headings, ${f.display.weight})` + (f.body.family !== f.display.family ? ` + ${f.body.family}${src(f.body)} (text)` : ' for everything') + (f.ui && f.ui.family !== f.display.family ? ` + ${f.ui.family} (interface)` : '') + (f.mono ? ` + ${f.mono.family} (code and figures)` : ''));
   const p = l.light;
   out.push(c.dim('colours: ') + ['bg', 'text', 'accent', 'band'].map((k) => `${k} ${oklchToHex(p[k])}`).join(' · ') + (l.dark ? c.dim('  (has a dark version)') : l.lightAlt ? c.dim('  (has a light version)') : ''));
-  out.push(c.dim('shape: ') + `radius ${l.shape.radius.join('/')}px · ${l.shape.shadow === 'none' ? 'no shadow' : 'one soft shadow'} · ${l.shape.rule} rules · container ${l.shape.container}px`);
+  if (p.extra) out.push(c.dim('extra colours: ') + Object.entries(p.extra).map(([k, v]) => `--${k} ${/\/\s*[\d.]+%?\s*\)\s*$/.test(v) ? v : oklchToHex(v)}`).join(' · '));
+  const shadow = l.shape.shadow === 'none' ? 'no shadow' : /^\s*\d+px \d+px 0 /.test(l.shape.shadow) ? 'a hard offset shadow' : 'one soft shadow';
+  out.push(c.dim('shape: ') + `radius ${l.shape.radius.join('/')}px · ${shadow} · ${l.shape.rule} rules · container ${l.shape.container}px`);
   out.push(c.dim('pictures: ') + l.imagery);
   out.push(c.dim('signature: ') + l.signature.join('; '));
   out.push(c.dim('never: ') + l.never.join('; '));
@@ -102,12 +124,24 @@ function card(l) {
 }
 
 // Read --name: value pairs from a tokens.css and audit the colour pairs (oklch values only).
+const PALETTE_MAP = { bg: 'bg', 'bg-2': 'bg2', 'bg-3': 'bg3', text: 'text', 'text-2': 'text2', 'text-3': 'text3', line: 'line', 'line-2': 'line2', accent: 'accent', 'on-accent': 'onAccent', band: 'band', 'on-band': 'onBand' };
+const readRoles = (block, into) => {
+  for (const m of block.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) if (PALETTE_MAP[m[1]] && /oklch\(/i.test(m[2])) into[PALETTE_MAP[m[1]]] = m[2].trim();
+  return into;
+};
 export function paletteFromCss(text) {
-  const p = {};
-  const map = { bg: 'bg', 'bg-2': 'bg2', 'bg-3': 'bg3', text: 'text', 'text-2': 'text2', 'text-3': 'text3', line: 'line', 'line-2': 'line2', accent: 'accent', 'on-accent': 'onAccent', band: 'band', 'on-band': 'onBand' };
   const root = /:root\s*\{([\s\S]*?)\}/.exec(text)?.[1] || text;
-  for (const m of root.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) if (map[m[1]] && /oklch\(/i.test(m[2])) p[map[m[1]]] = m[2].trim();
-  return p;
+  return readRoles(root, {});
+}
+// The other scheme in the same file ([data-scheme="dark"], .dark, [data-theme="dark"]), laid over the
+// first palette; null when the file has only one scheme.
+export function altPaletteFromCss(text) {
+  const base = paletteFromCss(text);
+  const m = /(?:\[data-(?:scheme|theme)\s*=\s*["']?(dark|light)["']?\]|\.(dark|light)\b)[^{]*\{([^}]*)\}/i.exec(text);
+  if (!m) return null;
+  const over = readRoles(m[3], {});
+  if (!Object.keys(over).length) return null;
+  return { scheme: (m[1] || m[2]).toLowerCase(), palette: { ...base, ...over } };
 }
 
 const USAGE = `dk looks list                      the looks, one line each
@@ -122,14 +156,22 @@ export async function run(argv) {
   if (args.help || sub === 'help') { console.log(USAGE); return 0; }
   const looks = loadLooks();
   if (sub === 'list') {
-    for (const l of looks) console.log(`${c.bold(l.slug.padEnd(10))} ${l.feel.split(':')[0].padEnd(28)} ${c.dim(l.bestFor.slice(0, 5).join(', '))}`);
-    console.log(c.dim('\ndk looks show <slug> for the full card · dk looks suggest "<what the site is>" for three that fit'));
+    const order = [...Object.keys(FAMILIES), ...new Set(looks.map((l) => l.family).filter((f) => !FAMILIES[f]))];
+    for (const fam of order) {
+      const group = looks.filter((l) => (l.family || '') === fam);
+      if (!group.length) continue;
+      console.log(c.cyan(FAMILIES[fam] || fam));
+      for (const l of group) console.log(`  ${c.bold(l.slug.padEnd(10))} ${l.feel.split(':')[0].padEnd(36)} ${c.dim(l.bestFor.slice(0, 4).join(', '))}`);
+    }
+    console.log(c.dim(`\n${looks.length} looks · dk looks show <slug> for the full card · dk looks suggest "<what the site is>" for three that fit`));
     return 0;
   }
   if (sub === 'show') {
     const l = findLook(looks, rest[0] || '');
     if (!l) return fail(`no look called "${rest[0] || ''}". Try: dk looks list`);
     console.log(card(l));
+    const text = cardText(l.slug);
+    if (text) console.log('\n' + text.trimEnd());
     return 0;
   }
   if (sub === 'suggest') {
@@ -155,14 +197,19 @@ export async function run(argv) {
   if (sub === 'contrast') {
     const file = rest[0];
     if (!file || !existsSync(file)) return fail('give a tokens.css: dk looks contrast css/tokens.css');
-    const p = paletteFromCss(readFileSync(file, 'utf8'));
+    const css = readFileSync(file, 'utf8');
+    const p = paletteFromCss(css);
     const need = ['bg', 'bg2', 'text', 'text2', 'text3', 'accent', 'onAccent', 'band', 'onBand', 'line2', 'bg3'];
     const missing = need.filter((k) => !p[k]);
     if (missing.length) return fail(`these colour tokens are missing or not oklch(): ${missing.join(', ')}`);
+    const alt = altPaletteFromCss(css);
     let bad = 0;
-    for (const r of auditPalette(p)) {
-      if (!r.ok) bad++;
-      console.log(`${r.ok ? c.green('ok  ') : c.red('LOW ')} --${r.fg} on --${r.bg}: ${r.ratio.toFixed(2)}:1 (needs ${r.need}:1)`);
+    for (const [title, pal] of [[alt ? 'first scheme (:root)' : null, p], alt ? [`${alt.scheme} scheme`, alt.palette] : null].filter(Boolean)) {
+      if (title) console.log(c.cyan(`\n${title}`));
+      for (const r of auditPalette(pal)) {
+        if (!r.ok) bad++;
+        console.log(`${r.ok ? c.green('ok  ') : c.red('LOW ')} --${r.fg} on --${r.bg}: ${r.ratio.toFixed(2)}:1 (needs ${r.need}:1)`);
+      }
     }
     console.log(bad ? c.red(`\n${bad} pair(s) below WCAG AA: darken the text or lighten the ground until they pass.`) : c.green('\nEvery pair passes WCAG AA.'));
     return bad ? 1 : 0;

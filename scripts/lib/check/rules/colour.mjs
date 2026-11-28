@@ -119,6 +119,7 @@ const HEADERISH = /(^|[\s>+~.#[-])(header|nav|navbar|topbar|top-bar|appbar|app-b
 
 export function check(site, add) {
   const dark = isDarkPage(site);
+  checkMore(site, add);
 
   // T1 · literal colours outside the tokens
   for (const rule of site.rules) {
@@ -323,7 +324,7 @@ export function check(site, add) {
   // T8 · pure black and pure white
   const pure = (c, v) => c && c.r === v && c.g === v && c.b === v && c.a === 1;
   const { bg, fg, bgLine } = pageColours(site);
-  if (pure(bg, 0) && pure(fg, 255) && bgLine && !bg.scheme) add({ id: 'T8', level: 'WARN', file: bgLine.file, line: bgLine.line, message: 'pure white text on a pure black page', fix: 'use a warm or cool near-black (like #111214) and an off-white (like #f2f0eb)' });
+  if (pure(bg, 0) && pure(fg, 255) && bgLine && !bg.scheme) add({ id: 'T8', level: 'WARN', file: bgLine.file, line: bgLine.line, message: 'pure white text on a pure black page', fix: 'pure black and white can be deliberate; if it is not, a near-black and an off-white are easier on the eyes' });
   else {
     for (const rule of site.rules) {
       if (!rule.token) continue;
@@ -334,7 +335,121 @@ export function check(site, add) {
         if (pure(c, 0) && /bg|background|paper|surface|canvas|base|page/i.test(d.prop)) blackBg = d;
         if (pure(c, 255) && /text|ink|fg|foreground|body|content|copy/i.test(d.prop)) whiteFg = d;
       }
-      if (blackBg && whiteFg) { add({ id: 'T8', level: 'WARN', file: rule.file, line: blackBg.line, message: `pure white on pure black in the tokens (${blackBg.prop}, ${whiteFg.prop})`, fix: 'use a warm or cool near-black (like #111214) and an off-white (like #f2f0eb)' }); break; }
+      if (blackBg && whiteFg) { add({ id: 'T8', level: 'WARN', file: rule.file, line: blackBg.line, message: `pure white on pure black in the tokens (${blackBg.prop}, ${whiteFg.prop})`, fix: 'pure black and white can be deliberate; if it is not, a near-black and an off-white are easier on the eyes' }); break; }
+    }
+  }
+}
+
+// ---------- T9 to T14 (from the 2026 tell lists) ----------
+
+// Tailwind's default palette used as the brand colour
+const STOCK = new Map([['#10b981', 'emerald-500'], ['#059669', 'emerald-600'], ['#3b82f6', 'blue-500'], ['#2563eb', 'blue-600'],
+  ['#6366f1', 'indigo-500'], ['#4f46e5', 'indigo-600'], ['#8b5cf6', 'violet-500'], ['#7c3aed', 'violet-600'], ['#a855f7', 'purple-500'], ['#9333ea', 'purple-600']]);
+const STOCK_CLASS = /^(bg|text|border|from|to|via|ring|fill|stroke|decoration|outline|accent)-(emerald|blue|indigo|violet|purple)-(500|600)(\/\d+)?$/;
+const BTN = /(^|[\s>.#_-])(button|btn|cta)(?![\w-]*(group|row|list|bar|wrap))|^button|\[type=["']?(submit|button)/i;
+
+function contrast(a, b) {
+  const la = luminance(a), lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+const opaque = (col) => col && col.a >= 0.95;
+
+function checkMore(site, add) {
+  const texture = site.system && /texture\s*:\s*(?!none|no\b)\S|grain|paper texture|noise/i.test(site.system.text || '');
+  const brutal = site.system && /brutal|poster|neo-?brut|zine|riso|retro|comic/i.test(`${site.system.look || ''} ${site.system.text || ''}`);
+
+  // T9 · the stock swatch
+  const stockSeen = new Set();
+  for (const rule of site.rules) {
+    if (!rule.token) continue;
+    for (const d of rule.decls) {
+      if (!d.prop.startsWith('--') || /success|error|danger|warn|info|positive|negative|status/i.test(d.prop)) continue;
+      for (const c of findColours(d.value, d.prop)) {
+        const name = c.colour && STOCK.get(`#${[c.colour.r, c.colour.g, c.colour.b].map((v) => v.toString(16).padStart(2, '0')).join('')}`);
+        if (name && !stockSeen.has(name)) { stockSeen.add(name); add({ id: 'T9', level: 'WARN', file: rule.file, line: d.line, anchors: [rule.line], message: `${d.prop} is Tailwind's stock ${name} (${c.text})`, fix: 'mix a colour for this brand (in OKLCH), not a framework default' }); }
+      }
+    }
+  }
+  for (const f of site.docs) {
+    for (const el of f.doc.elements) {
+      for (const c of classesOf(el)) {
+        const m = STOCK_CLASS.exec(tw(c).base);
+        if (!m || stockSeen.has(`${m[2]}-${m[3]}`)) continue;
+        stockSeen.add(`${m[2]}-${m[3]}`);
+        add({ id: 'T9', level: 'WARN', file: f, line: el.line, message: `Tailwind's stock ${m[2]}-${m[3]} as a brand colour (${c})`, fix: 'add the brand colour to the theme and use its name' });
+      }
+    }
+  }
+
+  for (const rule of site.rules) {
+    if (rule.token || rule.keyframes || !rule.selectors) continue;
+    const decls = sameSelectorDecls(site, rule);
+    const own = rule.decls;
+
+    // T10 · button text against its fill
+    if (rule.selectors.some((s) => BTN.test(s)) && !rule.selectors.some((s) => /:(disabled|hover|focus|active)|\[disabled\]|\[aria-disabled/.test(s))) {
+      const colD = own.find((d) => d.prop === 'color');
+      const bgD = own.find((d) => d.prop === 'background-color' || (d.prop === 'background' && !/gradient|url\(/i.test(d.value)));
+      if (colD && bgD) {
+        const fg = findColours(resolveVars(site, colD.value), 'color')[0]?.colour;
+        const bg = findColours(resolveVars(site, bgD.value), 'background')[0]?.colour;
+        if (opaque(fg) && opaque(bg)) {
+          const r = contrast(fg, bg);
+          if (r < 3) add({ id: 'T10', level: 'FAIL', file: rule.file, line: colD.line, anchors: [rule.line], message: `button text at ${r.toFixed(1)}:1 on its fill in ${where(rule)}`, fix: 'pair the fill with its ink token so the label reads at 4.5:1 (3:1 at the very least)' });
+        }
+      }
+    }
+
+    // T11 · the ghost card: a hairline border under a wide soft shadow, or border + shadow + tinted fill
+    const border = decls.find((d) => /^border(-width)?$/.test(d.prop) && /\b(0?\.\d+|1|1\.5|2)px\b/.test(d.value) && !/\b(none|transparent)\b/.test(d.value));
+    const shD = own.find((d) => d.prop === 'box-shadow' && !/^none$/i.test(d.value.trim()));
+    if (border && shD && !rule.selectors.some((s) => /:focus/.test(s))) {
+      const layers = parseShadows(resolveVars(site, shD.value)).filter((l) => !l.inset && l.blurPx > 0);
+      const wide = layers.find((l) => l.blurPx >= 24);
+      const fill = decls.find((d) => /^background(-color)?$/.test(d.prop));
+      const tint = fill && findColours(resolveVars(site, fill.value), 'background').some((c) => c.colour && c.colour.a < 0.95 && c.colour.a > 0);
+      if (wide || (layers.length && tint)) add({ id: 'T11', level: 'WARN', file: rule.file, line: shD.line, anchors: [rule.line], message: `ghost card: ${wide ? `a hairline border under a ${wide.blurPx}px soft shadow` : 'border, shadow and a see-through fill together'} on ${where(rule)}`, fix: 'one edge per surface: a hairline, or a soft shadow, or a tinted fill' });
+    }
+
+    // T12 · the hard offset shadow (4px 4px 0) on a look that is not brutal or poster
+    if (!brutal) {
+      for (const d of own) {
+        if (d.prop !== 'box-shadow' && d.prop !== 'text-shadow') continue;
+        const hard = splitTop(resolveVars(site, d.value)).find((layer) => {
+          if (/\binset\b/.test(layer)) return false;
+          const nums = layer.replace(/(rgba?|hsla?|oklch|color-mix|var)\([^)]*\)/g, ' ').match(/-?[\d.]+(px|rem|em)?/g) || [];
+          const [x, y, blur = '0'] = nums.map((n) => toPx(n) ?? parseFloat(n));
+          return Math.abs(x) >= 3 && Math.abs(y) >= 3 && +blur === 0;
+        });
+        if (hard) add({ id: 'T12', level: 'WARN', file: rule.file, line: d.line, anchors: [rule.line], message: `hard offset shadow (${hard.trim()}) on ${where(rule)}`, fix: 'keep the hard offset for a brutal or poster look (say so in system.md); otherwise a soft shadow, or none' });
+      }
+    }
+
+    // T13 · gradient or rotating conic borders
+    for (const d of own) {
+      const v = d.value;
+      const gradBorder = (/^border-image(-source)?$/.test(d.prop) && /gradient\(/i.test(v))
+        || (/^background(-image)?$/.test(d.prop) && /gradient\(/i.test(v) && /\bborder-box\b/.test(v) && /\bpadding-box\b/.test(v))
+        || /conic-gradient\(\s*from\s+var\(/i.test(v);
+      if (gradBorder) add({ id: 'T13', level: 'WARN', file: rule.file, line: d.line, anchors: [rule.line], message: `gradient border (${d.prop}) on ${where(rule)}`, fix: 'use a plain hairline in a token colour; let the content carry the eye' });
+    }
+
+    // T14 · stripes, grids and grain as decoration
+    if (!texture) {
+      for (const d of own) {
+        if (!/^(background(-image)?|mask(-image)?)$/.test(d.prop)) continue;
+        const v = d.value;
+        const grid = /repeating-(linear|radial)-gradient\(/i.test(v) || (/linear-gradient\([^)]*\b1px\b[^)]*\)\s*,\s*linear-gradient\([^)]*\b1px\b/i.test(v.replace(/\s+/g, ' ')));
+        const grain = /feTurbulence/i.test(v);
+        const thin = rule.decls.some((x) => /^(height|block-size)$/.test(x.prop) && (toPx(resolveVars(site, x.value)) ?? 99) <= 32); // a tick strip or rule, not a field
+        if ((grid || grain) && !thin && !rule.selectors.some((s) => /progress|meter|skeleton|chart|graph|ruler|map|scale|tick/i.test(s))) add({ id: 'T14', level: 'WARN', file: rule.file, line: d.line, anchors: [rule.line], message: `${grain ? 'noise grain' : 'stripes or a grid'} as decoration on ${where(rule)}`, fix: 'use a flat surface; declare a texture in .designkaro/system.md if the look is built on one' });
+      }
+    }
+  }
+  if (!texture) {
+    for (const f of site.docs) {
+      const el = f.doc.elements.find((e) => e.tag === 'feturbulence');
+      if (el) add({ id: 'T14', level: 'WARN', file: f, line: el.line, message: 'SVG noise grain (feTurbulence) as decoration', fix: 'use a flat surface; declare a texture in .designkaro/system.md if the look is built on one' });
     }
   }
 }

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<!-- dk-allow A10: a local test bench for the recipes, never published or shared, so it has no share picture -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Layout · DesignKaro GSAP lab</title>
+  <meta name="description" content="Flip recipes tested in a real browser: filtering and sorting a grid, switching grid and list, and a card that opens into a detail view and back.">
+  <meta name="theme-color" content="#16181c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/Flip.min.js" defer></script>
+  <script src="js/layout.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+  <header class="lab-header">
+    <div class="container lab-header__inner">
+      <a class="wordmark" href="index.html">GSAP lab <span>DesignKaro</span></a>
+      <nav class="lab-nav" aria-label="Recipe pages">
+        <ul role="list">
+          <li><a href="intro.html">Intros</a></li>
+          <li><a href="text.html">Text</a></li>
+          <li><a href="scroll.html">Scroll</a></li>
+          <li><a href="layout.html" aria-current="page">Layout</a></li>
+          <li><a href="svg.html">SVG</a></li>
+          <li><a href="interaction.html">Interaction</a></li>
+          <li><a href="numbers.html">Numbers</a></li>
+          <li><a href="menus.html">Menus</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="lab-intro">
+      <div class="container">
+        <h1>Layout changes that show where things went.</h1>
+        <p>Flip measures where each element was, lets the layout change, then moves every element from its old place to its new one. Nothing is animated that CSS lays out by itself.</p>
+        <p class="file">Recipes: <code>references/gsap/layout.md</code></p>
+      </div>
+    </section>
+
+    <section class="recipe" id="looks" aria-labelledby="looks-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="looks-title">The thirteen looks: filter, sort, grid or list</h2>
+          <p>For a collection people narrow down or re-order: work, products, a menu. The cards that stay slide to their new places, the ones that go fade out, the ones that come fade in. It explains where things went, which is worth Flip's 10 KB on a cinematic site; on a quiet site the grid simply changes.</p>
+        </header>
+        <div class="browser__controls" hidden>
+          <div class="segmented" role="group" aria-label="Show">
+            <button type="button" aria-pressed="true" data-filter="all">All</button>
+            <button type="button" aria-pressed="false" data-filter="still">Still</button>
+            <button type="button" aria-pressed="false" data-filter="quiet">Quiet</button>
+            <button type="button" aria-pressed="false" data-filter="cinematic">Cinematic</button>
+          </div>
+          <div class="segmented" role="group" aria-label="Order">
+            <button type="button" aria-pressed="true" data-sort="listed">As listed</button>
+            <button type="button" aria-pressed="false" data-sort="name">A to Z</button>
+          </div>
+          <div class="segmented" role="group" aria-label="View">
+            <button type="button" aria-pressed="true" data-view="grid">Grid</button>
+            <button type="button" aria-pressed="false" data-view="list">List</button>
+          </div>
+        </div>
+        <p class="browser__count" role="status"></p>
+        <ul class="looks" role="list">
+          <li class="look" data-motion="quiet"><span class="look__rule" aria-hidden="true"></span><h3 class="look__name">Ivory</h3><p class="look__feel">Quiet luxury</p><p class="look__meta">quiet · light</p></li>
+          <li class="look" data-motion="still"><span class="look__rule" aria-hidden="true"></span><h3 class="look__name">Ledger</h3><p class="look__feel">Trustworthy and exact</p><p class="look__meta">still · light</p></li>
+          <li class="look" data-motion="quiet"><span class="look__rule" aria-hidden="true"></span><h3 class="look__name">Gallery</h3><p class="look__feel">The work comes first</p><p class="look__meta">quiet · light</p></li>
+          <li class="look" data-motion="quiet"><span class="look__rule" aria-hidden="true"></span><h3 class="look__name">Clay</h3><p class="look__feel">Warm and hand-made</p><p class="look__meta">quiet · light</p></li>
+          <li class="look" data-motion="still"><span class="look__rule" aria-hidden="true"></span><h3 class="look__name">Monograph</h3><p class="look__feel">Reading first</p><p class="look__meta">still · light</p></li>
+          <li class="look" data-motion="quiet"><span class="look__rule" aria-hidden="true"></span><h3 class="look__name">Graphite</h3><p class="look__feel">Dark, technical and calm</p><p class="look__meta">quiet · dark</p></li>
+          <li class="look" data-motion="quiet"><span class="look__rule" aria-hidden="true"></span><h3 class="look__name">Meridian</h3><p class="look__feel">Bright, modern product</p><p class="look__meta">quiet · light</p></li>
+          <li class="look" data-motion="quiet"><span class="look__rule" aria-hidden="true"></span><h3 class="look__name">Saffron</h3><p class="look__feel">Warm Indian hospitality</p><p class="look__meta">quiet · light</p></li>
+          <li class="look" data-motion="quiet"><span class="look__rule" aria-hidden="true"></span><h3 class="look__name">Field</h3><p class="look__feel">Grounded and outdoors</p><p class="look__meta">quiet · light</p></li>
+          <li class="look" data-motion="still"><span class="look__rule" aria-hidden="true"></span><h3 class="look__name">Linen</h3><p class="look__feel">Soft, calm care</p><p class="look__meta">still · light</p></li>
+          <li class="look" data-motion="quiet"><span class="look__rule" aria-hidden="true"></span><h3 class="look__name">Signal</h3><p class="look__feel">Bold Swiss poster</p><p class="look__meta">quiet · light</p></li>
+          <li class="look" data-motion="quiet"><span class="look__rule" aria-hidden="true"></span><h3 class="look__name">Reel</h3><p class="look__feel">For creators</p><p class="look__meta">quiet · dark</p></li>
+          <li class="look" data-motion="cinematic"><span class="look__rule" aria-hidden="true"></span><h3 class="look__name">Night</h3><p class="look__feel">Dark luxury and culture</p><p class="look__meta">cinematic · dark</p></li>
+        </ul>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion:</strong> the buttons work and the grid changes at once.</p>
+          <p><strong>No JavaScript:</strong> the buttons are not shown; all thirteen looks are listed.</p>
+          <p><strong>Screen readers:</strong> the buttons say whether they are pressed, and the line above the grid announces how many looks are shown.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="recipe" id="modes" aria-labelledby="modes-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="modes-title">Six ways to work: a card that opens into its details</h2>
+          <p>For cards whose details are worth a closer look. The card's surface and title grow into a dialog, the details fade in after, and closing sends them back to the card. Focus moves into the dialog and returns to the card's button.</p>
+        </header>
+        <ul class="modes" role="list">
+          <li class="mode">
+            <span class="mode__surface" aria-hidden="true"></span>
+            <h3 class="mode__title">New website</h3>
+            <p class="mode__when">For a site that does not exist yet.</p>
+            <div class="mode__more"><p>Read the folder, ask once, choose the look, plan the pages, build the home page first, check it in a browser, hand over.</p></div>
+            <button class="mode__open" type="button" aria-haspopup="dialog" hidden>Details<span class="visually-hidden">: New website</span></button>
+          </li>
+          <li class="mode">
+            <span class="mode__surface" aria-hidden="true"></span>
+            <h3 class="mode__title">Improve</h3>
+            <p class="mode__when">For a site that should look better.</p>
+            <div class="mode__more"><p>Keep the look and fix what hurts most first: broken basics, AI tells, inconsistency, weak hierarchy, generic copy.</p></div>
+            <button class="mode__open" type="button" aria-haspopup="dialog" hidden>Details<span class="visually-hidden">: Improve</span></button>
+          </li>
+          <li class="mode">
+            <span class="mode__surface" aria-hidden="true"></span>
+            <h3 class="mode__title">Redesign</h3>
+            <p class="mode__when">For a new look on the same content.</p>
+            <div class="mode__more"><p>A new look that keeps the content, the routes and the wiring, built after a yes to a short plan.</p></div>
+            <button class="mode__open" type="button" aria-haspopup="dialog" hidden>Details<span class="visually-hidden">: Redesign</span></button>
+          </li>
+          <li class="mode">
+            <span class="mode__surface" aria-hidden="true"></span>
+            <h3 class="mode__title">Extend</h3>
+            <p class="mode__when">For a new page or section.</p>
+            <div class="mode__more"><p>Built inside the site's own system: its components, its class names and its tokens, with no second styling system.</p></div>
+            <button class="mode__open" type="button" aria-haspopup="dialog" hidden>Details<span class="visually-hidden">: Extend</span></button>
+          </li>
+          <li class="mode">
+            <span class="mode__surface" aria-hidden="true"></span>
+            <h3 class="mode__title">Audit</h3>
+            <p class="mode__when">For a report on what is wrong.</p>
+            <div class="mode__more"><p>The findings ranked by what hurts most, from screenshots and checks. Nothing in the site is changed.</p></div>
+            <button class="mode__open" type="button" aria-haspopup="dialog" hidden>Details<span class="visually-hidden">: Audit</span></button>
+          </li>
+          <li class="mode">
+            <span class="mode__surface" aria-hidden="true"></span>
+            <h3 class="mode__title">Component</h3>
+            <p class="mode__when">For one element, like a pricing table.</p>
+            <div class="mode__more"><p>The same flow for a single element, without the plan block.</p></div>
+            <button class="mode__open" type="button" aria-haspopup="dialog" hidden>Details<span class="visually-hidden">: Component</span></button>
+          </li>
+        </ul>
+        <template id="mode-dialog">
+          <dialog class="mode-dialog" aria-labelledby="mode-dialog-title">
+            <div class="mode-dialog__surface" aria-hidden="true"></div>
+            <div class="mode-dialog__content">
+              <h3 class="mode-dialog__title" id="mode-dialog-title">Details</h3>
+              <div class="mode-dialog__body"></div>
+              <button class="btn btn--quiet mode-dialog__close" type="button">Close</button>
+            </div>
+          </dialog>
+        </template>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion:</strong> the dialog opens and closes at once.</p>
+          <p><strong>No JavaScript:</strong> every card shows its details in place; there is nothing to open.</p>
+          <p><strong>Keyboard:</strong> Enter or Space opens, Escape or the Close button closes, and focus goes back to the card.</p>
+        </div>
+      </div>
+    </section>
+    <nav class="pager container" aria-label="Recipe pages, in order">
+      <a href="scroll.html">Back: Scroll</a>
+      <a href="svg.html">Next: SVG</a>
+    </nav>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container lab-footer__inner">
+      <a href="index.html">All recipe pages</a>
+      <span>DesignKaro · GSAP 3.15.1</span>
+    </div>
+  </footer>
+</body>
+</html>

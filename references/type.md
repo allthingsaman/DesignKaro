@@ -12,14 +12,15 @@ it look generated.
   (Ivory: Bodoni Moda + Jost); a sturdy serif with a plain sans (Ledger); a soft serif with a warm sans
   (Clay). Two similar sans-serifs side by side looks like a mistake.
 - **Avoid the generator defaults** as the main face: Inter, Roboto, Poppins, Montserrat, Open Sans,
-  Lato, Nunito, Raleway, Space Grotesk, DM Sans, Plus Jakarta Sans, Outfit, Geist, Sora, Urbanist,
-  Playfair Display, DM Serif Display, Instrument Serif. They are fine fonts; they are also what every AI
-  page uses. A brand that already uses one keeps it (`dk-allow F2` with the reason).
-- **Free, good alternatives** (Google Fonts, open licence): serif display: Bodoni Moda, Fraunces, Gloock,
-  Newsreader, Source Serif 4, Spectral, Young Serif, Libre Caslon Display, Cormorant (sparingly), Zilla
-  Slab; sans: Jost, Work Sans, Public Sans, Schibsted Grotesk, Familjen Grotesk, Hanken Grotesk, Karla,
-  Libre Franklin, Archivo, Barlow, IBM Plex Sans; condensed display: Big Shoulders Display, Archivo
-  (width axis); mono: IBM Plex Mono, JetBrains Mono.
+  Lato, Nunito, Raleway, Space Grotesk, Space Mono, DM Sans, DM Serif, Plus Jakarta Sans, Outfit, Geist,
+  Sora, Urbanist, Syne, Playfair, Cormorant, Lora, Crimson, Newsreader, Fraunces, IBM Plex, Instrument
+  Sans/Serif. They are fine fonts; they are also what every AI page reached for by 2026. A brand that
+  already uses one keeps it (`dk-allow F2` with the reason).
+- **A subject association is never the reason** for a face ("books → serif", "tech → mono"). The reason
+  is the business's own voice: its signage, its print, its products, the feeling it wants.
+- **Where to look instead:** the looks' cards (each names its pairing and why), then Google Fonts and
+  Fontshare beyond the first page of results. Check every new face for its weights, its numerals and, for
+  Indian audiences, a Devanagari companion. Rotate: the same face on every site is its own tell.
 
 ## Hindi and other Devanagari text
 

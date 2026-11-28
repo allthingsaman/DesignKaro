@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title><%= content_for(:title) || "Field Notes" %></title>
+    <meta name="description" content="<%= content_for(:description) || 'Notes from the trail.' %>">
+    <%= csrf_meta_tags %>
+    <link rel="icon" href="/favicon.ico">
+    <meta property="og:image" content="<%= image_url('og.jpg') %>">
+    <meta property="og:image:alt" content="A trail at dawn">
+    <%= stylesheet_link_tag "application" %>
+  </head>
+  <body>
+    <header class="wrap"><%= link_to "Field Notes", root_path %></header>
+    <main id="main" class="wrap">
+      <%= yield %>
+    </main>
+  </body>
+</html>

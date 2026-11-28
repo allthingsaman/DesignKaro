@@ -3,8 +3,9 @@
 A fictional demo: logline is not a real product. This one-page site was designed and built with DesignKaro
 from the request below; open `index.html` in a browser (no build step).
 
-**Look:** Graphite (graphite paper, one amber signal, IBM Plex Sans + IBM Plex Mono), motion level quiet,
-plus four host colours for the terminal samples (in `css/tokens.css`).
+**Look:** Graphite (a true graphite ground, Host Grotesk + JetBrains Mono, amber for what a person does,
+blue for what an instrument measured, one section turned to paper), motion level quiet, plus four host
+colours for the terminal samples (in `css/tokens.css`).
 
 ## The request
 

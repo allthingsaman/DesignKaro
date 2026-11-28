@@ -59,6 +59,7 @@ function callbackBody(code, from) {
 }
 
 export function check(site, add) {
+  checkMore(site, add);
   const jsFiles = site.files.filter((f) => f.js && f.js.trim());
   const allJs = jsFiles.map((f) => f.js).join('\n');
   const hasRM = site.rules.some((r) => r.context.some((c) => /prefers-reduced-motion/.test(c)))
@@ -400,5 +401,64 @@ export function check(site, add) {
     const smooth = ['lenis', 'locomotive', 'smoother'].filter((k) => libs[k]);
     if (smooth.length > 1) budget(firstOf(/LocomotiveScroll|ScrollSmoother|locomotive-scroll/), `${smooth.length} smooth-scroll libraries`, 'use one smooth-scroll library at most');
     if (libs.lenis && pins.length && !/lenis\.on\(\s*['"]scroll['"]\s*,\s*ScrollTrigger\.update/.test(allJs)) budget(firstOf(/new\s+Lenis/), 'Lenis with pinned ScrollTrigger and no sync', "sync them: lenis.on('scroll', ScrollTrigger.update) and drive Lenis from gsap.ticker");
+  }
+}
+
+// ---------- M15, M16 ----------
+
+function checkMore(site, add) {
+  // M15 · the same hover move on every card and button; a photo zooming on hover
+  const byEffect = new Map();
+  for (const rule of site.rules) {
+    if (!rule.selectors) continue;
+    for (const sel of rule.selectors) {
+      if (!/:hover/.test(sel)) continue;
+      const fam = sel.replace(/:hover.*$/, '').trim();
+      for (const d of rule.decls) {
+        let key = null;
+        if (d.prop === 'transform' || d.prop === 'scale' || d.prop === 'translate') {
+          const v = d.value.replace(/\s+/g, '');
+          const sc = /scale\(([\d.]+)\)|^([\d.]+)$/.exec(v);
+          const ty = /translateY\((-[\d.]+px)\)|^0(px)?(-[\d.]+px)$/.exec(v);
+          if (sc && +(sc[1] || sc[2]) >= 1.02 && +(sc[1] || sc[2]) <= 1.08) key = `scale ${+(sc[1] || sc[2])}`;
+          else if (ty) key = `lift ${ty[1] || ty[3]}`;
+          if (sc && /(^|[\s>])(img|picture|video)$|\.(img|image|photo|thumb|thumbnail|cover|media)\b/i.test(sel.replace(/:hover/, ''))) {
+            const after = sel.split(':hover')[1] || '';
+            if (/(^|[\s>])(img|picture|video)\b|\.(img|image|photo|thumb|thumbnail|cover|media)\b/i.test(after) || /(^|[\s>])(img)$/.test(fam)) add({ id: 'M15', level: 'WARN', file: rule.file, line: d.line, anchors: [rule.line], message: `photo zooms on hover (${sel})`, fix: 'leave the picture still; give the card one quiet signal, on the container' });
+          }
+        } else if (d.prop === 'opacity' && /^0?\.(7|75|8|85|9)\d*$/.test(d.value.trim())) key = `opacity ${d.value.trim()}`;
+        if (!key) continue;
+        if (!byEffect.has(key)) byEffect.set(key, new Map());
+        const fams = byEffect.get(key);
+        if (!fams.has(fam)) fams.set(fam, { file: rule.file, line: d.line });
+      }
+    }
+  }
+  for (const [key, fams] of byEffect) {
+    if (fams.size < 3) continue;
+    const at = [...fams.values()][2];
+    add({ id: 'M15', level: 'WARN', file: at.file, line: at.line, message: `the same hover (${key}) on ${fams.size} kinds of element (${[...fams.keys()].slice(0, 3).join(', ')}…)`, fix: 'give each kind of control its own quiet signal (an underline, a colour step), not one lift everywhere' });
+  }
+
+  // M16 · slides that change by themselves with no pause
+  for (const f of site.files) {
+    const js = f.js || '';
+    if (!js.trim()) continue;
+    const pause = /mouseenter|mouseover|pointerenter|focusin|\bpause\b|clearInterval|pauseOnMouseEnter|pauseOnHover|disableOnInteraction|visibilitychange/.test(js);
+    let m;
+    const ivRe = /\bsetInterval\s*\(/g;
+    while ((m = ivRe.exec(js))) {
+      const body = js.slice(m.index, matchBracket(js, m.index + m[0].length - 1));
+      if (/slide|carousel|slider|testimonial|quote|banner|hero|next|current|active|index\s*[+]|\+\+|%/i.test(body) && !pause) {
+        add({ id: 'M16', level: 'WARN', file: f, line: f.lineOf(m.index), message: 'content changes by itself (setInterval) with no pause on hover or focus', fix: 'stop rotating on hover and focus, show a pause button, or let people move it themselves' });
+        break;
+      }
+    }
+    const auto = /\bautoplay\s*:\s*(true|\{|\d)/.exec(js);
+    if (auto && /swiper|splide|glide|flickity|slick|embla|keen/i.test(js + f.scripts.map((x) => x.src).join(' ')) && !pause) add({ id: 'M16', level: 'WARN', file: f, line: f.lineOf(auto.index), message: 'a carousel autoplays with no pause on hover or interaction', fix: 'set pauseOnMouseEnter / pauseOnHover and stop on interaction, or turn autoplay off' });
+  }
+  for (const f of site.docs) {
+    const mq = f.doc.elements.find((e) => e.tag === 'marquee');
+    if (mq) add({ id: 'M16', level: 'WARN', file: f, line: mq.line, message: '<marquee> scrolls by itself with no pause', fix: 'set the text still, or give it a pause control' });
   }
 }

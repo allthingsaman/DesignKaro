@@ -1,20 +1,31 @@
 // Builds the model `dk check` rules work on: every file read once (CSS rules, HTML tree, JavaScript
 // with comments blanked, allow comments), grouped into sites.
 import { makeLineOf, blankJsComments, keepRanges } from './text.mjs';
-import { parseCss, parseDecls } from './css.mjs';
+import { parseCss, parseDecls, parseSass } from './css.mjs';
 import { parseHtml, walkEls, classesOf } from './html.mjs';
+import { templateDialect, blankTemplate, hasIncludes, templateLiterals, blankInterpolations } from './templates.mjs';
 
 const HTML_EXT = new Set(['.html', '.htm']);
 const JS_EXT = new Set(['.js', '.mjs', '.ts', '.jsx', '.tsx']);
+const CSS_EXT = new Set(['.css', '.scss', '.less', '.sass', '.styl']);
+
+// Parse a stylesheet in its own dialect (the range [start, end) of `text`).
+function parseStyles(text, lang, start, end, lineOf) {
+  if (lang === 'sass' || ((lang === 'styl' || lang === 'stylus') && !/\{/.test(text.slice(start, end)))) return parseSass(text, { start, end, lineOf });
+  return parseCss(text, { start, end, lineOf, scss: lang === 'scss' || lang === 'styl' || lang === 'stylus', less: lang === 'less' });
+}
 
 // ---------- one file ----------
 
 export function buildFile(path, src, rel) {
   const ext = (/\.[^./\\]+$/.exec(path)?.[0] || '').toLowerCase();
   const lineOf = makeLineOf(src);
+  // Server templates: blank their syntax (same length, same lines) before reading markup and styles.
+  const dialect = CSS_EXT.has(ext) || JS_EXT.has(ext) ? null : templateDialect(path, src);
+  let text = dialect ? blankTemplate(src, dialect) : src;
   const info = {
-    path, rel, ext, src, lineOf,
-    kind: HTML_EXT.has(ext) ? 'html' : ext === '.css' || ext === '.scss' ? 'css' : JS_EXT.has(ext) ? 'js' : 'component',
+    path, rel, ext, src, text, lineOf, template: dialect, hasIncludes: dialect ? hasIncludes(src) : false,
+    kind: HTML_EXT.has(ext) || dialect ? 'html' : CSS_EXT.has(ext) ? 'css' : JS_EXT.has(ext) ? 'js' : 'component',
     rules: [], keyframes: [], fontFaces: [], imports: [], atRules: [], scssVars: {},
     doc: null, isDocument: false, js: '', jsRanges: [], scripts: [], links: [], inline: [],
     allows: parseAllows(src, lineOf),
@@ -30,7 +41,7 @@ export function buildFile(path, src, rel) {
   };
 
   if (info.kind === 'css') {
-    addCss(parseCss(src, { scss: ext === '.scss', lineOf }));
+    addCss(parseStyles(src, ext.slice(1), 0, src.length, lineOf));
     return info;
   }
 
@@ -47,15 +58,39 @@ export function buildFile(path, src, rel) {
 
   if (info.kind === 'js') info.jsRanges.push([0, src.length]);
 
-  if (mode) {
-    const doc = parseHtml(src, { mode, start: docStart, lineOf });
+  // Markup and styles inside JavaScript: Lit html`…` / css`…`, Angular template: `…` / styles: [`…`]
+  let inlineDoc = null;
+  if (info.kind === 'js' && !mode) {
+    const lits = templateLiterals(src);
+    if (lits.length) {
+      text = blankInterpolations(src, lits);
+      info.text = text;
+      const root = { type: 'root', tag: '#root', attrs: {}, dyn: new Set(), children: [], parent: null, start: 0, end: src.length, line: 1, _brace: 0 };
+      const elements = [];
+      for (const l of lits) {
+        if (l.kind === 'css') { addCss(parseCss(text, { start: l.start, end: l.end, lineOf })); continue; }
+        const d = parseHtml(text, { mode: 'html', start: l.start, end: l.end, lineOf });
+        for (const ch of d.root.children) { ch.parent = root; root.children.push(ch); }
+        elements.push(...d.elements);
+      }
+      if (elements.length) inlineDoc = { root, elements };
+    }
+  }
+
+  if (mode || inlineDoc) {
+    const doc = inlineDoc || parseHtml(text, { mode, start: docStart, lineOf });
     info.doc = doc;
-    info.mode = mode;
-    info.isDocument = mode !== 'jsx' && /<html[\s>]|<!doctype\s+html|<head[\s>]|<body[\s>]/i.test(src);
+    info.mode = mode || 'html';
+    info.isDocument = !inlineDoc && mode !== 'jsx' && /<html[\s>]|<!doctype\s+html|<head[\s>]|<body[\s>]/i.test(text);
     for (const el of doc.elements) {
+      // Razor tag helpers: <label asp-for="Email"> and <input asp-for="Email"> become for= and id=
+      if (el.attrs['asp-for'] !== undefined) {
+        if (el.tag === 'label' && el.attrs.for === undefined) el.attrs.for = el.attrs['asp-for'];
+        if (/^(input|select|textarea)$/.test(el.tag) && el.attrs.id === undefined) el.attrs.id = el.attrs['asp-for'];
+      }
       if (el.tag === 'style' && el.rawStart != null && mode !== 'jsx') {
-        const lang = (el.attrs.lang || el.attrs.type || '').toLowerCase();
-        addCss(parseCss(src, { start: el.rawStart, end: el.rawEnd, scss: /scss|sass/.test(lang), lineOf }));
+        const lang = (el.attrs.lang || el.attrs.type || '').toLowerCase().replace(/^text\//, '');
+        addCss(parseStyles(text, /^(scss|sass|less|styl|stylus)$/.test(lang) ? lang : 'css', el.rawStart, el.rawEnd, lineOf));
       } else if (el.tag === 'script') {
         const type = (el.attrs.type || '').toLowerCase();
         const inHead = !!closestTag(el, 'head');
@@ -75,7 +110,7 @@ export function buildFile(path, src, rel) {
 
   // JavaScript with comments blanked, same offsets as the file
   if (info.jsRanges.length) {
-    let blanked = src;
+    let blanked = dialect ? text : src;
     for (const [a, b] of info.jsRanges) blanked = blankJsComments(blanked, a, b).text;
     info.js = keepRanges(blanked, info.jsRanges);
   }
@@ -154,6 +189,7 @@ export function buildSite(files, { root, system = null, motion = 'quiet', existi
     }
   }
   site.scssVars = Object.assign({}, ...files.map((f) => f.scssVars));
+  site.hasCss = site.rules.some((r) => !r.inline);
   // Tailwind: a config/import in CSS, the CDN, or many utility classes in markup
   let utilities = 0;
   for (const f of site.docs) {
@@ -175,7 +211,7 @@ export function resolveVars(site, value, depth = 0) {
     if (pick) return resolveVars(site, pick.value, depth + 1);
     return fb != null ? resolveVars(site, fb.trim(), depth + 1) : all;
   });
-  if (out.includes('$')) out = out.replace(/\$[\w-]+/g, (n) => site.scssVars[n] ?? n);
+  if (/[$@]/.test(out)) out = out.replace(/[$@][\w-]+/g, (n) => site.scssVars[n] ?? n);
   return out;
 }
 

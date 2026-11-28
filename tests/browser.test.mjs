@@ -192,6 +192,25 @@ test('browser: pages, scripts, errors, emulation, screenshots and a clean close'
       await page.close();
     });
 
+    await t.test('real clicks, Shift+Tab and a clipped, scaled screenshot', async () => {
+      writeFileSync(join(site, 'input.html'), `<!doctype html><title>input</title><style>body{margin:0}button{position:absolute;left:20px;top:20px;width:100px;height:40px}</style>
+<button id="b" onclick="this.dataset.n = (+this.dataset.n || 0) + 1">press</button><a id="one" href="#x">one</a> <a id="two" href="#y">two</a>`);
+      const page = await browser.newPage({ width: 400, height: 300 });
+      await page.goto(`${server.url}input.html`);
+      await page.click(70, 40);
+      assert.equal(await page.evaluate('document.getElementById("b").dataset.n'), '1');
+      await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+      await page.evaluate('document.getElementById("two").focus()');
+      await page.press('Tab', { shift: true });
+      assert.equal(await page.evaluate('document.activeElement.id'), 'one');
+      const out = mkdtempSync(join(tmpdir(), 'dk-clip-'));
+      const s = await page.screenshot(join(out, 'clip.png'), { clip: { x: 0, y: 0, width: 300, height: 150, scale: 0.5 } });
+      const b = readFileSync(s.path);
+      assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [150, 75]);
+      await page.close();
+      rmSync(out, { recursive: true, force: true });
+    });
+
     await t.test('a page that cannot be reached is a plain error', async () => {
       const page = await browser.newPage({ width: 400, height: 300 });
       await assert.rejects(page.goto('http://127.0.0.1:1/'), /could not open/);

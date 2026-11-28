@@ -1,0 +1,16 @@
+/* Text recipes */
+.statement {
+  max-width: 24ch; font-family: var(--font-display); font-weight: var(--weight-display);
+  font-size: var(--step-5); line-height: var(--leading-display); letter-spacing: var(--tracking-display);
+  text-wrap: wrap;                                 /* SplitText measures the lines the browser draws */
+}
+.short-line {
+  max-width: none; font-family: var(--font-display); font-weight: var(--weight-display);
+  font-size: var(--step-6); line-height: var(--leading-display); letter-spacing: var(--tracking-display);
+}
+
+.spec { display: grid; gap: 0; max-width: 36rem; }
+.spec > div { display: grid; grid-template-columns: 8rem 1fr; gap: var(--space-m); padding-block: var(--space-s); border-bottom: var(--rule) solid var(--line); }
+.spec dt { color: var(--text-2); }
+.spec dd { margin: 0; }
+.spec__status { color: var(--accent); white-space: pre; }

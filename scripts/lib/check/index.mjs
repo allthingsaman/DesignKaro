@@ -3,6 +3,7 @@ import { readFileSync, statSync, existsSync } from 'node:fs';
 import { resolve, dirname, relative, sep, join, extname } from 'node:path';
 import { parseArgs, walk, findSystem, c, SOURCE_EXT } from '../util.mjs';
 import { buildFile, buildSite, localRefs } from './context.mjs';
+import { INDENT_EXT, TPL_RE } from './templates.mjs';
 import * as T from './rules/colour.mjs';
 import * as F from './rules/type.mjs';
 import * as M from './rules/motion.mjs';
@@ -14,8 +15,8 @@ import * as S from './rules/system.mjs';
 
 const MODULES = [T, F, M, L, A, C, I, S];
 export const GROUPS = { T: 'Colour and surfaces', F: 'Fonts and type', M: 'Motion', L: 'Layout', A: 'Access', C: 'Content and copy', I: 'Images and loading', S: 'The design system' };
-const SIZES = { T: 8, F: 8, M: 14, L: 7, A: 9, C: 7, I: 6, S: 2 };
-export const FLOOR = new Set(['T2', 'F3', 'M3', 'M4', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'C2']);
+const SIZES = { T: 14, F: 18, M: 16, L: 10, A: 11, C: 10, I: 10, S: 3 };
+export const FLOOR = new Set(['T2', 'F3', 'M3', 'M4', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A11', 'C2']);
 export const EXISTING = new Set(['T1', 'F2', 'F4']);
 const ORDER = Object.keys(GROUPS);
 // Printed order: every FAIL first, then every WARN; within a level the most harmful groups first.
@@ -61,10 +62,25 @@ function readSource(abs) {
   } catch { return null; }
 }
 
+const SITE_MARKERS = ['index.html', 'index.htm', 'package.json', '.designkaro', 'manage.py', 'pyproject.toml', 'Gemfile', 'composer.json',
+  'pom.xml', 'build.gradle', 'build.gradle.kts', 'go.mod', 'mix.exs', 'Program.cs', 'config.ru', 'artisan'];
+
+// Folders of generated or third-party files in other stacks (Python, Java, .NET, PHP, Elixir, Rails).
+const GENERATED = new Set(['.venv', 'venv', '__pycache__', 'site-packages', 'staticfiles', '.tox', '.mypy_cache', '.pytest_cache',
+  'target', '_build', 'deps', '.gradle', '.idea', '.vs', 'packs', 'node_modules']);
+export function skipGenerated(name, full) {
+  if (GENERATED.has(name)) return true;
+  if ((name === 'bin' || name === 'obj') && (existsSync(join(full, 'Debug')) || existsSync(join(full, 'Release')))) return true;
+  if (name === 'framework' && /[\\/]storage$/.test(dirname(full))) return true; // Laravel compiled views
+  if (name === 'cache' && /[\\/](var|bootstrap)$/.test(dirname(full))) return true; // Symfony, Laravel
+  if (name === 'assets' && /[\\/]public$/.test(dirname(full)) && existsSync(join(full, '.sprockets-manifest.json'))) return true; // Rails
+  return false;
+}
+
 // The highest folder between the file and the path given that looks like a site root.
 function siteRootFor(file, argRoot, cache) {
   const marked = (d) => {
-    if (!cache.has(d)) cache.set(d, ['index.html', 'index.htm', 'package.json', '.designkaro'].some((m) => existsSync(join(d, m))));
+    if (!cache.has(d)) cache.set(d, SITE_MARKERS.some((m) => existsSync(join(d, m))));
     return cache.get(d);
   };
   let dir = dirname(file);
@@ -84,6 +100,7 @@ export async function checkFiles(paths, options = {}) {
   const cwd = options.cwd ?? process.cwd();
   const groups = new Map();
   const loaded = new Set();
+  const skipped = [];
   const cache = new Map();
   const group = (key, root) => {
     if (!groups.has(key)) groups.set(key, { root, files: [], media: [], dirs: [] });
@@ -104,11 +121,14 @@ export async function checkFiles(paths, options = {}) {
     let st;
     try { st = statSync(abs); } catch { continue; }
     if (st.isDirectory()) {
-      for (const f of walk([abs])) load(group(siteRootFor(f, abs, cache), siteRootFor(f, abs, cache)), f);
-      for (const m of walk([abs], MEDIA_EXT)) {
+      for (const f of walk([abs], SOURCE_EXT, skipGenerated)) load(group(siteRootFor(f, abs, cache), siteRootFor(f, abs, cache)), f);
+      for (const f of walk([abs], INDENT_EXT, skipGenerated)) skipped.push(display(f, cwd));
+      for (const m of walk([abs], MEDIA_EXT, skipGenerated)) {
         const root = siteRootFor(m, abs, cache);
         try { group(root, root).media.push({ path: m, rel: display(m, cwd), size: statSync(m).size }); } catch { /* unreadable */ }
       }
+    } else if (INDENT_EXT.has(extname(abs).toLowerCase())) {
+      skipped.push(display(abs, cwd));
     } else if (SOURCE_EXT.has(extname(abs).toLowerCase()) && !/\.min\.[a-z]+$/i.test(abs)) {
       load(group('<files>', dirname(abs)), abs);
     }
@@ -149,7 +169,7 @@ export async function checkFiles(paths, options = {}) {
     const system = options.system !== undefined ? options.system : findSystem(g.root);
     sites.push({ root: g.root, files: g.files, system, media: g.media, pngRefs });
   }
-  return analyse(sites, options);
+  return { ...analyse(sites, options), skipped };
 }
 
 // Run the checks on in-memory files: { 'index.html': '…', 'css/site.css': '…' }. For tests.
@@ -201,7 +221,7 @@ function analyse(sites, options) {
     const key = `${f.id}|${f.file.rel}|${f.line}|${f.message}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    const out = { id: f.id, level: f.level, file: f.file.rel, line: f.line || 0, message: f.message, fix: f.fix };
+    const out = { id: f.id, level: f.level, file: f.file.rel, line: f.line || 0, message: f.message.replace(TPL_RE, '{…}'), fix: f.fix };
     if (options.existing && EXISTING.has(f.id) && out.level === 'FAIL') { out.level = 'WARN'; out.existing = true; }
     if (FLOOR.has(f.id)) out.floor = true;
     if (!f.badAllow) {
@@ -257,6 +277,7 @@ export function formatText(result) {
   }
   const { fail, warn, allowed } = result.counts;
   out.push('');
+  if (result.skipped?.length) out.push(c.dim(`note: ${result.skipped.length} Pug / Slim / Haml file${result.skipped.length === 1 ? '' : 's'} not read (indentation templates): ${result.skipped.slice(0, 3).join(', ')}${result.skipped.length > 3 ? ', …' : ''}`));
   out.push(c.dim(`checked ${result.files} file${result.files === 1 ? '' : 's'} · motion: ${[...new Set(result.sites.map((s) => s.motion))].join(', ') || 'quiet'}`));
   const line = `${fail} FAIL · ${warn} WARN · ${allowed} allowed`;
   out.push(fail ? c.red(line) : warn ? c.yellow(line) : c.green(line));
@@ -274,7 +295,10 @@ export async function run(args) {
   const missing = a._.filter((p) => !existsSync(resolve(p)));
   if (missing.length) { console.error(c.red('dk check: ') + `nothing at ${missing.join(', ')}`); return 2; }
   const result = await checkFiles(a._, { motion: a.motion, existing: !!a.existing, only: only.set, skip: skip.set });
-  if (!result.files) { console.error(c.red('dk check: ') + `no HTML, CSS or JavaScript files in ${a._.join(', ')}`); return 2; }
+  if (!result.files) {
+    if (result.skipped?.length) { console.log(formatText(result)); return 0; }
+    console.error(c.red('dk check: ') + `no HTML, CSS or JavaScript files in ${a._.join(', ')}`); return 2;
+  }
   for (const e of result.errors) console.error(c.yellow('dk check: a rule failed to run: ') + e);
   if (a.json) console.log(JSON.stringify(result, null, 2));
   else console.log(formatText(result));

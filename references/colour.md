@@ -51,8 +51,8 @@ in colour).
 - Dark surfaces get lighter as they rise (`--bg` < `--bg-2` < `--bg-3`); never a card darker than its page.
 - Reduce the accent's chroma slightly and raise its lightness so it does not vibrate on dark.
 - Photos may need a slightly lower brightness on dark pages; never add glows to compensate.
-- Test both modes with `dk shots` (it follows the system setting of the headless browser: light by
-  default; add `<html data-scheme="dark">` to a copy of the page to check dark).
+- Test both modes: `dk shots` for light, `dk shots --dark` for dark. The full method (deriving each dark
+  token, images and logos on dark, a toggle that does not flash) is in `dark-mode.md`.
 
 ## OKLCH, briefly
 

@@ -53,9 +53,10 @@ Everything in **one message** saves a round of questions (and usage). English, H
 
 ## 3. Pick the look and the motion smartly
 
-**Looks** (`dk looks list`, `dk looks show clay`): DesignKaro suggests three for your description and
-steps away from the ones it used for your last few sites, so your sites don't all look alike. Let it
-suggest unless you know what you want.
+**Looks** (`dk looks list`, `dk looks show clay`): there are 55, in 11 families. DesignKaro suggests three
+for your description and steps away from the ones it used for your last few sites, so your sites don't
+all look alike. Let it suggest unless you know what you want. A few starting points (each family has
+more; `dk looks list` shows them):
 
 | Your site | Usually fits |
 |---|---|
@@ -97,7 +98,10 @@ Run these in a terminal (`dk` is `node ~/.claude/skills/designkaro/scripts/dk.mj
 | Check a site for AI tells and mistakes | `dk check ./my-site` (existing site not made by DesignKaro: add `--existing`) |
 | Screenshots on desktop and phone, plus browser checks | `dk shots ./my-site` (or a URL). Dark version: add `--dark` |
 | The list of photos, links and facts still missing | `dk slots ./my-site` |
-| Check your colours' contrast | `dk looks contrast ./my-site/css/tokens.css` |
+| Check your colours' contrast | `dk looks contrast ./my-site/css/tokens.css` (checks dark too) |
+| The picture shown when someone shares your link | `dk shots ./my-site --share` (makes `share.png`, lists the tags) |
+| A page structure for a new idea | `dk deal --kind "yoga studio"` |
+| Your look's colours and sizes for an app or Tailwind | `dk tokens clay --format tailwind4` (or `flutter`, `swiftui`, `compose`, `scss`…) |
 | See if everything is installed | `dk doctor` |
 
 **Small changes, no Claude needed:**

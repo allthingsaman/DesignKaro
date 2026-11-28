@@ -12,7 +12,8 @@
 //   await page.close();
 //   await browser.close();                     // always kills the process and removes the temp profile
 //
-// Extras used by the checks: page.send(method, params) for raw CDP calls, page.waitForQuiet(ms, cap).
+// Extras used by the checks: page.send(method, params) for raw CDP calls, page.waitForQuiet(ms, cap),
+// page.click(x, y) and page.press('Tab', { shift }) for real input, screenshot(path, { clip }).
 // Functions passed to evaluate are sent as text, so they cannot use anything from the module they are
 // written in; write them as `function () {}` or arrow functions (not object-method shorthand).
 
@@ -537,8 +538,26 @@ class Page {
     }, y);
   }
 
+  // A real mouse click (left button) at a point in the window, in CSS pixels.
+  async click(x, y) {
+    await this.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+    await this.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
+    await this.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
+  }
+
+  // A real key press. Only the keys the checks need: Tab, Shift+Tab, Enter, Escape.
+  async press(key, { shift = false } = {}) {
+    const codes = { Tab: 9, Enter: 13, Escape: 27 };
+    const base = { key, code: key, windowsVirtualKeyCode: codes[key], nativeVirtualKeyCode: codes[key], modifiers: shift ? 8 : 0 };
+    if (shift) await this.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Shift', code: 'ShiftLeft', windowsVirtualKeyCode: 16, modifiers: 8 });
+    await this.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...base, ...(key === 'Enter' ? { text: '\r' } : {}) });
+    await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
+    if (shift) await this.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Shift', code: 'ShiftLeft', windowsVirtualKeyCode: 16, modifiers: 0 });
+  }
+
   // Saves a PNG. A full-page picture is capped at 16,384 px tall (browsers cannot draw more at once).
-  async screenshot(path, { fullPage = false } = {}) {
+  // `clip` ({ x, y, width, height, scale }, page pixels) saves just that part, scaled by `scale`.
+  async screenshot(path, { fullPage = false, clip = null } = {}) {
     const MAX = 16384;
     const params = { format: 'png' };
     const m = await this.send('Page.getLayoutMetrics');
@@ -553,6 +572,10 @@ class Page {
       if (height > MAX) { height = MAX; clipped = true; }
       params.clip = { x: 0, y: 0, width, height, scale: 1 };
       params.captureBeyondViewport = true;
+    } else if (clip) {
+      params.clip = { scale: 1, ...clip };
+      width = Math.round(clip.width * params.clip.scale);
+      height = Math.round(clip.height * params.clip.scale);
     }
     const { data } = await this.send('Page.captureScreenshot', params, 60000);
     const png = Buffer.from(data, 'base64');

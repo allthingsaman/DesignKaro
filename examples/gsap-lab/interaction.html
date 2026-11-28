@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<!-- dk-allow A10: a local test bench for the recipes, never published or shared, so it has no share picture -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interaction · DesignKaro GSAP lab</title>
+  <meta name="description" content="Interaction recipes tested with mouse, touch and keyboard: a Draggable carousel with Inertia, a before and after slider, Observer for slides, and one subtle quickTo pointer effect.">
+  <meta name="theme-color" content="#16181c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="stylesheet" href="css/interaction.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/Draggable.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/InertiaPlugin.min.js" defer></script>
+  <script src="js/interaction.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+  <header class="lab-header">
+    <div class="container lab-header__inner">
+      <a class="wordmark" href="index.html">GSAP lab <span>DesignKaro</span></a>
+      <nav class="lab-nav" aria-label="Recipe pages">
+        <ul role="list">
+          <li><a href="intro.html">Intros</a></li>
+          <li><a href="text.html">Text</a></li>
+          <li><a href="scroll.html">Scroll</a></li>
+          <li><a href="layout.html">Layout</a></li>
+          <li><a href="svg.html">SVG</a></li>
+          <li><a href="interaction.html" aria-current="page">Interaction</a></li>
+          <li><a href="numbers.html">Numbers</a></li>
+          <li><a href="menus.html">Menus</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="lab-intro">
+      <div class="container">
+        <h1>Things you can hold, and they still work from the keyboard.</h1>
+        <p>Four recipes. Each works with a mouse, a finger and the keyboard, and with reduced motion it still works, only without the glide.</p>
+        <p class="file">Recipes: <code>references/gsap/interaction.md</code></p>
+      </div>
+    </section>
+
+    <section class="recipe" id="carousel" aria-labelledby="carousel-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="carousel-title">A carousel you can throw</h2>
+          <p>Draggable with Inertia, for a mouse: drag the row, let go, and it glides to the nearest card. Fingers keep the browser's own sideways scrolling, which already glides. The arrow buttons and the arrow keys move one card at a time.</p>
+        </header>
+        <div class="carousel">
+          <div class="carousel__bar">
+            <p class="carousel__hint" id="carousel-hint">Drag, use the arrow buttons, or focus the row and press the arrow keys.</p>
+            <div class="carousel__buttons" hidden>
+              <button class="carousel__btn" type="button" data-dir="-1" aria-label="Previous look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
+              <button class="carousel__btn" type="button" data-dir="1" aria-label="Next look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg></button>
+            </div>
+          </div>
+          <div class="carousel__viewport" tabindex="0" role="region" aria-label="Looks, a sideways list" aria-describedby="carousel-hint">
+            <ul class="carousel__track" role="list">
+              <li class="carousel__card"><h3>Ivory</h3><p>Quiet luxury</p><p class="carousel__fonts">Bodoni Moda + Jost</p></li>
+              <li class="carousel__card"><h3>Ledger</h3><p>Trustworthy and exact</p><p class="carousel__fonts">Source Serif 4 + Public Sans</p></li>
+              <li class="carousel__card"><h3>Gallery</h3><p>The work comes first</p><p class="carousel__fonts">Familjen Grotesk</p></li>
+              <li class="carousel__card"><h3>Clay</h3><p>Warm and hand-made</p><p class="carousel__fonts">Caprasimo + Work Sans</p></li>
+              <li class="carousel__card"><h3>Monograph</h3><p>Reading first</p><p class="carousel__fonts">Literata + Libre Franklin</p></li>
+              <li class="carousel__card"><h3>Graphite</h3><p>Dark, technical and calm</p><p class="carousel__fonts">Host Grotesk + JetBrains Mono</p></li>
+              <li class="carousel__card"><h3>Meridian</h3><p>Bright, modern product</p><p class="carousel__fonts">Schibsted Grotesk</p></li>
+              <li class="carousel__card"><h3>Saffron</h3><p>Warm Indian hospitality</p><p class="carousel__fonts">Rozha One + Mukta</p></li>
+              <li class="carousel__card"><h3>Field</h3><p>Grounded and outdoors</p><p class="carousel__fonts">Zilla Slab + Libre Franklin</p></li>
+              <li class="carousel__card"><h3>Linen</h3><p>Soft, calm care</p><p class="carousel__fonts">Spectral + Karla</p></li>
+              <li class="carousel__card"><h3>Signal</h3><p>Bold Swiss poster</p><p class="carousel__fonts">Archivo</p></li>
+              <li class="carousel__card"><h3>Reel</h3><p>For creators</p><p class="carousel__fonts">Big Shoulders Display + Barlow</p></li>
+              <li class="carousel__card"><h3>Night</h3><p>Dark luxury and culture</p><p class="carousel__fonts">Gloock + Hanken Grotesk</p></li>
+            </ul>
+          </div>
+        </div>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion, touch screens and no JavaScript:</strong> the row is the browser's own sideways scroller with snap points; the buttons (with JavaScript) jump one card without gliding under reduced motion.</p>
+          <p><strong>Keyboard:</strong> Tab to the row, then Left and Right move one card, Home and End go to the ends.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="recipe" id="compare" aria-labelledby="compare-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="compare-title">Before and after, with a divider</h2>
+          <p>Draggable on the divider for a mouse or a finger, and a real range input under it for the keyboard and screen readers, kept in step. No Inertia here: a divider should stop exactly where it is let go.</p>
+        </header>
+        <figure class="compare" aria-labelledby="compare-caption">
+          <div class="compare__side compare__side--before">
+            <p class="compare__tag">Before</p>
+            <div class="spec-card spec-card--before">
+              <p>Pinned chapter</p>
+              <p>When: one real sequence of steps</p>
+              <p>Budget: the site's one scroll story</p>
+              <p>Phones: plain stacked sections</p>
+            </div>
+          </div>
+          <div class="compare__side compare__side--after">
+            <p class="compare__tag">After</p>
+            <div class="spec-card spec-card--after">
+              <p class="spec-card__title">Pinned chapter</p>
+              <dl>
+                <div><dt>When</dt><dd>one real sequence of steps</dd></div>
+                <div><dt>Budget</dt><dd>the site's one scroll story</dd></div>
+                <div><dt>Phones</dt><dd>plain stacked sections</dd></div>
+              </dl>
+            </div>
+          </div>
+          <input class="compare__range" type="range" min="0" max="100" value="50" step="1" aria-label="Divider: percent of the picture showing the before side" hidden>
+          <div class="compare__handle" aria-hidden="true" hidden><span class="compare__grip"><svg viewBox="0 0 24 24"><path d="M9 7 L4 12 L9 17 M15 7 L20 12 L15 17"/></svg></span></div>
+          <figcaption id="compare-caption">The same facts before and after a hierarchy: one size and one gap for everything, then a title, labels and values.</figcaption>
+        </figure>
+        <div class="recipe__notes">
+          <p><strong>No JavaScript:</strong> the two versions sit one under the other, labelled Before and After.</p>
+          <p><strong>Reduced motion:</strong> the divider works the same; nothing moves on its own.</p>
+          <p><strong>Keyboard:</strong> Tab to the divider; Left and Right move it 1%, Page Up and Page Down 10%, Home and End go to the edges.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="recipe recipe--row" id="slides" aria-labelledby="slides-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="slides-title">Observer, only for real slides</h2>
+          <p>Observer turns a wheel turn, a swipe or a drag into "next" or "previous". Use it for full-screen sections only when the content truly is a set of slides, like a talk or a story told one screen at a time. On any other page it hijacks scrolling.</p>
+        </header>
+        <p><a class="btn btn--quiet" href="deck.html">Open the slides</a></p>
+      </div>
+    </section>
+
+    <section class="recipe" id="magnetic" aria-labelledby="magnetic-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="magnetic-title">One button that leans toward you</h2>
+          <p><code>quickTo</code> for one subtle pointer effect: the page's main button leans at most 6 pixels toward a mouse pointer and settles back when it leaves. One button per site, mouse only, never a cursor that follows you.</p>
+        </header>
+        <p class="magnetic-row"><a class="btn magnetic" href="index.html">See every recipe page</a></p>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion, touch screens and no JavaScript:</strong> an ordinary button.</p>
+        </div>
+      </div>
+    </section>
+    <nav class="pager container" aria-label="Recipe pages, in order">
+      <a href="svg.html">Back: SVG</a>
+      <a href="numbers.html">Next: Numbers</a>
+    </nav>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container lab-footer__inner">
+      <a href="index.html">All recipe pages</a>
+      <span>DesignKaro · GSAP 3.15.1</span>
+    </div>
+  </footer>
+</body>
+</html>

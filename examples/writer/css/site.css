@@ -2,7 +2,8 @@
    Colours, fonts, sizes and spaces come from tokens.css only. */
 
 /* ---------- Header ---------- */
-.site-header { padding-block: var(--space-m); border-bottom: var(--rule) solid var(--line); }
+/* No rule under the header: in this look hairlines go only where a book has them (index rows, notes). */
+.site-header { padding-block: var(--space-m); }
 .site-header__inner {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: var(--space-2xs) var(--space-l);
@@ -23,6 +24,9 @@
 .site-nav .btn { font-size: var(--step--1); padding-inline: var(--space-m); }
 
 /* ---------- Shared ---------- */
+/* Old-style figures in running text, as in a book; dates, years and the interface keep lining figures. */
+body { font-variant-numeric: oldstyle-nums; }
+.site-nav, .piece__meta, .feature__source, .article__meta, .site-footer, .low-water__form { font-variant-numeric: lining-nums; }
 .ui { font-family: var(--font-ui); font-size: var(--step--1); font-weight: 500; }
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-l); }
 .section-head h2 { font-size: var(--step-3); }
@@ -32,7 +36,7 @@
 .hero { padding-block: calc(var(--section) * 0.7) var(--space-3xl); }
 .hero__title {
   max-width: 17em;
-  font-size: var(--step-5); font-weight: 400; line-height: 1.04;
+  font-size: var(--step-4); font-weight: var(--weight-display); line-height: 1.06;  /* phones: Literata is wide, --step-5 ran to 5 lines at 390px */
 }
 .hero__line {
   max-width: 44ch; margin-top: var(--space-xl);
@@ -43,19 +47,19 @@
 }
 
 /* ---------- Low-water strip: the signature ----------
-   A pale band with a hairline surface and gauge ticks along it, like the painted level marks on a
-   reservoir wall. The letter's sign-up sits in it. */
+   The look's blotting-paper band (once a page), with a petrol surface line and gauge ticks along it,
+   like the painted level marks on a reservoir wall. The letter's sign-up sits in it. */
 .low-water {
   position: relative;
-  background: var(--water);
-  border-top: var(--rule) solid var(--water-line);
+  background: var(--band); color: var(--on-band);
+  border-top: var(--rule) solid var(--accent);
   padding-block: var(--space-3xl) var(--space-2xl);
 }
 .low-water::before {
   content: ""; position: absolute; inset: 0 0 auto 0; height: 0.875rem;
   background:
-    repeating-linear-gradient(to right, var(--water-line) 0 1px, transparent 1px 5rem) 0 0 / 100% 0.875rem no-repeat,
-    repeating-linear-gradient(to right, var(--water-line) 0 1px, transparent 1px 1rem) 0 0 / 100% 0.4375rem no-repeat;
+    repeating-linear-gradient(to right, var(--accent) 0 1px, transparent 1px 5rem) 0 0 / 100% 0.875rem no-repeat,
+    repeating-linear-gradient(to right, var(--accent) 0 1px, transparent 1px 1rem) 0 0 / 100% 0.4375rem no-repeat;
   pointer-events: none;
 }
 .low-water__inner {
@@ -135,7 +139,8 @@
 .feature__inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
 .feature__source { font-family: var(--font-ui); font-size: var(--step--1); font-weight: 500; color: var(--text-2); }
 .feature__source i { font-family: var(--font-display); font-size: var(--step-0); font-weight: 400; }
-.feature__title { margin-top: var(--space-s); font-size: var(--step-4); font-weight: 400; }
+.feature__title { margin-top: var(--space-s); font-size: var(--step-3); }  /* under the phone h1; --step-4 from 40rem */
+@media (min-width: 40rem) { .feature__title { font-size: var(--step-4); } }
 .feature__text > * + * { margin-top: var(--space-l); }
 .feature__standfirst { font-size: var(--step-1); line-height: 1.45; font-style: italic; }
 .feature__more {
@@ -152,9 +157,8 @@
 .about {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl);
   padding-block: var(--space-4xl) var(--section);
-  border-top: var(--rule) solid var(--line);
 }
-.about__portrait { aspect-ratio: 4 / 5; width: min(100%, 15rem); min-height: 0; }
+.about__portrait { aspect-ratio: 4 / 5; width: min(100%, 15rem); min-height: 0; border-radius: var(--radius-3); overflow: hidden; }
 .about__text h2 { font-size: var(--step-3); }
 .about__text p { margin-top: var(--space-l); }
 .about__contact { color: var(--text-2); }
@@ -189,7 +193,7 @@
 
 /* ---------- Article ---------- */
 .article__head { padding-block: calc(var(--section) * 0.6) var(--space-2xl); }
-.article__title { max-width: 14em; font-size: var(--step-5); font-weight: 400; line-height: 1.06; }
+.article__title { max-width: 14em; font-size: var(--step-5); line-height: 1.08; }
 .article__standfirst {
   max-width: 46ch; margin-top: var(--space-l);
   font-size: var(--step-1); line-height: 1.45; font-style: italic; color: var(--text-2);
@@ -230,7 +234,7 @@
 .note p { max-width: 40ch; }
 .note__n { font-family: var(--font-ui); font-weight: 600; color: var(--accent); margin-inline-end: var(--space-2xs); }
 .note:target { border-inline-start-color: var(--accent); }
-.article__rest { min-height: 9rem; max-width: var(--measure); margin-top: var(--space-l); }
+.article__rest { min-height: 9rem; max-width: var(--measure); margin-top: var(--space-l); border-radius: var(--radius-2); }
 @media (min-width: 64rem) {
   .article__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-xl); }
   .article__title { grid-column: 1 / span 11; }

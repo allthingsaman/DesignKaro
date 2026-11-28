@@ -35,6 +35,7 @@ function isFeatureCard(el, icons = new Set()) {
 const sig = (el) => `${el.tag}|${classesOf(el).filter((c) => !/^(is-|has-|active|reveal|fade|delay|aos)/.test(c))[0] || ''}`;
 
 export function check(site, add) {
+  checkMore(site, add);
   // L1 · overflow-x hidden on the page, 100vw widths
   for (const rule of site.rules) {
     for (const d of rule.decls) {
@@ -57,7 +58,7 @@ export function check(site, add) {
   }
 
   // L2 · no capped container
-  if (site.pages.length) {
+  if (site.pages.length && site.hasCss) {
     let capped = false;
     for (const rule of site.rules) {
       for (const d of rule.decls) {
@@ -205,4 +206,68 @@ export function check(site, add) {
   }
   if (radii.size > 3) { const at = [...radii.values()][3]; add({ id: 'L7', level: 'WARN', file: at.file, line: at.line, message: `${radii.size} different corner radii (${[...radii.values()].map((r) => r.text).slice(0, 6).join(', ')})`, fix: 'use one radius per nesting level (from the tokens), three at most' }); }
   if (shadows.size > 2) { const at = [...shadows.values()][2]; add({ id: 'L7', level: 'WARN', file: at.file, line: at.line, message: `${shadows.size} different box-shadow recipes`, fix: 'use one shadow (two at most), from the tokens' }); }
+}
+
+// ---------- L8 to L10 ----------
+
+const MEDIA = (e) => /^(img|picture|video|svg|canvas|iframe)$/.test(e.tag);
+const hasMedia = (el) => MEDIA(el) || [...walkEls(el)].some(MEDIA);
+const hasHeadAndText = (el) => { const d = [...walkEls(el)]; return d.some((x) => /^h[2-4]$/.test(x.tag)) && d.some((x) => x.tag === 'p'); };
+
+function checkMore(site, add) {
+  const stickies = [];
+  for (const rule of site.rules) {
+    if (rule.token || rule.keyframes || !rule.selectors) continue;
+    const decls = sameSelectorDecls(site, rule);
+    // L8 · a one-sided accent bar on a rounded box (border-left/right, or an inset side shadow)
+    const side = rule.decls.find((d) => {
+      if (/^border-(left|right|inline-start|inline-end)$/.test(d.prop)) {
+        const w = /(^|\s)([\d.]+)(px|rem|em)\b/.exec(d.value);
+        const px = w ? toPx(`${w[2]}${w[3]}`) : 0;
+        return px >= 2 && !/\b(none|transparent)\b/.test(d.value);
+      }
+      if (d.prop === 'box-shadow') {
+        return splitTop(resolveVars(site, d.value)).some((l) => {
+          if (!/\binset\b/.test(l)) return false;
+          const n = l.replace(/\binset\b/, ' ').replace(/(rgba?|hsla?|oklch|var|color-mix)\([^)]*\)/g, ' ').match(/-?[\d.]+(px|rem|em)?/g) || [];
+          const [x, y, blur = '0'] = n.map((v) => toPx(v) ?? parseFloat(v));
+          return Math.abs(x) >= 2 && +y === 0 && +blur === 0;
+        });
+      }
+      return false;
+    });
+    const rounded = decls.some((d) => /^border-(top-|bottom-)?(left-|right-)?radius$|^border-radius$/.test(d.prop) && !/^0(px)?$/.test(d.value.trim()));
+    if (side && rounded && !rule.selectors.some((s) => /:focus|\[aria-current|\.active|\.is-active|\.current/.test(s))) {
+      add({ id: 'L8', level: 'WARN', file: rule.file, line: side.line, anchors: [rule.line], message: `one-sided accent bar (${side.prop}: ${side.value}) on a rounded box: ${where(rule)}`, fix: 'drop the side bar; give the box an even hairline, a tint, or no box at all' });
+    }
+    // L9 · two sticky bars at top: 0
+    const pos = decls.find((d) => d.prop === 'position' && /^sticky$/.test(d.value.trim()));
+    const top = decls.find((d) => (d.prop === 'top' || d.prop === 'inset-block-start') && /^0(px|rem)?$/.test(d.value.trim()));
+    if (pos && top && !rule.selectors.some((s) => /(^|[\s>.])(th|thead|tr|td|caption|table)\b/.test(s)) && !stickies.some((x) => x.rule.selector === rule.selector && x.rule.file === rule.file)) stickies.push({ rule, d: pos });
+  }
+  if (stickies.length >= 2) {
+    const [a, b] = stickies;
+    add({ id: 'L9', level: 'WARN', file: b.rule.file, line: b.d.line, anchors: [b.rule.line], message: `two sticky bars at top: 0 (${where(a.rule)} and ${where(b.rule)}): one slides under the other`, fix: 'stick the second one below the first: top: var(--header-height), or stick only one' });
+  }
+
+  // L10 · three or more image/text split sections in a row
+  for (const f of site.docs) {
+    const parents = new Set(f.doc.elements.filter((e) => e.tag === 'section').map((e) => e.parent));
+    for (const parent of parents) {
+      let run = [];
+      const flush = () => {
+        if (run.length >= 3) add({ id: 'L10', level: 'WARN', file: f, line: run[2].line, message: `${run.length} picture-and-text split sections in a row`, fix: 'break the rhythm: a full-width picture, a table, a quote set large, or two sections merged' });
+        run = [];
+      };
+      for (const sec of childEls(parent)) {
+        if (sec.tag !== 'section') { flush(); continue; }
+        let box = sec;
+        while (childEls(box).length === 1) box = childEls(box)[0];
+        const kids = childEls(box).filter((k) => !/^(h2|h3)$/.test(k.tag) || true);
+        const split = kids.length === 2 && ((hasMedia(kids[0]) && !hasHeadAndText(kids[0]) && hasHeadAndText(kids[1])) || (hasMedia(kids[1]) && !hasHeadAndText(kids[1]) && hasHeadAndText(kids[0])));
+        if (split) run.push(sec); else flush();
+      }
+      flush();
+    }
+  }
 }

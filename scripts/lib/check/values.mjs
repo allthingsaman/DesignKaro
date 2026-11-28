@@ -297,14 +297,21 @@ export function fontShorthandFamily(value) {
   return m ? m[1] : null;
 }
 
-export const AI_FACES = ['Inter', 'Roboto', 'Poppins', 'Montserrat', 'Open Sans', 'Lato', 'Nunito', 'Raleway',
-  'Space Grotesk', 'DM Sans', 'Plus Jakarta Sans', 'Outfit', 'Geist', 'Sora', 'Urbanist', 'Playfair Display',
-  'DM Serif Display', 'Instrument Serif'];
+// The faces every generator reaches for (2024 to 2026). Families are matched whole; a family name
+// listed as a prefix (IBM Plex, Cormorant, Crimson, DM, Instrument, Geist, Space) covers its cuts.
+export const AI_FACES = ['Inter', 'Roboto', 'Poppins', 'Montserrat', 'Open Sans', 'Lato', 'Nunito', 'Raleway', 'Sora', 'Urbanist',
+  'Space Grotesk', 'Space Mono', 'DM Sans', 'DM Serif Display', 'DM Serif Text', 'DM Mono', 'Plus Jakarta Sans', 'Outfit', 'Geist',
+  'Geist Mono', 'Playfair Display', 'Playfair', 'Instrument Serif', 'Instrument Sans', 'Fraunces', 'Cormorant', 'Cormorant Garamond',
+  'Lora', 'Crimson Text', 'Crimson Pro', 'Newsreader', 'Syne', 'IBM Plex Sans', 'IBM Plex Serif', 'IBM Plex Mono'];
 const AI_FACE_SET = new Map(AI_FACES.map((f) => [f.toLowerCase(), f]));
-// "Inter var", "Inter Variable", "InterVariable", "Inter Tight"? -> only exact faces and their variable names
+const AI_FACE_FAMILY = /^(ibm plex|cormorant|crimson|playfair|instrument|geist|space|dm|inter)\b/;
+// "Inter var", "Inter Variable", "IBM Plex Sans Condensed" -> the listed face
 export function aiFace(family) {
   const f = family.toLowerCase().replace(/\s+(var|variable|vf)$/i, '').replace(/variable$/i, '').trim();
-  return AI_FACE_SET.get(f) ?? null;
+  if (AI_FACE_SET.has(f)) return AI_FACE_SET.get(f);
+  const fam = AI_FACE_FAMILY.exec(f);
+  if (fam && !/^inter\b/.test(f)) return AI_FACES.find((x) => f.startsWith(x.toLowerCase())) || family;
+  return /^inter (display|tight)$/.test(f) ? 'Inter' : null;
 }
 
 // Shadow layers -> [{ blurPx, colour, colourText, inset }]

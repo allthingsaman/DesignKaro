@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Bramble Bakery{% endblock %}</title>
+  <meta name="description" content="{% block description %}A neighbourhood bakery on Kerr Street.{% endblock %}">
+  <link rel="icon" href="{% static 'favicon.svg' %}">
+  <meta property="og:image" content="{% static 'og.jpg' %}">
+  <meta property="og:image:alt" content="The bakery counter at 7am">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+  {# The site header is the same on every page #}
+  <header class="wrap">
+    <a href="{% url 'home' %}">{{ site.name }}</a>
+    <nav aria-label="Main">
+      {% for item in nav %}<a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+    </nav>
+  </header>
+  <main id="main" class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="wrap"><p>{{ site.address }}</p></footer>
+</body>
+</html>

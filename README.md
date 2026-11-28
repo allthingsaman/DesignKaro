@@ -32,8 +32,17 @@ still needs from you.
 - **Redesign:** a new look, keeping your content, pages and everything that works.
 - **Extend:** a new page or section that matches the rest of the site.
 
-It works with plain HTML sites and with frameworks (Next.js, React, Astro, Vue, Svelte, Tailwind,
-WordPress themes), always changing things in the system your site already uses.
+**Any website, whatever it is written in.** If it has a page in a browser, DesignKaro can design it:
+plain HTML, React and Next.js, Vue, Svelte, Angular, Astro, Python (Django, Flask, FastAPI, Streamlit),
+Ruby on Rails, PHP (Laravel, WordPress), Java (Spring), .NET, Go, Elixir, Shopify and more. It reads
+their templates, changes things in the system your site already uses, and can hand the look to an app
+as Flutter, Jetpack Compose, SwiftUI or Android colours and sizes.
+
+**App screens too:** dashboards, admin panels and tools get their own rules (tables, charts, loading
+and empty states), not a landing page squeezed into an app.
+
+👉 **[What DesignKaro can do](docs/what-it-can-do.md):** the full picture, with real websites of each kind
+it can make, and what it can't.
 
 ## Why the sites don't look AI-made
 
@@ -41,11 +50,15 @@ AI-made sites are built from the same defaults: the Inter font, a purple-to-blue
 headline with two buttons, three cards with icons, fake testimonials, "Unlock seamless…", glowing blobs,
 everything fading in as you scroll. DesignKaro:
 
-- **bans those defaults** and checks for them automatically (`dk check`, 61 checks, plus 12 more in a real browser with `dk shots`);
+- **bans those defaults** and checks for them automatically (`dk check`, 92 checks, plus 17 more in a
+  real browser with `dk shots`), including the newer 2026 defaults: cream paper with a serif and a
+  terracotta accent, near-black with one acid-green accent, and the fonts every AI tool now reaches for;
 - **uses your real material:** your photos, your product, your words, your real numbers; anything
   missing becomes a clearly marked slot, never something invented;
-- **starts from a curated look** (13 of them, below) with a real colour palette, a font pairing and its
+- **starts from a curated look** (55 of them, below) with a real colour palette, a font pairing and its
   own way with pictures, instead of the same default every time;
+- **deals a different page shape for each site** (which sections, in what order, which hero, menu and
+  footer), so two sites never come out as the same template in different colours;
 - **builds each kind of site around what real sites of that kind are built around:** a restaurant
   around its menu and hours, a portfolio around the work, a creator around the videos;
 - **treats motion as a budget:** still, quiet (the default) or cinematic, never animation everywhere;
@@ -54,21 +67,22 @@ everything fading in as you scroll. DesignKaro:
 
 ## The looks
 
-| Look | Feel | Good for |
+55 looks in 11 families. `dk looks list` shows them all, `dk looks show <look>` shows one in full, and
+DesignKaro suggests three that fit your description.
+
+| Family | Looks | Good for |
 |---|---|---|
-| Ivory | quiet luxury | fashion, jewellery, boutique hotels, weddings |
-| Ledger | trustworthy and exact | law, finance, consulting, B2B services |
-| Gallery | the work first | architects, photographers, studios, portfolios |
-| Clay | warm and hand-made | cafés, bakeries, crafts, small shops |
-| Monograph | reading first | writers, magazines, newsletters, research |
-| Graphite | dark and technical | developer tools, APIs, infrastructure |
-| Meridian | bright modern product | SaaS, apps, startups |
-| Saffron | warm Indian hospitality, Hindi and English | Indian restaurants, sweets, weddings, festivals |
-| Field | grounded and outdoors | nonprofits, farms, travel, sustainability |
-| Linen | soft and calm | therapy, clinics, wellness, beauty |
-| Signal | bold poster | agencies, events, music, campaigns |
-| Reel | made for creators | streamers, YouTubers, gamers, video editors |
-| Night | dark luxury and culture | cinema, bars, premium products |
+| Quiet and editorial | Ivory, Monograph, Almanac, Atelier, Magazine, Newsprint | luxury, writers, magazines, reference, makers |
+| Warm and hand-made | Clay, Field, Loom, Solstice, Vellum | cafés, bakeries, farms, textiles, heritage trades |
+| Calm and caring | Linen, Dose, Refract, Ribbon | therapy, clinics, care apps, skincare, sleep |
+| Trust and public service | Ledger, Ink | law, finance, consulting, civic and library sites |
+| The work first | Gallery, Grid, Studio, Terrazzo | architects, photographers, design studios |
+| Products and apps | Meridian, Bloom, Coral, Furrow | SaaS, apps, creative tools, billing, farm software |
+| Technical and exact | Graphite, Blueprint, Rim, Vantage, Wayfind | developer tools, engineering, telemetry, transit |
+| Bold and loud | Signal, Broadside, Formwork, Manifesto, Overprint, Piste, Sport | events, campaigns, venues, sport |
+| Playful and printed | Arcade, Carnival, Halftone, Hum, Pasteup, Riso, Squeeze, Sticker, Werkstatt | games, kids, drinks, merch, zines |
+| Dark and moody | Reel, Night, Darkroom, Dusk, Hedgerow, Kiln, Midnight, Spore | creators, cinema, bars, photography, studios |
+| Indian | Saffron (Hindi and English together) | Indian restaurants, sweets, weddings, festivals |
 
 Every look's colours pass accessibility contrast (checked by the tests). If your brand has its own
 colours and fonts, DesignKaro builds a custom look from them.
@@ -123,9 +137,12 @@ Claude runs these for you; you can run them too (`node ~/.claude/skills/designka
 | `dk init --look clay --out css` | write the look's `tokens.css` and `base.css` into a project |
 | `dk looks contrast css/tokens.css` | check a palette's contrast |
 | `dk check <folder>` | find what makes a site look AI-made, broken or careless ([every check](docs/checks.md)) |
-| `dk shots <folder or url>` | screenshots on desktop, phone, reduced motion and without JavaScript, plus browser checks (`--dark` for the dark version) |
+| `dk shots <folder or url>` | screenshots on desktop, phone, reduced motion and without JavaScript, blurred "squint" views, plus browser checks (`--dark` for the dark version, `--share` for the 1200 × 630 share picture) |
+| `dk deal --kind "<your site>"` | deal a page shape, hero, menu and footer not used for your recent sites |
+| `dk tokens <look> --format <f>` | the look as SCSS, Less, Tailwind, JSON, Figma tokens, Flutter, Compose, SwiftUI or Android |
+| `dk gsap recipes` / `dk gsap add` | list the tested animation recipes, or add the pinned GSAP files to a site |
 | `dk slots <folder>` | list the photos, facts and links the site still needs from you |
-| `dk footage encode <video>` | prepare your own video for a scroll-scrubbed section |
+| `dk footage encode <video>` | prepare your own video for a scroll-scrubbed section (`dk footage plan` when you have none yet) |
 | `dk doctor` | see what is installed and what works |
 
 ## What it never does
@@ -142,7 +159,8 @@ Claude runs these for you; you can run them too (`node ~/.claude/skills/designka
 - [docs/user-guide.md](docs/user-guide.md): step by step, for beginners
 - [docs/checks.md](docs/checks.md): every check, in plain words
 - [docs/architecture.md](docs/architecture.md): how DesignKaro is built
-- [examples/](examples/): four sample sites made while testing it (all fictional)
+- [docs/what-it-can-do.md](docs/what-it-can-do.md): everything it can do, with real-world examples
+- [examples/](examples/): four sample sites made while testing it, plus a lab of tested animations (all fictional)
 - [CREDITS.md](CREDITS.md): what inspired it
 - Tests: `npm test` (or `node --test "tests/*.test.mjs"`)
 

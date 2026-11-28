@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static i18n %}
+{% block title %}Menu, {{ block.super }}{% endblock %}
+{% block content %}
+<h1>{{ page.title }}</h1>
+<p>{{ page.intro }}</p>
+<ul class="dishes">
+  {% for dish in dishes %}
+  <li>
+    <img src="{{ dish.photo.url }}" alt="{{ dish.photo.alt }}" width="800" height="600">
+    <h2>{{ dish.name }}</h2>
+    <p>{{ dish.description|linebreaksbr }}</p>
+    <a href="{{ dish.get_absolute_url }}">{% trans "See the recipe" %}</a>
+  </li>
+  {% empty %}
+  <li>{% trans "Nothing on the menu today." %}</li>
+  {% endfor %}
+</ul>
+<img src="{% static 'img/oven.jpg' %}" width="1200" height="800">
+{% endblock %}

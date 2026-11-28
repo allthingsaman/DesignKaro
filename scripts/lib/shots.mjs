@@ -1,9 +1,10 @@
-// dk shots <file|folder|url> [--out dir] [--pages a.html,b.html] [--json]
+// dk shots <file|folder|url> [--out dir] [--pages a.html,b.html] [--dark] [--share] [--json]
 // Opens each page in a real browser: desktop 1440 × 900 and phone 390 × 844 (first screen and full
-// page), reduced motion and JavaScript off (full page). Saves the pictures and runs checks R1–R12 from
+// page), reduced motion and JavaScript off (full page), plus squint views of the first screens and,
+// with --share, a 1200 × 630 share picture. Saves the pictures and runs checks R1–R17 from
 // docs/checks.md. One browser per run, reused for every page, always closed.
 
-import { existsSync, statSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, statSync, readdirSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { resolve, dirname, basename, join, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, c, findSystem } from './util.mjs';
@@ -30,6 +31,11 @@ const TODO = {
   R10: 'fix the image path or remove the image',
   R11: 'compress images (AVIF or WebP), size them to their slot, and load what is below the first screen lazily',
   R12: 'show the first screen at once: never put an entrance reveal on the hero, and reveal a group as one when it starts on the first screen',
+  R13: 'let the box sit fully inside the first screen or start clearly below it (end the hero sooner or later); a sliver of a card at the fold looks like a mistake',
+  R14: 'fill the space or take it away: drop the fixed or minimum height, use fewer columns, or let a picture take the room',
+  R15: 'line text up on fewer edges: one column edge, plus one per real second column; indent only on purpose (a quote, a list)',
+  R16: 'shorten the headline (about 6–10 words) or size it down on phones with clamp()',
+  R17: 'add scroll-padding-top to html (the header\'s height plus a little, e.g. 88px), or scroll-margin-top on the targets; it fixes links and keyboard focus at once',
 };
 
 // Text and pictures on the first screen that are still invisible two seconds after load: a reveal that
@@ -38,6 +44,7 @@ const FIRST_SCREEN_HIDDEN = `(() => {
   const out = []; const H = innerHeight;
   for (const el of document.querySelectorAll('h1, h2, h3, p, li, img, picture, pre, figure, a, button, blockquote, td')) {
     if (el.closest('nav, dialog, [role="menu"], [role="dialog"], [aria-hidden="true"], [hidden], details:not([open])')) continue;
+    if (el.closest('.pin-spacer')) continue; // a pinned chapter's later steps wait for the scroll by design
     const r = el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2 || r.top >= H || r.bottom <= 0) continue;
     if (el.tagName !== 'IMG' && !(el.innerText || '').trim()) continue;
@@ -137,9 +144,107 @@ async function pieces(page, shot, prefix, height, notes, max = 16) {
   await page.scrollTo(0);
 }
 
+// Squint view: a first screen blurred (6px) and in greyscale, so the hierarchy can be judged without
+// reading a word. The picture is drawn in a blank page of the same size, a little larger than the
+// window so the blur does not fade its edges, and saved over the raw capture.
+async function squint(browser, file) {
+  const png = readFileSync(file);
+  const w = png.readUInt32BE(16); const h = png.readUInt32BE(20);
+  const page = await browser.newPage({ width: w, height: h });
+  try {
+    await page.evaluate(async (src, width, height) => {
+      document.documentElement.style.cssText = 'margin:0;background:#fff;overflow:hidden';
+      document.body.style.cssText = 'margin:0';
+      const img = new Image();
+      img.src = src;
+      img.style.cssText = `position:fixed;left:-24px;top:-24px;width:${width + 48}px;height:${height + 48}px;filter:blur(6px) grayscale(1)`;
+      document.body.appendChild(img);
+      await img.decode();
+      return true;
+    }, `data:image/png;base64,${png.toString('base64')}`, w, h);
+    return await page.screenshot(file);
+  } finally { await page.close(); }
+}
+
+// Waits until the page stops scrolling (smooth scrolling after a click or a key), up to `cap` ms.
+async function scrollSettled(page, cap = 2500) {
+  const end = Date.now() + cap;
+  let last = null; let still = 0;
+  await sleep(100);
+  while (Date.now() < end) {
+    const y = await page.evaluate('scrollY');
+    still = y === last ? still + 1 : 0;
+    if (still >= 2) return;
+    last = y;
+    await sleep(100);
+  }
+}
+
+// R17: with a header that stays at the top, do in-page links land under it, and does Shift+Tab put
+// focus under it? Real clicks and key presses, so a site's own scroll offsets count.
+async function stickyCheck(page) {
+  const room = await page.evaluate('__designkaro.pageHeight() - innerHeight');
+  if (room < 300) return null;
+  await page.scrollTo(Math.min(1200, Math.round(room / 2)));
+  await sleep(500);
+  const header = await page.evaluate('__designkaro.stickyHeader()');
+  if (!header) return null;
+  const links = [];
+  for (const l of await page.evaluate('__designkaro.anchorLinks()')) {
+    const pt = await page.evaluate((i) => __designkaro.clickPoint(i), l.i); // eslint-disable-line no-undef
+    if (!pt) continue;
+    await sleep(150);
+    await page.click(pt.x, pt.y);
+    await scrollSettled(page);
+    const st = await page.evaluate((id) => __designkaro.targetState(id), l.id); // eslint-disable-line no-undef
+    if (st?.hidden) links.push(`the link "${l.text}" brings #${l.id} with "${st.text}" at ${st.top}px, under the header (it ends at ${st.headerBottom}px)`);
+  }
+  let focus = null;
+  await page.send('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
+  if (await page.evaluate('__designkaro.focusLast()')) {
+    await sleep(200);
+    for (let k = 0; k < 15 && !focus; k++) {
+      await page.press('Tab', { shift: true });
+      await scrollSettled(page, 1200);
+      const f = await page.evaluate('__designkaro.focusState()');
+      if (f?.hidden) focus = `Shift+Tab puts focus on ${f.where}${f.text ? ` "${f.text}"` : ''} at ${f.top}px, under the header (it ends at ${f.headerBottom}px)`;
+    }
+  }
+  return { header, links, focus };
+}
+
+const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+// --share: a 1200 × 630 picture of the hero at 1440 (for og:image) and the meta tags still missing.
+async function sharePicture(page, file, pageUrl, isLocal) {
+  const fold = await page.evaluate('__designkaro.fold()').catch(() => null);
+  const need = Math.max(fold?.h1?.bottom || 0, fold?.action?.bottom || 0) + 32;
+  const y = Math.max(0, Math.min(900 - 756, need - 756));
+  const shot = await page.screenshot(file, { clip: { x: 0, y, width: 1440, height: 756, scale: 1200 / 1440 } });
+  const meta = await page.evaluate(() => {
+    const m = (sel) => document.querySelector(sel)?.getAttribute('content') || '';
+    return {
+      title: document.title || '', description: m('meta[name="description"]'),
+      og: { title: m('meta[property="og:title"]'), description: m('meta[property="og:description"]'), image: m('meta[property="og:image"]') },
+      twitter: m('meta[name="twitter:card"]'),
+      h1: (document.querySelector('h1')?.innerText || '').replace(/\s+/g, ' ').trim(),
+    };
+  });
+  const imageUrl = isLocal ? 'https://YOUR-DOMAIN/share.png' : new URL('/share.png', pageUrl).href;
+  const tags = [];
+  if (!meta.og.title && meta.title) tags.push(`<meta property="og:title" content="${esc(meta.title)}">`);
+  if (!meta.og.description && meta.description) tags.push(`<meta property="og:description" content="${esc(meta.description)}">`);
+  if (!meta.og.image) {
+    tags.push(`<meta property="og:image" content="${imageUrl}">`, '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">');
+    if (meta.h1 || meta.title) tags.push(`<meta property="og:image:alt" content="${esc(meta.h1 || meta.title)}">`);
+  }
+  if (!meta.twitter) tags.push('<meta name="twitter:card" content="summary_large_image">');
+  return { ...shot, tags, existing: meta.og.image || null };
+}
+
 // ---------------------------------------------------------------- one page
 
-async function shootPage(browser, target, outDir) {
+async function shootPage(browser, target, outDir, { share = false } = {}) {
   const findings = [];
   const shots = [];
   const notes = [];
@@ -149,6 +254,10 @@ async function shootPage(browser, target, outDir) {
   // ---- 1. Desktop, motion on: first screen, scroll through, full page and most checks.
   let base;
   let desk;
+  const firstScreen = {};
+  const squints = [];
+  let shareInfo = null;
+  let sticky = null;
   const page = await browser.newPage(P(DESKTOP));
   try {
     try { await page.goto(target.url); } catch (e) {
@@ -163,6 +272,12 @@ async function shootPage(browser, target, outDir) {
     await sleep(1700);
     const firstHidden = await page.evaluate(FIRST_SCREEN_HIDDEN).catch(() => []);
     if (firstHidden.length) add('WARN', 'R12', `${firstHidden.length} element(s) on the first screen are still invisible 2 s after load`, firstHidden.slice(0, 5));
+    // The settled first screen: fold cuts, the headline's length, the squint view and the share picture.
+    await installPageLib(page);
+    firstScreen.desktop = { cut: await page.evaluate('__designkaro.foldCut()'), h1: await page.evaluate('__designkaro.headlineLines()') };
+    await page.screenshot(join(outDir, 'desktop-1-squint.png'));
+    squints.push(join(outDir, 'desktop-1-squint.png'));
+    if (share) shareInfo = await sharePicture(page, join(outDir, 'share.png'), target.url, !!target.file);
     await scrollThrough(page);
     await installPageLib(page);
     const failedUrls = page.failedRequests.map((r) => r.url);
@@ -177,6 +292,8 @@ async function shootPage(browser, target, outDir) {
       hero: await page.evaluate('__designkaro.heroImage()'),
       icons: await page.evaluate('[...document.querySelectorAll("link[rel~=icon]")].map(l => l.href)'),
       fonts: await fontCheck(page),
+      empty: await page.evaluate('__designkaro.emptyAreas()'),
+      edges: await page.evaluate('__designkaro.textEdges()'),
     };
     base = {
       url: await page.evaluate('location.href').catch(() => page.url), // after any redirect
@@ -188,6 +305,8 @@ async function shootPage(browser, target, outDir) {
     };
     await shot(page, 'desktop-full.png', true);
     await pieces(page, shot, 'desktop', DESKTOP.height, notes);
+    // Last, because it clicks links and moves focus around the page.
+    sticky = await stickyCheck(page).catch((e) => { notes.push(`sticky-header check: ${e.message}`); return null; });
   } finally { await page.close(); }
 
   // ---- 2. 1280 × 800: is the headline and main action in the first screen?
@@ -208,6 +327,11 @@ async function shootPage(browser, target, outDir) {
     await sleep(300);
     await installPageLib(phonePage);
     await shot(phonePage, 'phone.png', false);
+    await sleep(1200);
+    await installPageLib(phonePage);
+    firstScreen.phone = { cut: await phonePage.evaluate('__designkaro.foldCut()'), h1: await phonePage.evaluate('__designkaro.headlineLines()') };
+    await phonePage.screenshot(join(outDir, 'phone-1-squint.png'));
+    squints.push(join(outDir, 'phone-1-squint.png'));
     await scrollThrough(phonePage);
     await installPageLib(phonePage);
     phone = {
@@ -241,6 +365,12 @@ async function shootPage(browser, target, outDir) {
     noJs = await jsPage.evaluate('__designkaro.visibleText()');
     await shot(jsPage, 'no-js-full.png', true);
   } catch (e) { notes.push(`JavaScript-off run: ${e.message}`); } finally { await jsPage.close(); }
+
+  // The squint views, made from the settled first screens once the page's own runs are done.
+  for (const file of squints) {
+    try { shots.push(await squint(browser, file)); } catch (e) { rmSync(file, { force: true }); notes.push(`squint view: ${e.message}`); }
+  }
+  if (shareInfo) shots.push({ path: shareInfo.path, width: shareInfo.width, height: shareInfo.height });
 
   // ---------------------------------------------------------------- the checks
 
@@ -355,8 +485,38 @@ async function shootPage(browser, target, outDir) {
   if (heroBytes > 600 * 1024) heavy.push(`the hero image ${short(desk.hero.src, base.url)} is ${kb(heroBytes)} (budget 600 KB)`);
   if (heavy.length) add('WARN', 'R11', heavy.join('; '));
 
+  // R13 a box cut by the bottom of the first screen
+  for (const [label, fs] of [['1440 × 900', firstScreen.desktop], ['390 × 844', firstScreen.phone]]) {
+    if (!fs?.cut?.length) continue;
+    add('WARN', 'R13', `at ${label} ${fs.cut.length === 1 ? 'a box is' : `${fs.cut.length} boxes are`} cut by the bottom of the first screen, only a sliver showing`,
+      fs.cut.slice(0, 5).map((b) => `${b.where}${b.text ? ` "${b.text}"` : ''}: ${b.showing}px of ${b.h}px showing`));
+  }
+
+  // R14 sections that are mostly empty
+  for (const e of desk.empty || []) {
+    add(e.share > 50 ? 'FAIL' : 'WARN', 'R14', `${e.where}${e.text ? ` "${e.text}"` : ''} is ${e.share}% empty at 1440px: one blank ${e.w} × ${e.h}px area ${e.place} of its ${e.secW} × ${e.secH}px box`);
+  }
+
+  // R15 too many left edges
+  if ((desk.edges || []).length > 4) {
+    add('WARN', 'R15', `text inside main starts at ${desk.edges.length} different left edges at 1440px`,
+      desk.edges.slice(0, 8).map((e) => `x ${e.x}px: ${e.where} "${e.text}"${e.n > 1 ? ` and ${e.n - 1} more` : ''}`));
+  }
+
+  // R16 headline length
+  const long = [];
+  if (firstScreen.phone?.h1?.lines > 4) long.push(`${firstScreen.phone.h1.lines} lines at 390px`);
+  if (firstScreen.desktop?.h1?.lines > 3) long.push(`${firstScreen.desktop.h1.lines} lines at 1440px`);
+  if (long.length) add('WARN', 'R16', `the headline "${(firstScreen.phone?.h1 || firstScreen.desktop?.h1).text}" runs to ${long.join(' and ')} (at most 4 on phones, 3 on desktop)`);
+
+  // R17 sticky header over link targets and focus
+  if (sticky && (sticky.links.length || sticky.focus)) {
+    add('WARN', 'R17', `the sticky header (${sticky.header.where}, ${sticky.header.bottom}px tall) covers what links and keyboard focus bring into view`,
+      [...sticky.links, ...(sticky.focus ? [sticky.focus] : [])]);
+  }
+
   if (base.timedOut) notes.push('the page was still loading after 10 s; the pictures show it as it was then');
-  return { findings, shots, notes, transfer: base.transfer };
+  return { findings, shots, notes, transfer: base.transfer, share: shareInfo ? { path: shareInfo.path, tags: shareInfo.tags, existing: shareInfo.existing } : null };
 }
 
 // R9: ask the browser which font actually draws each web-font text (CSS.getPlatformFontsForNode).
@@ -419,6 +579,18 @@ function print(results, total, browserName) {
     out.push(`  ${r.target.label}`);
     for (const s of r.shots) out.push(`    ${shown(s.path)}  ${c.dim(`${s.width} × ${s.height}${s.note ? `, ${s.note}` : ''}`)}`);
   }
+  const shared = results.filter((r) => r.share);
+  if (shared.length) {
+    out.push('', c.bold('Share picture') + c.dim(' (1200 × 630, for links shared in chats and social posts)'));
+    for (const r of shared) {
+      out.push(`  ${r.target.label}: ${shown(r.share.path)}`);
+      if (r.share.existing) out.push(c.dim(`    the page already has og:image (${r.share.existing}); use share.png only to replace it`));
+      if (r.share.tags.length) {
+        out.push(c.dim(`    copy share.png next to the page${r.target.file ? ', put your domain in the address' : ''} and add to <head>:`));
+        for (const t of r.share.tags) out.push(`    ${t}`);
+      } else out.push(c.dim('    the page has every share tag already'));
+    }
+  }
   out.push('');
   const summary = `${total.fail} FAIL · ${total.warn} WARN`;
   out.push(total.fail ? c.red(summary) : total.warn ? c.yellow(summary) : c.green(summary));
@@ -426,11 +598,11 @@ function print(results, total, browserName) {
 }
 
 export async function run(argv) {
-  const args = parseArgs(argv, ['json', 'dark']);
+  const args = parseArgs(argv, ['json', 'dark', 'share']);
   SCHEME = args.dark ? 'dark' : null;
   const input = args._[0];
   if (!input) {
-    console.error('usage: dk shots <file|folder|url> [--out <dir>] [--pages a.html,b.html] [--dark] [--json]');
+    console.error('usage: dk shots <file|folder|url> [--out <dir>] [--pages a.html,b.html] [--dark] [--share] [--json]');
     return 2;
   }
   let plan;
@@ -452,7 +624,7 @@ export async function run(argv) {
       if (t.file) t.url = new URL(t.file.split(/[\\/]/).map(encodeURIComponent).join('/'), server.url).href;
       if (progress) process.stderr.write(c.dim(`  ${t.label}: desktop, 1280 × 800, phone, reduced motion, JavaScript off…\n`));
       try {
-        const r = await shootPage(browser, t, join(outRoot, SCHEME ? `${t.name}-dark` : t.name));
+        const r = await shootPage(browser, t, join(outRoot, SCHEME ? `${t.name}-dark` : t.name), { share: !!args.share });
         results.push({ target: t, ...r });
       } catch (e) {
         results.push({ target: t, findings: [], shots: [], notes: [`could not finish this page: ${e.message}`], error: true });
@@ -473,7 +645,7 @@ export async function run(argv) {
     console.log(JSON.stringify({
       browser: browserName,
       pages: results.map((r) => ({
-        page: r.target.label, url: r.target.url, transfer: r.transfer ?? null, notes: r.notes,
+        page: r.target.label, url: r.target.url, transfer: r.transfer ?? null, notes: r.notes, share: r.share || null,
         shots: r.shots.map((s) => ({ ...s, path: s.path })), findings: r.findings,
       })),
       ...total,

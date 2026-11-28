@@ -1,0 +1,37 @@
+/* Observer slides. Without the script (or with reduced motion) the slides are a plain long page. */
+.deck-header__inner, .deck-header .lab-header__inner { justify-content: space-between; }
+.deck-back { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--text-2); }
+
+.slide { display: grid; align-content: center; min-height: 80svh; padding-block: var(--space-4xl); border-bottom: var(--rule) solid var(--line); }
+.slide__inner { display: grid; gap: var(--space-l) var(--space-3xl); }
+@media (min-width: 60rem) {
+  .slide__inner { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: end; }
+  .slide__inner > .slide__num { grid-column: 1; grid-row: 1; }
+  .slide__inner > :is(h1, h2) { grid-column: 1; grid-row: 2; }
+  .slide__text { grid-column: 2; grid-row: 2; }
+}
+.slide h1, .slide h2 { font-size: var(--step-6); max-width: 18ch; text-wrap: balance; }
+.slide p { color: var(--text-2); font-size: var(--step-1); }
+.slide__num { font-family: var(--font-mono); color: var(--accent); }
+.slide__text { display: grid; gap: var(--space-l); }
+
+.deck-bar[hidden] { display: none; }
+
+/* Deck mode, added by the script: one fixed screen, the slides on top of each other. */
+html.is-deck, html.is-deck body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.is-deck .deck-header { position: fixed; inset: 0 0 auto; z-index: var(--z-sticky); background: var(--bg); }
+html.is-deck .slide { position: fixed; inset: 0; min-height: 0; padding-block: var(--space-5xl); border: 0; background: var(--bg); }
+html.is-deck .deck-bar {
+  position: fixed; inset: auto 0 0; z-index: var(--z-sticky);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-s) var(--space-l);
+  padding: var(--space-s) var(--gutter); border-top: var(--rule) solid var(--line); background: var(--bg);
+}
+.deck-bar__btn, .deck-bar__page {
+  min-height: 2.75rem; padding: var(--space-xs) var(--space-m); border: var(--rule) solid var(--line-2);
+  border-radius: var(--radius-1); background: transparent; color: var(--text); cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease-out);
+}
+.deck-bar__btn:hover, .deck-bar__page:hover { border-color: var(--accent); }
+.deck-bar__btn:disabled { color: var(--text-3); border-color: var(--line); cursor: default; }
+.deck-bar__count { font-family: var(--font-mono); color: var(--text-2); min-width: 4ch; text-align: center; }
+.deck-bar__page { border-color: transparent; color: var(--text-2); text-decoration: underline; text-underline-offset: 0.2em; }

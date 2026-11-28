@@ -13,6 +13,9 @@ const PHRASES = [
   /\bsynerg(y|ies|istic)\b/, new RegExp(`\\bin today${APOS}s fast[- ]paced\\b`), /\btake your [\w\s]{1,30}? to the next level\b/,
   /\bwelcome to the future\b/, /\btransform your\b/, /\blook no further\b/, new RegExp(`\\bwhether you${APOS}re an?\\b`),
   /\bbuilt for the future\b/, /\byour all[- ]in[- ]one\b/, /\bredefin(e|es|ed|ing)\b/,
+  /\bdelv(e|es|ed|ing)\b/, /\btapestr(y|ies)\b/, /\btestament to\b/, /\brealms?\b/, /\bbeacons?\b/, /\bmeticulous(ly)?\b/,
+  /\bbespoke\b/, /\brobust\b/, /\bpowerful\b/, /\bunparalleled\b/, /\bindustry[- ]leading\b/, /\bmission[- ]critical\b/,
+  /\bfuture[- ]proof(ed)?\b/, /\bbuilt for the modern\b/, new RegExp(`\\bin today${APOS}s (digital |modern )?(landscape|world|age)\\b`),
 ];
 const PHRASE_RE = new RegExp(PHRASES.map((r) => `(?:${r.source})`).join('|'), 'gi');
 
@@ -61,6 +64,7 @@ const isButtonish = (el) => el.tag === 'button' || el.attrs.role === 'button'
   || (el.tag === 'a' && classesOf(el).some((c) => /(^|-)(btn|button|cta)(-|$)/.test(c)));
 
 export function check(site, add) {
+  fakeSend(site, add);
   const siteNames = new Set();
   for (const f of site.docs) {
     for (const el of f.doc.elements) {
@@ -85,7 +89,7 @@ export function check(site, add) {
     const C2 = [
       [/\blorem ipsum\b|\bdolor sit amet\b/i, 'lorem ipsum'],
       [/\b(John|Jane) Doe\b|\bJane Smith\b/, null],
-      [/\b(Acme|ACME|Globex|Initech)\b/, null],
+      [/\b(Acme|ACME|Globex|Initech|TechCorp|SaaS ?Co|Northwind|Contoso|Brightloop)\b/, null],
       [/^(©\s*(\d{4}\s*)?)?(Your Company( Name)?|Company Name|Your Logo|Your Brand)(,? Inc\.?)?\.?(\s*All rights reserved\.?)?$/i, null],
       [/\b[\w.+-]+@example\.(com|org|net)\b/i, null],
       [/[★⭐]{5}|★{4}☆/, 'five stars with no source'],
@@ -95,7 +99,7 @@ export function check(site, add) {
       for (const [re, label] of C2) {
         const m = re.exec(re.source.startsWith('^') ? t : b.text);
         if (!m) continue;
-        if (/Acme|Globex|Initech/i.test(m[0]) && siteNames.has(m[0].toLowerCase())) continue;
+        if (/Acme|Globex|Initech|TechCorp|SaaS|Northwind|Contoso|Brightloop/i.test(m[0]) && m[0].toLowerCase().split(/\s+/).every((w) => siteNames.has(w))) continue;
         if (label === 'five stars with no source') {
           const box = b.el.parent || b.el;
           if ([...walkEls(box)].some((e) => e.tag === 'a' || e.tag === 'cite' || e.attrs['data-source'] !== undefined) || /google|trustpilot|g2|yelp|capterra|app store|play store|source/i.test(textOf(box))) continue;
@@ -129,6 +133,21 @@ export function check(site, add) {
       if (!box || closest(el, (e) => e.attrs['data-slot'] !== undefined || e.attrs['data-source'] !== undefined)) continue;
       if ([...walkEls(box)].some((e) => e.tag === 'a' && /^https?:/.test(e.attrs.href || ''))) continue; // links to the public review
       add({ id: 'C2', level: 'FAIL', file: f, line: el.line, message: `testimonial signed "${t.replace(/^[—–~-]\s*/, '')}": a first name and an initial looks invented`, fix: "use the customer's full name and town, with their permission, or a marked slot (data-slot=\"testimonial\")" });
+    }
+    // the placeholder cast: names generators give invented customers and client logos
+    const PEOPLE = /\b(John Smith|Sarah Johnson|Michael Chen|Maria Garcia|Amara Okafor|Priya (Raman|Shah|Nair))\b/;
+    const LOGO_NAMES = /\b(Fieldnote|Kestrel|Halcyon|Nimbus|Apex|Zenith|Vertex)\b/;
+    const LOGOBOX = (e) => /(^|[\s_-])(logos?|clients?|partners?|brands?|customers?|trusted|press|as-seen|featured)([\s_-]|$)/i.test(`${e.attrs.class || ''} ${e.attrs.id || ''}`);
+    const PERSONBOX = (e) => QUOTEBOX(e) || /(^|[\s_-])(author|person|reviewer|team|member|byline|people)([\s_-]|$)/i.test(e.attrs.class || '') || /^(cite|figcaption)$/.test(e.tag);
+    const castSeen = new Set();
+    for (const el of f.doc.elements) {
+      const t = el.tag === 'img' ? (el.attrs.alt || '') : textOf(el);
+      if (!t || t.length > 80 || (el.tag !== 'img' && childEls(el).some((c) => textOf(c) === t))) continue;
+      if (closest(el, (e) => e.attrs['data-slot'] !== undefined)) continue;
+      let m = PEOPLE.exec(t);
+      if (m && closest(el, PERSONBOX) && !castSeen.has(m[0])) { castSeen.add(m[0]); add({ id: 'C2', level: 'FAIL', file: f, line: el.line, message: `placeholder or invented proof: "${m[0]}"`, fix: 'never invent people, companies or praise; use the real thing or a marked slot (data-slot="testimonial")' }); continue; }
+      m = LOGO_NAMES.exec(t);
+      if (m && !siteNames.has(m[0].toLowerCase()) && closest(el, (e) => LOGOBOX(e) || QUOTEBOX(e)) && !castSeen.has(m[0])) { castSeen.add(m[0]); add({ id: 'C2', level: 'FAIL', file: f, line: el.line, message: `placeholder client name: "${m[0]}"`, fix: "show a client's name only when it is real and you have their permission; otherwise remove it" }); }
     }
     const STRIP = /^(trusted by|as seen (in|on)|(as )?featured (in|on)|in the press|our clients|clients include|backed by|used (by|at)|(loved|chosen|relied on) by\b.*\b(at|teams|companies|brands))\b/i;
     for (const el of f.doc.elements) {
@@ -198,6 +217,8 @@ export function check(site, add) {
       add({ id: 'C4', level: 'WARN', file: f, line: el.line, message: `badge "${t}" needs a source`, fix: 'keep it only if your sales or reviews show it, and say so; otherwise remove the badge' });
     }
 
+    copyTells(site, f, blocks, add);
+
     // C5 · generic calls to action
     for (const el of f.doc.elements) {
       let t = null;
@@ -237,5 +258,78 @@ export function check(site, add) {
       if (!extra && !c7.has(b.el) && !closest(b.el, (e) => c7.has(e)) && ![...walkEls(b.el)].some((e) => c7.has(e))) extra = b;
     }
     if (total > 1 && extra) add({ id: 'C7', level: 'WARN', file: f, line: lineAt(f, extra, extra.text.indexOf('!')), message: `${total} exclamation marks on the page`, fix: 'keep one at most; confidence does not shout' });
+  }
+}
+
+// ---------- C8 second-generation copy tells, C10 stale copyright (per page), C9 fake send ----------
+
+const WORDNUM = '(two|three|four|five|six|seven|eight|nine|ten|\\d+)';
+const TELLS = [
+  // [key, label, regex over text, minimum count, only in headings]
+  ['fragments', 'two-fragment headings ("Fresh bread. Every morning.")', /^[^.!?]{1,40}\.\s+[^.!?]{1,40}\.$/, 2, true],
+  ['numberpair', 'a number-pair heading ("Four projects, four problems")', new RegExp(`\\b${WORDNUM}\\s+[\\w-]+,\\s+\\1\\b`, 'i'), 1, true],
+  ['contrast', 'contrast frames ("isn\'t", "not X but Y", "rather than", "instead of", "without the")', /\bisn['’]t\b|\bnot\s+(?:just\s+|only\s+|merely\s+)?[\w-]+(?:\s+[\w-]+){0,3},?\s+but\b|\brather than\b|\binstead of\b|\bwithout the\b/gi, 3, false],
+  ['negation', 'negation runs ("No forms, no back-and-forth")', /\bno\s+[\w-]+(?:\s+[\w-]+)?,\s+no\s+[\w-]+/gi, 2, false],
+  ['virtue', 'virtue words about the business (honest, genuinely, truly, thoughtful, carefully, intentional, quietly, simply)', /\b(honest(ly)?|genuine(ly)?|truly|thoughtful(ly)?|careful(ly)?|intentional(ly)?|quietly|simply)\b/gi, 2, false],
+  ['ensuring', 'a ", ensuring …" tail clause', /,\s+ensuring\b/gi, 1, false],
+  ['reveal', 'the question-then-answer reveal ("The result? …")', /(?:^|[.!]\s+)(?:the\s+)?(result|answer|secret|catch|difference|twist|kicker|outcome|best part|truth|problem|solution|reason|trick|verdict|upshot|bottom line|why|how|what)\?\s+[A-Z\u2063]/gi, 1, false],
+  ['process', 'process talk ("Below, you\'ll find", "This section shows")', /\b(below,?\s+you['’]ll find|this section (shows|covers|explains|walks)|in this section|scroll down to (see|find)|here['’]s what you need to know|let['’]s dive in|without further ado)\b/gi, 1, false],
+  ['metaphor', 'dead metaphors (journey, ecosystem, landscape, "in the heart of", nestled, "where X meets Y")', /\b(journey|ecosystem|landscape|in the heart of|nestled|where\s+[\w-]+(?:\s+[\w-]+)?\s+meets\s+[\w-]+)\b/gi, 2, false],
+  ['hedge', 'hedging ("may help", "can potentially")', /\b(may help|might help|can potentially|could potentially|may potentially)\b/gi, 1, false],
+];
+const STRONG_METAPHOR = /\b(in the heart of|nestled|where\s+[\w-]+(?:\s+[\w-]+)?\s+meets\s+[\w-]+)\b/i;
+
+function copyTells(site, f, blocks, add) {
+  const isHead = (el) => /^h[1-6]$/.test(el.tag) || el.attrs.role === 'heading';
+  const found = [];
+  for (const [key, label, re, min, headOnly] of TELLS) {
+    let count = 0, first = null, sample = null;
+    for (const b of blocks) {
+      if (headOnly !== isHead(b.el)) { if (headOnly) continue; }
+      if (b.el.tag === 'title') continue;
+      const text = b.text.trim();
+      if (!text) continue;
+      const r = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
+      for (const m of b.text.matchAll(r)) {
+        count++;
+        if (!first) { first = { b, idx: m.index }; sample = m[0].trim(); }
+        if (key === 'metaphor' && STRONG_METAPHOR.test(m[0])) count = Math.max(count, min);
+      }
+    }
+    if (count >= min && first) found.push({ key, label, count, first, sample });
+  }
+  for (const t of found.slice(0, 5)) {
+    const line = f.lineOf(t.first.b.map[Math.min(t.first.idx, t.first.b.map.length - 1)] ?? t.first.b.el.start);
+    add({ id: 'C8', level: 'WARN', file: f, line, message: `copy tell: ${t.label}${t.count > 1 ? `, ${t.count} on the page` : ''} ("${t.sample.slice(0, 40)}")`, fix: 'say the plain thing once: what it is, who it is for, one real detail' });
+  }
+
+  // C10 · a copyright year older than this year
+  const year = new Date().getFullYear();
+  for (const b of blocks) {
+    const m = /(?:©|\(c\)|\bcopyright\b)\s*(?:\d{4}\s*[–-]\s*)?(\d{4})\b/i.exec(b.text);
+    if (m && +m[1] < year && +m[1] > 1990) {
+      add({ id: 'C10', level: 'WARN', file: f, line: f.lineOf(b.map[m.index] ?? b.el.start), message: `copyright year ${m[1]} is out of date`, fix: `write ${year}, or a range ending in ${year}, or print the year from the server` });
+      break;
+    }
+  }
+}
+
+// C9 · the fake send: a form that says it sent something with nothing sent
+export function fakeSend(site, add) {
+  const NET = /\bfetch\s*\(|XMLHttpRequest|axios|\$\.(ajax|post|get)\s*\(|navigator\.sendBeacon|\.submit\s*\(\s*\)|htmx|supabase|firebase|emailjs|formspree|netlify|new\s+FormData[^;]*\)\s*;[^]*?\bfetch|\bsend\s*\(|websocket/i;
+  const SUCCESS = /thank(s| you)|success|\bsent\b|received|subscribed|you['’]re (on the list|in)|we['’]ll be in touch|we will (be in touch|get back)|order (placed|confirmed)|booking (confirmed|received)|reserved/i;
+  for (const f of site.files) {
+    const js = f.js || '';
+    if (!js.trim() || NET.test(js)) continue;
+    const m = /addEventListener\s*\(\s*['"]submit['"]|\.onsubmit\s*=|onSubmit\s*[=:]/.exec(js);
+    if (!m) continue;
+    const tail = js.slice(m.index, m.index + 3000);
+    const msg = SUCCESS.exec(tail);
+    if (msg && /preventDefault/.test(tail)) add({ id: 'C9', level: 'FAIL', file: f, line: f.lineOf(m.index + msg.index), message: `the form says "${msg[0]}" but nothing is sent`, fix: 'send it somewhere real (an endpoint), or say plainly that the form is not connected yet; never fake a success' });
+  }
+  for (const f of site.docs) {
+    for (const el of f.doc.elements) {
+      if (el.tag === 'form' && /alert\s*\(\s*['"][^'"]*(thank|success|sent|received)/i.test(el.attrs.onsubmit || '')) add({ id: 'C9', level: 'FAIL', file: f, line: el.line, message: 'the form says it was sent but nothing is sent', fix: 'send it somewhere real (an endpoint), or say plainly that the form is not connected yet' });
+    }
   }
 }

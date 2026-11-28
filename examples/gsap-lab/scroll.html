@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<!-- dk-allow A10: a local test bench for the recipes, never published or shared, so it has no share picture -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scroll · DesignKaro GSAP lab</title>
+  <meta name="description" content="Scroll recipes tested with real wheel and keyboard input: a pinned chapter, a one-at-a-time viewer, a horizontal section with a skip link and a stacked phone version, batch reveals and a scrubbed progress line.">
+  <meta name="theme-color" content="#16181c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="stylesheet" href="css/scroll.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js" defer></script>
+  <script src="js/scroll.js" defer></script>
+</head>
+<body>
+  <div class="progress" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Skip to the content</a>
+  <header class="lab-header">
+    <div class="container lab-header__inner">
+      <a class="wordmark" href="index.html">GSAP lab <span>DesignKaro</span></a>
+      <nav class="lab-nav" aria-label="Recipe pages">
+        <ul role="list">
+          <li><a href="intro.html">Intros</a></li>
+          <li><a href="text.html">Text</a></li>
+          <li><a href="scroll.html" aria-current="page">Scroll</a></li>
+          <li><a href="layout.html">Layout</a></li>
+          <li><a href="svg.html">SVG</a></li>
+          <li><a href="interaction.html">Interaction</a></li>
+          <li><a href="numbers.html">Numbers</a></li>
+          <li><a href="menus.html">Menus</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="lab-intro">
+      <div class="container">
+        <h1>Scroll that follows the visitor and never fights them.</h1>
+        <p>Five recipes. A real site spends one scroll story; this page pins three sections only so that each can be tested here.</p>
+        <p class="file">Recipes: <code>references/gsap/scroll.md</code></p>
+      </div>
+    </section>
+
+    <section class="chapter" id="chapter" aria-labelledby="chapter-title">
+      <div class="container chapter__inner">
+        <div class="chapter__head">
+          <h2 id="chapter-title">How a masked line reveal is built</h2>
+          <p>A pinned chapter: the section holds still while each step lights up in turn, and every scroll gesture or Page Down moves exactly one step.</p>
+          <p class="file">Recipe: pinned chapter · the site's one scroll story</p>
+          <a class="chapter__skip" href="#viewer-title">Skip past the chapter</a>
+        </div>
+        <div class="chapter__rail" aria-hidden="true"><span class="chapter__fill"></span></div>
+        <ol class="chapter__steps" role="list">
+          <li class="chapter__step"><span class="chapter__num">1</span><h3>Split the text into lines</h3><p>SplitText wraps each line the browser drew in its own element, after the fonts have loaded.</p></li>
+          <li class="chapter__step"><span class="chapter__num">2</span><h3>Wrap each line in a mask</h3><p>A mask is a box with <code>overflow: clip</code>, one line tall plus 0.15em of room for the descenders.</p></li>
+          <li class="chapter__step"><span class="chapter__num">3</span><h3>Move each line below its mask</h3><p><code>yPercent: 115</code> puts the line just out of sight, under the edge of its own mask.</p></li>
+          <li class="chapter__step"><span class="chapter__num">4</span><h3>Let the lines rise in turn</h3><p>70 ms apart with <code>expo.out</code>, once, and never again on the same visit.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="viewer" id="viewer" aria-labelledby="viewer-title">
+      <div class="container viewer__inner">
+        <div class="viewer__head">
+          <h2 id="viewer-title">Three motion levels, one at a time</h2>
+          <p>A one-at-a-time viewer: each level replaces the last. The hidden ones fade with <code>opacity</code>, so screen readers can still read all three.</p>
+          <ol class="viewer__index" role="list" aria-hidden="true">
+            <li>Still</li><li>Quiet</li><li>Cinematic</li>
+          </ol>
+        </div>
+        <div class="viewer__stage">
+          <article class="viewer__panel">
+            <h3>Still</h3>
+            <dl>
+              <div><dt>For</dt><dd>clinics, law, writing, tools people use every day</dd></div>
+              <div><dt>Entrance reveal</dt><dd>none</dd></div>
+              <div><dt>Scroll-linked</dt><dd>none</dd></div>
+              <div><dt>Script budget</dt><dd>0 KB</dd></div>
+            </dl>
+          </article>
+          <article class="viewer__panel">
+            <h3>Quiet</h3>
+            <dl>
+              <div><dt>For</dt><dd>almost everything</dd></div>
+              <div><dt>Entrance reveal</dt><dd>one kind of element, once</dd></div>
+              <div><dt>Scroll-linked</dt><dd>at most one, CSS only</dd></div>
+              <div><dt>Script budget</dt><dd>under 2 KB</dd></div>
+            </dl>
+          </article>
+          <article class="viewer__panel">
+            <h3>Cinematic</h3>
+            <dl>
+              <div><dt>For</dt><dd>creators, culture, luxury, venues, launches</dd></div>
+              <div><dt>Entrance reveal</dt><dd>a few, choreographed</dd></div>
+              <div><dt>Scroll-linked</dt><dd>one scroll story</dd></div>
+              <div><dt>Script budget</dt><dd>under 80 KB</dd></div>
+            </dl>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="strip" id="strip" aria-labelledby="strip-title">
+      <div class="container strip__head">
+        <h2 id="strip-title">The seven steps of a new website</h2>
+        <p>A horizontal section for content that truly runs sideways, like a sequence of steps. On screens 40rem and wider it pins and scrolls sideways; on phones the steps stack.</p>
+        <a class="strip__skip" href="#looks-title">Skip the seven steps</a>
+      </div>
+      <div class="strip__viewport">
+        <ol class="strip__track" role="list">
+          <li class="strip__panel"><div class="strip__body"><span class="strip__num">01</span><h3>Read before asking</h3><p>Look at the folder first: a framework, brand files, photos, an existing design system.</p></div></li>
+          <li class="strip__panel"><div class="strip__body"><span class="strip__num">02</span><h3>Ask once</h3><p>One message: what the site is, the one thing a visitor should do, the pages, the material.</p></div></li>
+          <li class="strip__panel"><div class="strip__body"><span class="strip__num">03</span><h3>Choose the look</h3><p>Three looks that fit the brief, one picked for the material it can carry. <a href="layout.html#looks-title">See the looks</a></p></div></li>
+          <li class="strip__panel"><div class="strip__body"><span class="strip__num">04</span><h3>Plan the site</h3><p>Pages, sections in order, the hero and the signature, shown as a short plan.</p></div></li>
+          <li class="strip__panel"><div class="strip__body"><span class="strip__num">05</span><h3>Build</h3><p>The home page first and its hero first, checked in a browser before the rest.</p></div></li>
+          <li class="strip__panel"><div class="strip__body"><span class="strip__num">06</span><h3>Check, look, fix</h3><p><code>dk check</code> and <code>dk shots</code>, then a designer's look at every screenshot.</p></div></li>
+          <li class="strip__panel"><div class="strip__body"><span class="strip__num">07</span><h3>Hand over</h3><p>What was made, the look and why, every slot still to fill, and the check results.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="recipe" id="looks" aria-labelledby="looks-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="looks-title">The thirteen looks, revealed in batches</h2>
+          <p>Batch reveals for a grid: the cards that come into view together rise together, a little apart, once. Use it for one grid on the page, never for every section.</p>
+        </header>
+        <ul class="looks-grid" role="list">
+          <li><h3>Ivory</h3><p>Quiet luxury</p><span class="level">quiet</span></li>
+          <li><h3>Ledger</h3><p>Trustworthy and exact</p><span class="level">still</span></li>
+          <li><h3>Gallery</h3><p>The work comes first</p><span class="level">quiet</span></li>
+          <li><h3>Clay</h3><p>Warm and hand-made</p><span class="level">quiet</span></li>
+          <li><h3>Monograph</h3><p>Reading first</p><span class="level">still</span></li>
+          <li><h3>Graphite</h3><p>Dark, technical and calm</p><span class="level">quiet</span></li>
+          <li><h3>Meridian</h3><p>Bright, modern product</p><span class="level">quiet</span></li>
+          <li><h3>Saffron</h3><p>Warm Indian hospitality</p><span class="level">quiet</span></li>
+          <li><h3>Field</h3><p>Grounded and outdoors</p><span class="level">quiet</span></li>
+          <li><h3>Linen</h3><p>Soft, calm care</p><span class="level">still</span></li>
+          <li><h3>Signal</h3><p>Bold Swiss poster</p><span class="level">quiet</span></li>
+          <li><h3>Reel</h3><p>For creators</p><span class="level">quiet</span></li>
+          <li><h3>Night</h3><p>Dark luxury and culture</p><span class="level">cinematic</span></li>
+        </ul>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion and no JavaScript:</strong> every card is there from the start. The cards are hidden for their entrance only under the <code>.motion</code> class the script adds.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="recipe" id="progress" aria-labelledby="progress-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="progress-title">A scrubbed progress line</h2>
+          <p>The amber line at the top of this window grows as you read, tied to the scroll position with no easing. On a page that already loads ScrollTrigger it costs one line; on a page without GSAP, use the CSS scroll timeline instead.</p>
+        </header>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion and no JavaScript:</strong> the line is not shown; the scroll bar already says where you are.</p>
+          <p><strong>Screen readers:</strong> the line is decoration and is hidden from them.</p>
+        </div>
+      </div>
+    </section>
+    <nav class="pager container" aria-label="Recipe pages, in order">
+      <a href="text.html">Back: Text</a>
+      <a href="layout.html">Next: Layout</a>
+    </nav>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container lab-footer__inner">
+      <a href="index.html">All recipe pages</a>
+      <span>DesignKaro · GSAP 3.15.1</span>
+    </div>
+  </footer>
+</body>
+</html>

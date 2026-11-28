@@ -96,14 +96,14 @@ export function parseCss(src, opts = {}) {
   const lineOf = opts.lineOf ?? makeLineOf(src);
   const out = { rules: [], keyframes: [], fontFaces: [], imports: [], atRules: [], comments: [], scssVars: {} };
   try {
-    scan(src, start, end, !!opts.scss, lineOf, out);
+    scan(src, start, end, !!opts.scss || !!opts.less, lineOf, out, !!opts.less);
   } catch {
     // best effort: keep what was read
   }
   return out;
 }
 
-function scan(src, start, end, scss, lineOf, out) {
+function scan(src, start, end, scss, lineOf, out, less = false) {
   const { text: t, comments } = blankCssComments(src, start, end, scss);
   out.comments = comments.map((c) => ({ text: c.text, line: lineOf(c.start) }));
   const root = { kind: 'root', selectors: null, context: [], rule: null };
@@ -137,6 +137,8 @@ function scan(src, start, end, scss, lineOf, out) {
       const name = m[1].toLowerCase();
       const params = collapse(m[2]);
       out.atRules.push({ name, params, line: lineOf(at), context: [...frame.context] });
+      const lessVar = less && /^@([\w-]+)\s*:\s*([\s\S]+)$/.exec(body);
+      if (lessVar) { if (frame.kind === 'root') out.scssVars['@' + lessVar[1]] = collapse(lessVar[2]); return; }
       if (name === 'import') {
         const u = /^(?:url\(\s*)?['"]?([^'")\s;]+)/i.exec(src.slice(at + 7, b).trim());
         if (u) out.imports.push({ url: u[1], line: lineOf(at) });
@@ -167,7 +169,7 @@ function scan(src, start, end, scss, lineOf, out) {
       continue;
     }
     if (ch === '(') { i = matchBracket(t, i, end) - 1; continue; }
-    if (ch === '{' && t[i - 1] === '#') { i = matchBracket(t, i, end) - 1; continue; } // SCSS #{...}
+    if (ch === '{' && (t[i - 1] === '#' || (less && t[i - 1] === '@'))) { i = matchBracket(t, i, end) - 1; continue; } // SCSS #{...}, Less @{...}
     if (ch === ';') { statement(seg, i); seg = i + 1; continue; }
     if (ch === '{') {
       const raw = t.slice(seg, i);
@@ -219,3 +221,83 @@ function scan(src, start, end, scss, lineOf, out) {
 
 // Does any context entry (an at-rule around the rule) match `re`?
 export const inContext = (rule, re) => rule.context.some((c) => re.test(c));
+
+// Indented Sass (.sass) and brace-less Stylus, best effort: a line with more-indented lines under it
+// is a selector or an at-rule; a line with no children and a colon is a declaration.
+export function parseSass(src, opts = {}) {
+  const start = opts.start ?? 0;
+  const end = opts.end ?? src.length;
+  const lineOf = opts.lineOf ?? makeLineOf(src);
+  const out = { rules: [], keyframes: [], fontFaces: [], imports: [], atRules: [], comments: [], scssVars: {} };
+  try {
+    const lines = [];
+    for (let pos = start; pos < end;) {
+      let nl = src.indexOf('\n', pos);
+      if (nl < 0 || nl > end) nl = end;
+      const raw = src.slice(pos, nl).replace(/\r$/, '');
+      const content = raw.trim();
+      if (content) lines.push({ at: pos + raw.search(/\S/), indent: raw.replace(/\t/g, '  ').search(/\S/), content });
+      pos = nl + 1;
+    }
+    const stack = [{ indent: -1, kind: 'root', selectors: null, context: [], rule: null }];
+    let commentIndent = null;
+    for (let k = 0; k < lines.length; k++) {
+      const { at, indent, content } = lines[k];
+      if (commentIndent !== null) { if (indent > commentIndent) continue; commentIndent = null; }
+      if (/^(\/\/|\/\*)/.test(content)) { commentIndent = indent; out.comments.push({ text: content, line: lineOf(at) }); continue; }
+      while (stack.length > 1 && stack[stack.length - 1].indent >= indent) stack.pop();
+      const parent = stack[stack.length - 1];
+      const hasKids = k + 1 < lines.length && lines[k + 1].indent > indent;
+      const line = lineOf(at);
+      const text = content.replace(/\s*\/\/.*$/, '').replace(/[;{}]\s*$/, '').trim();
+      if (!hasKids) {
+        if (/^@import\b/.test(text)) { const u = /^@import\s+(?:url\()?['"]?([^'")\s;]+)/.exec(text); if (u) out.imports.push({ url: u[1], line }); continue; }
+        if (/^[@=+]/.test(text) && !/^@[\w-]+\s*:/.test(text)) continue; // @include, =mixin, +mixin
+        const m = /^(\$[\w-]+|--[\w-]+|@[\w-]+|[a-z-]+)\s*:\s*(.+)$/i.exec(text) || /^:([a-z-]+)\s+(.+)$/.exec(text);
+        if (!m) continue;
+        let prop = m[1];
+        const important = /!\s*important\s*$/i.test(m[2]);
+        const value = collapse(m[2].replace(/!\s*important\s*$/i, ''));
+        if (parent.kind === 'root') { if (/^[$@]/.test(prop)) out.scssVars[prop] = value; continue; }
+        if (!prop.startsWith('--')) prop = prop.toLowerCase();
+        const holder = parent.kind === 'fontface' ? parent.ff.decls : (parent.rule ||= mk(parent.selectors?.join(', ') || '', parent.selectors || [], parent.line, parent.context)).decls;
+        holder.push({ prop, value, line, important, offset: at });
+        continue;
+      }
+      if (text.startsWith('@')) {
+        const m = /^@([\w-]+)\s*([\s\S]*)$/.exec(text);
+        const name = m[1].toLowerCase(), params = collapse(m[2]);
+        out.atRules.push({ name, params, line, context: [...parent.context] });
+        const ctx = [...parent.context, `@${name}${params ? ' ' + params : ''}`];
+        if (/keyframes$/.test(name)) {
+          const kf = { name: params, line, steps: [], context: [...parent.context] };
+          out.keyframes.push(kf);
+          stack.push({ indent, kind: 'keyframes', kf, selectors: null, context: ctx, rule: null, line });
+        } else if (name === 'font-face') {
+          const ff = { line, decls: [], context: [...parent.context] };
+          out.fontFaces.push(ff);
+          stack.push({ indent, kind: 'fontface', ff, selectors: null, context: ctx, rule: null, line });
+        } else stack.push({ indent, kind: 'at', selectors: parent.selectors, context: ctx, rule: null, line });
+        continue;
+      }
+      if (/^[=+]/.test(text)) { stack.push({ indent, kind: 'mixin', selectors: null, context: parent.context, rule: null, line }); continue; }
+      if (parent.kind === 'keyframes') {
+        const rule = mk(text, splitSelectors(text), line, parent.context, { keyframes: parent.kf.name });
+        parent.kf.steps.push(rule);
+        stack.push({ indent, kind: 'rule', selectors: null, context: parent.context, rule, line });
+        continue;
+      }
+      const own = splitSelectors(text);
+      const sels = parent.selectors ? combine(parent.selectors, own) : own;
+      stack.push({ indent, kind: 'rule', selectors: sels, context: [...parent.context], rule: mk(sels.join(', '), sels, line, [...parent.context]), line });
+    }
+  } catch {
+    // best effort
+  }
+  return out;
+  function mk(selector, selectors, line, context, extra = {}) {
+    const rule = { selector, selectors, line, context, decls: [], ...extra };
+    out.rules.push(rule);
+    return rule;
+  }
+}

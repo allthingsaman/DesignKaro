@@ -1,0 +1,18 @@
+{%- comment -%} A featured collection {%- endcomment -%}
+<section class="featured">
+  <h2>{{ section.settings.heading | escape }}</h2>
+  <ul>
+    {%- for product in section.settings.collection.products limit: 4 -%}
+      <li>
+        <a href="{{ product.url }}">{{ product.title }}</a>
+        {{ product.featured_image | image_url: width: 600 | image_tag: alt: product.featured_image.alt }}
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+{% stylesheet %}
+  .featured__bar { transition: width .3s ease; }
+{% endstylesheet %}
+{% schema %}
+{ "name": "Featured collection", "settings": [{ "type": "text", "id": "heading", "label": "Heading" }] }
+{% endschema %}

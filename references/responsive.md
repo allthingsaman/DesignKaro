@@ -24,7 +24,10 @@ screenshots every time.
   header or right at the top of the panel.
 - **Forms:** one column, full-width fields, `inputmode`/`type` for the right keyboard, labels above
   fields.
-- **Sticky elements:** at most one (the header), short (56 to 64px) on phones.
+- **Sticky elements:** at most one (the header), short (56 to 64px) on phones. One exception, for sites
+  whose visitors act on the spot (restaurants, trades, clinics, salons, venues): a bottom action bar on
+  phones (Call · Directions · Book, the ones that apply), 56px tall plus `env(safe-area-inset-bottom)`,
+  with the header then not sticky. "Directions" only when there is a real street address.
 - **Safe areas:** `padding-inline: max(var(--gutter), env(safe-area-inset-left))` on full-bleed blocks
   on phones with notches; add `viewport-fit=cover` to the viewport meta only if you use it.
 - **Performance on phones:** smaller images, no autoplaying video over mobile data unless it is the

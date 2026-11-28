@@ -1,251 +1,5673 @@
 {
-  "version": 1,
-  "notes": "DesignKaro's curated looks. Colours are OKLCH. Every look is checked by tests/looks.test.mjs for WCAG AA contrast. Fonts are free (Google Fonts, SIL Open Font License).",
+  "version": 2,
+  "notes": "DesignKaro's curated looks. Colours are OKLCH. Every palette is checked by tests/looks.test.mjs for WCAG AA contrast, the 2026 AI-default clusters and hue spread. Fonts are free: Google Fonts (SIL Open Font License) or Fontshare (ITF Free Font License). Looks with an origin are adapted from Hallmark's themes (MIT, see CREDITS.md); each look's card is in looks/cards/<slug>.md.",
   "looks": [
     {
       "slug": "ivory",
       "name": "Ivory",
-      "feel": "Quiet luxury: warm ivory paper, deep ink, one oxblood signal, a high-contrast serif set large and light.",
-      "bestFor": ["fashion", "jewellery", "boutique hotel", "wedding", "fine dining", "perfume", "interior design", "luxury", "salon", "bridal", "art"],
-      "tags": ["luxury", "elegant", "editorial", "warm", "serif", "classic", "premium", "quiet"],
+      "feel": "Quiet luxury: warm ivory paper, deep ink, one claret signal, a high-contrast serif set large and light.",
+      "bestFor": [
+        "fashion",
+        "jewellery",
+        "boutique hotel",
+        "wedding",
+        "fine dining",
+        "perfume",
+        "interior design",
+        "luxury",
+        "salon",
+        "bridal",
+        "art",
+        "type foundry",
+        "typography"
+      ],
+      "tags": [
+        "luxury",
+        "elegant",
+        "editorial",
+        "warm",
+        "serif",
+        "classic",
+        "premium",
+        "quiet"
+      ],
       "fonts": {
-        "display": { "family": "Bodoni Moda", "fallback": "'Bodoni 72', Didot, 'Times New Roman', serif", "google": "Bodoni+Moda:opsz,wght@6..96,400..600", "weight": 400 },
-        "body": { "family": "Jost", "fallback": "'Futura', 'Avenir Next', system-ui, sans-serif", "google": "Jost:wght@400;500", "weight": 400, "strong": 500 }
+        "display": {
+          "family": "Bodoni Moda",
+          "fallback": "'Bodoni 72', Didot, 'Times New Roman', serif",
+          "google": "Bodoni+Moda:opsz,wght@6..96,400..600",
+          "weight": 400,
+          "kind": "serif"
+        },
+        "body": {
+          "family": "Jost",
+          "fallback": "'Futura', 'Avenir Next', system-ui, sans-serif",
+          "google": "Jost:wght@400..500",
+          "weight": 400,
+          "strong": 500,
+          "kind": "sans"
+        }
       },
-      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.414, "leadingBody": 1.65, "leadingDisplay": 1.05, "trackingDisplay": "-0.01em", "measure": "28em" },
-      "shape": { "radius": [0, 0, 0], "shadow": "none", "rule": "1px", "container": 1240 },
-      "light": { "bg": "oklch(96.5% 0.012 85)", "bg2": "oklch(93.5% 0.016 82)", "bg3": "oklch(90.5% 0.02 80)", "text": "oklch(21% 0.012 60)", "text2": "oklch(36% 0.012 60)", "text3": "oklch(45% 0.012 60)", "line": "oklch(85% 0.016 75)", "line2": "oklch(58% 0.02 70)", "accent": "oklch(40% 0.105 25)", "onAccent": "oklch(97% 0.01 85)", "band": "oklch(23% 0.014 60)", "onBand": "oklch(94% 0.012 85)" },
-      "dark": { "bg": "oklch(17% 0.01 60)", "bg2": "oklch(21% 0.011 60)", "bg3": "oklch(25% 0.012 60)", "text": "oklch(93% 0.012 85)", "text2": "oklch(80% 0.012 85)", "text3": "oklch(70% 0.012 80)", "line": "oklch(31% 0.012 60)", "line2": "oklch(55% 0.015 70)", "accent": "oklch(74% 0.09 40)", "onAccent": "oklch(18% 0.01 60)", "band": "oklch(93% 0.012 85)", "onBand": "oklch(20% 0.012 60)" },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.414,
+        "leadingBody": 1.65,
+        "leadingDisplay": 1.05,
+        "trackingDisplay": "-0.01em",
+        "measure": "28em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1240
+      },
+      "light": {
+        "bg": "oklch(96.5% 0.012 85)",
+        "bg2": "oklch(93.5% 0.016 82)",
+        "bg3": "oklch(90.5% 0.02 80)",
+        "text": "oklch(21% 0.012 60)",
+        "text2": "oklch(36% 0.012 60)",
+        "text3": "oklch(45% 0.012 60)",
+        "line": "oklch(85% 0.016 75)",
+        "line2": "oklch(58% 0.02 70)",
+        "accent": "oklch(40% 0.11 355)",
+        "onAccent": "oklch(97% 0.01 85)",
+        "band": "oklch(23% 0.014 60)",
+        "onBand": "oklch(94% 0.012 85)"
+      },
+      "dark": {
+        "bg": "oklch(17% 0.01 60)",
+        "bg2": "oklch(21% 0.011 60)",
+        "bg3": "oklch(25% 0.012 60)",
+        "text": "oklch(93% 0.012 85)",
+        "text2": "oklch(80% 0.012 85)",
+        "text3": "oklch(70% 0.012 80)",
+        "line": "oklch(31% 0.012 60)",
+        "line2": "oklch(55% 0.015 70)",
+        "accent": "oklch(76% 0.08 0)",
+        "onAccent": "oklch(18% 0.01 60)",
+        "band": "oklch(93% 0.012 85)",
+        "onBand": "oklch(20% 0.012 60)"
+      },
       "imagery": "Large photographs with wide margins, a warm natural grade, one image per screen. Captions small in the body face. Never tight crops on faces, never collages.",
       "motion": "quiet",
-      "signature": ["Oversized serif display set in a light weight", "Hairline rules between sections instead of boxes", "One photograph per screen, framed by space"],
-      "never": ["Rounded pills or chips", "Icons in feature lists", "Bright or saturated colour", "Bold display weights"]
+      "signature": [
+        "Oversized serif display set in a light weight",
+        "Hairline rules between sections instead of boxes",
+        "One photograph per screen, framed by space"
+      ],
+      "never": [
+        "Rounded pills or chips",
+        "Icons in feature lists",
+        "Bright or saturated colour",
+        "Bold display weights",
+        "Terracotta or orange as the signal (with the cream and the serif it is the 2026 AI default)"
+      ],
+      "family": "editorial"
     },
     {
       "slug": "ledger",
       "name": "Ledger",
       "feel": "Trustworthy and exact: cool paper, navy ink, a bottle-green signal, a sturdy serif for headings and tables that look like real documents.",
-      "bestFor": ["law firm", "accounting", "finance", "consulting", "insurance", "b2b services", "advisory", "real estate", "recruitment", "public sector"],
-      "tags": ["trust", "professional", "corporate", "serif", "exact", "calm", "serious"],
+      "bestFor": [
+        "law firm",
+        "accounting",
+        "finance",
+        "consulting",
+        "insurance",
+        "b2b services",
+        "advisory",
+        "real estate",
+        "recruitment",
+        "public sector"
+      ],
+      "tags": [
+        "trust",
+        "professional",
+        "corporate",
+        "serif",
+        "exact",
+        "calm",
+        "serious"
+      ],
       "fonts": {
-        "display": { "family": "Source Serif 4", "fallback": "Georgia, 'Times New Roman', serif", "google": "Source+Serif+4:opsz,wght@8..60,400..700", "weight": 600 },
-        "body": { "family": "Public Sans", "fallback": "system-ui, 'Segoe UI', Arial, sans-serif", "google": "Public+Sans:wght@400;600", "weight": 400, "strong": 600 }
+        "display": {
+          "family": "Source Serif 4",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Source+Serif+4:opsz,wght@8..60,400..700",
+          "weight": 600,
+          "kind": "serif"
+        },
+        "body": {
+          "family": "Public Sans",
+          "fallback": "system-ui, 'Segoe UI', Arial, sans-serif",
+          "google": "Public+Sans:wght@400..600",
+          "weight": 400,
+          "strong": 600,
+          "kind": "sans"
+        }
       },
-      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.25, "leadingBody": 1.6, "leadingDisplay": 1.15, "trackingDisplay": "-0.01em", "measure": "30.5em" },
-      "shape": { "radius": [2, 4, 6], "shadow": "0 1px 2px oklch(20% 0.02 255 / 0.08)", "rule": "1px", "container": 1200 },
-      "light": { "bg": "oklch(98% 0.004 250)", "bg2": "oklch(95.5% 0.006 250)", "bg3": "oklch(92% 0.008 250)", "text": "oklch(21% 0.025 255)", "text2": "oklch(36% 0.022 255)", "text3": "oklch(46% 0.018 255)", "line": "oklch(89% 0.008 250)", "line2": "oklch(60% 0.015 250)", "accent": "oklch(42% 0.08 160)", "onAccent": "oklch(98% 0.004 160)", "band": "oklch(26% 0.035 255)", "onBand": "oklch(96% 0.005 250)" },
-      "dark": { "bg": "oklch(18% 0.015 255)", "bg2": "oklch(22% 0.017 255)", "bg3": "oklch(26% 0.018 255)", "text": "oklch(94% 0.005 250)", "text2": "oklch(81% 0.01 250)", "text3": "oklch(71% 0.012 250)", "line": "oklch(32% 0.018 255)", "line2": "oklch(56% 0.02 255)", "accent": "oklch(75% 0.1 160)", "onAccent": "oklch(18% 0.02 160)", "band": "oklch(24% 0.02 255)", "onBand": "oklch(94% 0.005 250)" },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.25,
+        "leadingBody": 1.6,
+        "leadingDisplay": 1.15,
+        "trackingDisplay": "-0.01em",
+        "measure": "30.5em"
+      },
+      "shape": {
+        "radius": [
+          2,
+          4,
+          6
+        ],
+        "shadow": "0 1px 2px oklch(20% 0.02 255 / 0.08)",
+        "rule": "1px",
+        "container": 1200
+      },
+      "light": {
+        "bg": "oklch(98% 0.004 250)",
+        "bg2": "oklch(95.5% 0.006 250)",
+        "bg3": "oklch(92% 0.008 250)",
+        "text": "oklch(21% 0.025 255)",
+        "text2": "oklch(36% 0.022 255)",
+        "text3": "oklch(46% 0.018 255)",
+        "line": "oklch(89% 0.008 250)",
+        "line2": "oklch(60% 0.015 250)",
+        "accent": "oklch(42% 0.08 160)",
+        "onAccent": "oklch(98% 0.004 160)",
+        "band": "oklch(26% 0.035 255)",
+        "onBand": "oklch(96% 0.005 250)"
+      },
+      "dark": {
+        "bg": "oklch(18% 0.015 255)",
+        "bg2": "oklch(22% 0.017 255)",
+        "bg3": "oklch(26% 0.018 255)",
+        "text": "oklch(94% 0.005 250)",
+        "text2": "oklch(81% 0.01 250)",
+        "text3": "oklch(71% 0.012 250)",
+        "line": "oklch(32% 0.018 255)",
+        "line2": "oklch(56% 0.02 255)",
+        "accent": "oklch(75% 0.1 160)",
+        "onAccent": "oklch(18% 0.02 160)",
+        "band": "oklch(24% 0.02 255)",
+        "onBand": "oklch(94% 0.005 250)"
+      },
       "imagery": "Real photographs of the people and the office, documents and real tables rather than icons. Portraits in one consistent light and crop.",
       "motion": "still",
-      "signature": ["Numbered sections (1, 2, 3) with a serif heading", "Tables with tabular figures where a template would use cards", "A navy band for the one call to action"],
-      "never": ["Stock handshakes or skylines", "Icon-card grids", "Playful colour"]
+      "signature": [
+        "Numbered sections (1, 2, 3) with a serif heading",
+        "Tables with tabular figures where a template would use cards",
+        "A navy band for the one call to action"
+      ],
+      "never": [
+        "Stock handshakes or skylines",
+        "Icon-card grids",
+        "Playful colour"
+      ],
+      "family": "trust"
     },
     {
       "slug": "gallery",
       "name": "Gallery",
-      "feel": "The work comes first: near-white space, black type in one grotesque, a red signal used sparingly, captions under everything.",
-      "bestFor": ["architect", "photographer", "design studio", "artist", "film", "portfolio", "agency", "furniture", "exhibition", "creative"],
-      "tags": ["minimal", "swiss", "portfolio", "white", "grotesque", "work-first", "modern"],
+      "feel": "The work comes first: near-white space, black type in one grotesque, no colour of its own, captions under everything.",
+      "bestFor": [
+        "architect",
+        "photographer",
+        "design studio",
+        "artist",
+        "film",
+        "portfolio",
+        "agency",
+        "furniture",
+        "exhibition",
+        "creative"
+      ],
+      "tags": [
+        "minimal",
+        "swiss",
+        "portfolio",
+        "white",
+        "grotesque",
+        "work-first",
+        "modern"
+      ],
       "fonts": {
-        "display": { "family": "Familjen Grotesk", "fallback": "'Helvetica Neue', Arial, system-ui, sans-serif", "google": "Familjen+Grotesk:wght@400..700", "weight": 500 },
-        "body": { "family": "Familjen Grotesk", "fallback": "'Helvetica Neue', Arial, system-ui, sans-serif", "google": "", "weight": 400, "strong": 600 }
+        "display": {
+          "family": "Familjen Grotesk",
+          "fallback": "'Helvetica Neue', Arial, system-ui, sans-serif",
+          "google": "Familjen+Grotesk:wght@400..700",
+          "weight": 500,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Familjen Grotesk",
+          "fallback": "'Helvetica Neue', Arial, system-ui, sans-serif",
+          "google": "",
+          "weight": 400,
+          "strong": 600,
+          "kind": "sans"
+        }
       },
-      "scale": { "base": 16, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.55, "leadingDisplay": 1.02, "trackingDisplay": "-0.025em", "measure": "27.5em" },
-      "shape": { "radius": [0, 0, 0], "shadow": "none", "rule": "1px", "container": 1360 },
-      "light": { "bg": "oklch(98.5% 0 0)", "bg2": "oklch(96% 0 0)", "bg3": "oklch(93% 0 0)", "text": "oklch(16% 0 0)", "text2": "oklch(35% 0 0)", "text3": "oklch(46% 0 0)", "line": "oklch(89% 0 0)", "line2": "oklch(58% 0 0)", "accent": "oklch(54% 0.2 29)", "onAccent": "oklch(99% 0 0)", "band": "oklch(16% 0 0)", "onBand": "oklch(96% 0 0)" },
-      "dark": { "bg": "oklch(15% 0 0)", "bg2": "oklch(19% 0 0)", "bg3": "oklch(23% 0 0)", "text": "oklch(95% 0 0)", "text2": "oklch(80% 0 0)", "text3": "oklch(70% 0 0)", "line": "oklch(29% 0 0)", "line2": "oklch(55% 0 0)", "accent": "oklch(68% 0.19 30)", "onAccent": "oklch(15% 0 0)", "band": "oklch(95% 0 0)", "onBand": "oklch(16% 0 0)" },
+      "scale": {
+        "base": 16,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1.02,
+        "trackingDisplay": "-0.025em",
+        "measure": "27.5em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1360
+      },
+      "light": {
+        "bg": "oklch(98.5% 0 0)",
+        "bg2": "oklch(96% 0 0)",
+        "bg3": "oklch(93% 0 0)",
+        "text": "oklch(16% 0 0)",
+        "text2": "oklch(35% 0 0)",
+        "text3": "oklch(46% 0 0)",
+        "line": "oklch(89% 0 0)",
+        "line2": "oklch(58% 0 0)",
+        "accent": "oklch(16% 0 0)",
+        "onAccent": "oklch(98.5% 0 0)",
+        "band": "oklch(16% 0 0)",
+        "onBand": "oklch(96% 0 0)"
+      },
+      "dark": {
+        "bg": "oklch(15% 0 0)",
+        "bg2": "oklch(19% 0 0)",
+        "bg3": "oklch(23% 0 0)",
+        "text": "oklch(95% 0 0)",
+        "text2": "oklch(80% 0 0)",
+        "text3": "oklch(70% 0 0)",
+        "line": "oklch(29% 0 0)",
+        "line2": "oklch(55% 0 0)",
+        "accent": "oklch(95% 0 0)",
+        "onAccent": "oklch(15% 0 0)",
+        "band": "oklch(95% 0 0)",
+        "onBand": "oklch(16% 0 0)"
+      },
       "imagery": "The work, big, in a grid of varied sizes, every image captioned (project, place, year). No stock, no mock-ups of devices.",
       "motion": "quiet",
-      "signature": ["A project index as a list with year and type columns", "Captions under every image", "Generous white space and a strict grid"],
-      "never": ["Colour fills behind sections", "Icons", "Rounded corners"]
+      "signature": [
+        "A project index as a list with year and type columns",
+        "Captions under every image",
+        "Generous white space and a strict grid"
+      ],
+      "never": [
+        "Colour fills behind sections",
+        "Icons",
+        "Rounded corners",
+        "An accent colour competing with the work"
+      ],
+      "family": "work"
     },
     {
       "slug": "clay",
       "name": "Clay",
-      "feel": "Warm and hand-made: sand paper, terracotta, a soft serif with character, menus and lists set like printed cards.",
-      "bestFor": ["cafe", "bakery", "restaurant", "ceramics", "crafts", "food brand", "small shop", "florist", "farm shop", "wellness studio", "bookshop"],
-      "tags": ["warm", "handmade", "friendly", "earthy", "serif", "cosy", "local"],
+      "feel": "Warm and hand-made: bisque paper like unglazed clay, a celadon glaze signal, a soft fat serif, menus set like printed cards.",
+      "bestFor": [
+        "cafe",
+        "bakery",
+        "restaurant",
+        "ceramics",
+        "crafts",
+        "food brand",
+        "small shop",
+        "florist",
+        "farm shop",
+        "wellness studio",
+        "bookshop"
+      ],
+      "tags": [
+        "warm",
+        "handmade",
+        "friendly",
+        "earthy",
+        "serif",
+        "cosy",
+        "local"
+      ],
       "fonts": {
-        "display": { "family": "Fraunces", "fallback": "Georgia, serif", "google": "Fraunces:opsz,wght@9..144,500..700", "weight": 600 },
-        "body": { "family": "Work Sans", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "Work+Sans:wght@400;500", "weight": 400, "strong": 500 }
+        "display": {
+          "family": "Caprasimo",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Caprasimo",
+          "weight": 400,
+          "kind": "serif"
+        },
+        "body": {
+          "family": "Work Sans",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Work+Sans:wght@400..500",
+          "weight": 400,
+          "strong": 500,
+          "kind": "sans"
+        }
       },
-      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.6, "leadingDisplay": 1.08, "trackingDisplay": "-0.015em", "measure": "32.5em" },
-      "shape": { "radius": [6, 12, 20], "shadow": "none", "rule": "1px", "container": 1180 },
-      "light": { "bg": "oklch(94.5% 0.022 78)", "bg2": "oklch(91.5% 0.03 72)", "bg3": "oklch(88.5% 0.035 68)", "text": "oklch(26% 0.035 45)", "text2": "oklch(38% 0.035 45)", "text3": "oklch(45% 0.032 45)", "line": "oklch(84% 0.03 66)", "line2": "oklch(56% 0.045 55)", "accent": "oklch(50% 0.13 40)", "onAccent": "oklch(97% 0.012 80)", "band": "oklch(50% 0.13 40)", "onBand": "oklch(97% 0.012 80)" },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.6,
+        "leadingDisplay": 1.1,
+        "trackingDisplay": "-0.015em",
+        "measure": "32.5em"
+      },
+      "shape": {
+        "radius": [
+          6,
+          12,
+          20
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1180
+      },
+      "light": {
+        "bg": "oklch(93% 0.026 55)",
+        "bg2": "oklch(90% 0.032 52)",
+        "bg3": "oklch(87% 0.036 50)",
+        "text": "oklch(26% 0.035 45)",
+        "text2": "oklch(37% 0.035 45)",
+        "text3": "oklch(43% 0.032 45)",
+        "line": "oklch(83% 0.03 52)",
+        "line2": "oklch(56% 0.04 50)",
+        "accent": "oklch(42% 0.075 180)",
+        "onAccent": "oklch(97% 0.01 60)",
+        "band": "oklch(42% 0.075 180)",
+        "onBand": "oklch(97% 0.01 60)"
+      },
       "imagery": "Close photographs in natural light: food, hands at work, the room. Warm grade. Never stock people smiling at laptops.",
       "motion": "quiet",
-      "signature": ["The menu or price list set like the printed card on the counter", "Opening hours and address as a proper block, not a footnote", "One terracotta band for the main action"],
-      "never": ["Doodles or clip-art", "Script fonts", "Cool greys"]
+      "signature": [
+        "The menu or price list set like the printed card on the counter",
+        "Opening hours and address as a proper block, not a footnote",
+        "One glaze-green band for the main action"
+      ],
+      "never": [
+        "Doodles or clip-art",
+        "Script fonts",
+        "Cool greys",
+        "Cream paper with a terracotta accent (the 2026 AI default)"
+      ],
+      "family": "warm"
     },
     {
       "slug": "monograph",
       "name": "Monograph",
-      "feel": "Reading first: book paper, a reading serif at a generous size, ink-blue links, a small clean sans for the interface.",
-      "bestFor": ["writer", "journalist", "magazine", "newsletter", "research", "nonprofit", "university", "personal site", "blog", "publisher", "podcast"],
-      "tags": ["editorial", "reading", "literary", "serif", "calm", "classic", "text"],
+      "feel": "Reading first: book paper, a serif made for long reading, petrol-ink links, margin notes, a small clean sans for the interface.",
+      "bestFor": [
+        "writer",
+        "journalist",
+        "magazine",
+        "newsletter",
+        "research",
+        "nonprofit",
+        "university",
+        "personal site",
+        "blog",
+        "publisher",
+        "podcast"
+      ],
+      "tags": [
+        "editorial",
+        "reading",
+        "literary",
+        "serif",
+        "calm",
+        "classic",
+        "text"
+      ],
       "fonts": {
-        "display": { "family": "Newsreader", "fallback": "Georgia, 'Times New Roman', serif", "google": "Newsreader:opsz,wght@6..72,400..600", "weight": 500 },
-        "body": { "family": "Newsreader", "fallback": "Georgia, 'Times New Roman', serif", "google": "", "weight": 400, "strong": 600 },
-        "ui": { "family": "Libre Franklin", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "Libre+Franklin:wght@500;600", "weight": 500 }
+        "display": {
+          "family": "Literata",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400",
+          "weight": 500,
+          "kind": "serif"
+        },
+        "body": {
+          "family": "Literata",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "",
+          "weight": 400,
+          "kind": "serif",
+          "strong": 600
+        },
+        "ui": {
+          "family": "Libre Franklin",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Libre+Franklin:wght@500..600",
+          "weight": 500,
+          "kind": "sans"
+        }
       },
-      "scale": { "base": 19, "ratioPhone": 1.2, "ratioDesktop": 1.25, "leadingBody": 1.65, "leadingDisplay": 1.12, "trackingDisplay": "-0.01em", "measure": "29em" },
-      "shape": { "radius": [0, 2, 4], "shadow": "none", "rule": "1px", "container": 1120 },
-      "light": { "bg": "oklch(97.5% 0.008 95)", "bg2": "oklch(95% 0.012 92)", "bg3": "oklch(92% 0.015 90)", "text": "oklch(21% 0.01 80)", "text2": "oklch(36% 0.01 80)", "text3": "oklch(46% 0.01 80)", "line": "oklch(87% 0.012 85)", "line2": "oklch(60% 0.015 85)", "accent": "oklch(45% 0.13 262)", "onAccent": "oklch(98% 0.005 262)", "band": "oklch(93% 0.025 95)", "onBand": "oklch(21% 0.01 80)" },
-      "dark": { "bg": "oklch(18% 0.008 80)", "bg2": "oklch(22% 0.009 80)", "bg3": "oklch(26% 0.01 80)", "text": "oklch(92% 0.01 90)", "text2": "oklch(80% 0.01 90)", "text3": "oklch(70% 0.01 85)", "line": "oklch(32% 0.01 80)", "line2": "oklch(56% 0.012 85)", "accent": "oklch(76% 0.1 255)", "onAccent": "oklch(18% 0.02 260)", "band": "oklch(24% 0.012 85)", "onBand": "oklch(92% 0.01 90)" },
+      "scale": {
+        "base": 19,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.25,
+        "leadingBody": 1.65,
+        "leadingDisplay": 1.12,
+        "trackingDisplay": "-0.01em",
+        "measure": "31em"
+      },
+      "shape": {
+        "radius": [
+          4,
+          6,
+          8
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1120
+      },
+      "light": {
+        "bg": "oklch(97.5% 0.008 95)",
+        "bg2": "oklch(95% 0.012 92)",
+        "bg3": "oklch(92% 0.015 90)",
+        "text": "oklch(21% 0.01 80)",
+        "text2": "oklch(36% 0.01 80)",
+        "text3": "oklch(46% 0.01 80)",
+        "line": "oklch(87% 0.012 85)",
+        "line2": "oklch(60% 0.015 85)",
+        "accent": "oklch(42% 0.09 215)",
+        "onAccent": "oklch(98% 0.005 262)",
+        "band": "oklch(93.5% 0.014 215)",
+        "onBand": "oklch(21% 0.01 80)"
+      },
+      "dark": {
+        "bg": "oklch(18% 0.008 80)",
+        "bg2": "oklch(22% 0.009 80)",
+        "bg3": "oklch(26% 0.01 80)",
+        "text": "oklch(92% 0.01 90)",
+        "text2": "oklch(80% 0.01 90)",
+        "text3": "oklch(70% 0.01 85)",
+        "line": "oklch(32% 0.01 80)",
+        "line2": "oklch(56% 0.012 85)",
+        "accent": "oklch(78% 0.08 215)",
+        "onAccent": "oklch(18% 0.02 260)",
+        "band": "oklch(24% 0.012 85)",
+        "onBand": "oklch(92% 0.01 90)"
+      },
       "imagery": "Few pictures, chosen well. Pull quotes, footnotes, real tables. Author portrait in black and white or natural light.",
       "motion": "still",
-      "signature": ["An index of writing with dates, set like a table of contents", "A true reading measure (60 to 70 characters)", "Footnotes and pull quotes done properly"],
-      "never": ["Hero images on every article", "Cards for posts", "Sans-serif body text"]
+      "signature": [
+        "An index of writing with dates, set like a table of contents",
+        "A true reading measure (60 to 70 characters) with notes in the margin beside it",
+        "Footnotes and pull quotes done properly, one blotting-paper band for the key passage"
+      ],
+      "never": [
+        "Hero images on every article",
+        "Cards for posts",
+        "Sans-serif body text",
+        "A page made only of hairlines and square boxes (the broadsheet default)"
+      ],
+      "family": "editorial"
     },
     {
       "slug": "graphite",
       "name": "Graphite",
-      "feel": "Dark, technical and calm: graphite surfaces, crisp light type, one amber signal, real code and real interface instead of glow.",
-      "bestFor": ["developer tool", "api", "infrastructure", "security", "b2b saas", "data", "open source", "cli", "devops", "engineering"],
-      "tags": ["dark", "technical", "developer", "precise", "modern", "mono", "saas"],
+      "feel": "Dark, technical and calm: graphite surfaces, crisp light type, amber for a person and blue for an instrument, real code and real interface instead of glow.",
+      "bestFor": [
+        "developer tool",
+        "api",
+        "infrastructure",
+        "security",
+        "b2b saas",
+        "data",
+        "open source",
+        "cli",
+        "devops",
+        "engineering",
+        "developer platform",
+        "docs",
+        "observability",
+        "monitoring",
+        "telemetry",
+        "ai tool",
+        "llm",
+        "self-hosted",
+        "homelab",
+        "terminal"
+      ],
+      "tags": [
+        "dark",
+        "technical",
+        "developer",
+        "precise",
+        "modern",
+        "mono",
+        "saas",
+        "instrument"
+      ],
       "fonts": {
-        "display": { "family": "IBM Plex Sans", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "IBM+Plex+Sans:wght@400;600", "weight": 600 },
-        "body": { "family": "IBM Plex Sans", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "", "weight": 400, "strong": 600 },
-        "mono": { "family": "IBM Plex Mono", "fallback": "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace", "google": "IBM+Plex+Mono:wght@400;500", "weight": 400 }
+        "display": {
+          "family": "Host Grotesk",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Host+Grotesk:wght@400..600",
+          "weight": 600,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Host Grotesk",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 600
+        },
+        "mono": {
+          "family": "JetBrains Mono",
+          "fallback": "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+          "google": "JetBrains+Mono:wght@400..500",
+          "weight": 400,
+          "kind": "mono"
+        }
       },
-      "scale": { "base": 16, "ratioPhone": 1.2, "ratioDesktop": 1.25, "leadingBody": 1.6, "leadingDisplay": 1.1, "trackingDisplay": "-0.02em", "measure": "29.5em" },
-      "shape": { "radius": [4, 6, 8], "shadow": "none", "rule": "1px", "container": 1200 },
-      "light": { "bg": "oklch(18.5% 0.006 255)", "bg2": "oklch(22% 0.007 255)", "bg3": "oklch(26% 0.008 255)", "text": "oklch(93% 0.004 255)", "text2": "oklch(80% 0.006 255)", "text3": "oklch(69% 0.008 255)", "line": "oklch(30% 0.008 255)", "line2": "oklch(52% 0.01 255)", "accent": "oklch(80% 0.13 78)", "onAccent": "oklch(20% 0.02 70)", "band": "oklch(92% 0.006 255)", "onBand": "oklch(20% 0.01 255)" },
+      "scale": {
+        "base": 16,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.25,
+        "leadingBody": 1.6,
+        "leadingDisplay": 1.1,
+        "trackingDisplay": "-0.02em",
+        "measure": "30.5em"
+      },
+      "shape": {
+        "radius": [
+          4,
+          6,
+          8
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1200
+      },
+      "light": {
+        "bg": "oklch(21% 0.007 255)",
+        "bg2": "oklch(24.5% 0.008 255)",
+        "bg3": "oklch(28% 0.009 255)",
+        "text": "oklch(94% 0.004 255)",
+        "text2": "oklch(81% 0.006 255)",
+        "text3": "oklch(72% 0.008 255)",
+        "line": "oklch(33% 0.009 255)",
+        "line2": "oklch(55% 0.01 255)",
+        "accent": "oklch(80% 0.13 78)",
+        "onAccent": "oklch(20% 0.02 70)",
+        "band": "oklch(92% 0.006 255)",
+        "onBand": "oklch(20% 0.01 255)",
+        "extra": {
+          "cool": "oklch(77% 0.11 245)"
+        }
+      },
       "dark": null,
-      "lightAlt": { "bg": "oklch(98.5% 0.003 255)", "bg2": "oklch(96% 0.005 255)", "bg3": "oklch(93% 0.007 255)", "text": "oklch(20% 0.01 255)", "text2": "oklch(36% 0.01 255)", "text3": "oklch(46% 0.01 255)", "line": "oklch(89% 0.006 255)", "line2": "oklch(58% 0.01 255)", "accent": "oklch(52% 0.12 60)", "onAccent": "oklch(98.5% 0.003 255)", "band": "oklch(20% 0.01 255)", "onBand": "oklch(95% 0.004 255)" },
+      "lightAlt": {
+        "bg": "oklch(98.5% 0.003 255)",
+        "bg2": "oklch(96% 0.005 255)",
+        "bg3": "oklch(93% 0.007 255)",
+        "text": "oklch(20% 0.01 255)",
+        "text2": "oklch(36% 0.01 255)",
+        "text3": "oklch(46% 0.01 255)",
+        "line": "oklch(89% 0.006 255)",
+        "line2": "oklch(58% 0.01 255)",
+        "accent": "oklch(52% 0.12 60)",
+        "onAccent": "oklch(98.5% 0.003 255)",
+        "band": "oklch(20% 0.01 255)",
+        "onBand": "oklch(95% 0.004 255)",
+        "extra": {
+          "cool": "oklch(50% 0.13 250)"
+        }
+      },
       "imagery": "Real product screens in a plain frame, real code samples, real terminal output, diagrams drawn with lines. Never abstract 3D or glowing grids.",
       "motion": "quiet",
-      "signature": ["A real code sample or command session as the hero", "Specification tables", "A changelog-style list of what is new"],
-      "never": ["Neon cyan or purple", "Glow, gradients or dotted-grid backgrounds", "Fake dashboards with invented numbers"]
+      "signature": [
+        "A real code sample or command session as the hero",
+        "Specification tables",
+        "A changelog-style list of what is new",
+        "Amber marks what a person did, blue what a machine measured"
+      ],
+      "never": [
+        "Neon cyan, green or purple",
+        "Glow, gradients or dotted-grid backgrounds",
+        "Fake dashboards with invented numbers",
+        "Near-black with one acid accent and nothing else (the 2026 default)"
+      ],
+      "family": "technical"
     },
     {
       "slug": "meridian",
       "name": "Meridian",
-      "feel": "Bright, modern product: clean white, ink, one vermilion signal, a confident grotesque, the product itself shown big.",
-      "bestFor": ["saas", "app", "startup", "product", "fintech", "marketplace", "productivity", "education platform", "health app", "tool"],
-      "tags": ["modern", "product", "clean", "bright", "startup", "grotesque", "confident"],
+      "feel": "Bright, modern product: clean white, ink, one raspberry signal, a confident grotesque, the product itself shown big.",
+      "bestFor": [
+        "saas",
+        "app",
+        "startup",
+        "product",
+        "fintech",
+        "marketplace",
+        "productivity",
+        "education platform",
+        "health app",
+        "tool"
+      ],
+      "tags": [
+        "modern",
+        "product",
+        "clean",
+        "bright",
+        "startup",
+        "grotesque",
+        "confident"
+      ],
       "fonts": {
-        "display": { "family": "Schibsted Grotesk", "fallback": "system-ui, 'Segoe UI', Arial, sans-serif", "google": "Schibsted+Grotesk:wght@400..700", "weight": 700 },
-        "body": { "family": "Schibsted Grotesk", "fallback": "system-ui, 'Segoe UI', Arial, sans-serif", "google": "", "weight": 400, "strong": 600 }
+        "display": {
+          "family": "Schibsted Grotesk",
+          "fallback": "system-ui, 'Segoe UI', Arial, sans-serif",
+          "google": "Schibsted+Grotesk:wght@400..700",
+          "weight": 700,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Schibsted Grotesk",
+          "fallback": "system-ui, 'Segoe UI', Arial, sans-serif",
+          "google": "",
+          "weight": 400,
+          "strong": 600,
+          "kind": "sans"
+        }
       },
-      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.55, "leadingDisplay": 1.05, "trackingDisplay": "-0.03em", "measure": "30.5em" },
-      "shape": { "radius": [8, 12, 16], "shadow": "0 1px 2px oklch(20% 0.02 260 / 0.07)", "rule": "1px", "container": 1200 },
-      "light": { "bg": "oklch(99% 0.002 240)", "bg2": "oklch(96.5% 0.006 240)", "bg3": "oklch(93.5% 0.009 240)", "text": "oklch(21% 0.015 260)", "text2": "oklch(38% 0.015 260)", "text3": "oklch(47% 0.012 260)", "line": "oklch(91% 0.008 250)", "line2": "oklch(60% 0.012 250)", "accent": "oklch(53% 0.18 35)", "onAccent": "oklch(99% 0.004 40)", "band": "oklch(22% 0.02 260)", "onBand": "oklch(96% 0.004 250)" },
-      "dark": { "bg": "oklch(17% 0.012 260)", "bg2": "oklch(21% 0.014 260)", "bg3": "oklch(25% 0.015 260)", "text": "oklch(95% 0.004 250)", "text2": "oklch(81% 0.008 250)", "text3": "oklch(71% 0.01 250)", "line": "oklch(30% 0.014 260)", "line2": "oklch(55% 0.015 255)", "accent": "oklch(70% 0.16 38)", "onAccent": "oklch(17% 0.02 35)", "band": "oklch(95% 0.004 250)", "onBand": "oklch(20% 0.015 260)" },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1.05,
+        "trackingDisplay": "-0.03em",
+        "measure": "30.5em"
+      },
+      "shape": {
+        "radius": [
+          8,
+          12,
+          16
+        ],
+        "shadow": "0 1px 2px oklch(20% 0.02 260 / 0.07)",
+        "rule": "1px",
+        "container": 1200
+      },
+      "light": {
+        "bg": "oklch(99% 0.002 240)",
+        "bg2": "oklch(96.5% 0.006 240)",
+        "bg3": "oklch(93.5% 0.009 240)",
+        "text": "oklch(21% 0.015 260)",
+        "text2": "oklch(38% 0.015 260)",
+        "text3": "oklch(47% 0.012 260)",
+        "line": "oklch(91% 0.008 250)",
+        "line2": "oklch(60% 0.012 250)",
+        "accent": "oklch(52% 0.2 8)",
+        "onAccent": "oklch(99% 0.004 8)",
+        "band": "oklch(22% 0.02 260)",
+        "onBand": "oklch(96% 0.004 250)"
+      },
+      "dark": {
+        "bg": "oklch(17% 0.012 260)",
+        "bg2": "oklch(21% 0.014 260)",
+        "bg3": "oklch(25% 0.015 260)",
+        "text": "oklch(95% 0.004 250)",
+        "text2": "oklch(81% 0.008 250)",
+        "text3": "oklch(71% 0.01 250)",
+        "line": "oklch(30% 0.014 260)",
+        "line2": "oklch(55% 0.015 255)",
+        "accent": "oklch(72% 0.15 8)",
+        "onAccent": "oklch(17% 0.02 35)",
+        "band": "oklch(95% 0.004 250)",
+        "onBand": "oklch(20% 0.015 260)"
+      },
       "imagery": "Product screenshots, big and cropped to the part that matters, with one or two plain callouts. Real customers' names only with permission.",
       "motion": "quiet",
-      "signature": ["The product's own screen as the hero, flat and big", "Each feature shown as a real crop of the interface", "Pricing as a clear table"],
-      "never": ["Blue-to-purple anything", "Floating 3D shapes", "Three icon cards"]
+      "signature": [
+        "The product's own screen as the hero, flat and big",
+        "Each feature shown as a real crop of the interface",
+        "Pricing as a clear table"
+      ],
+      "never": [
+        "Blue-to-purple anything",
+        "Floating 3D shapes",
+        "Three icon cards"
+      ],
+      "family": "product"
     },
     {
       "slug": "saffron",
       "name": "Saffron",
-      "feel": "Warm Indian hospitality: cream paper, sindoor red, a haldi-yellow band, a display face that sets Hindi and English with equal care.",
-      "bestFor": ["indian restaurant", "sweet shop", "wedding", "festival", "cultural event", "indian brand", "travel india", "caterer", "textile", "temple", "hindi"],
-      "tags": ["warm", "festive", "indian", "hindi", "bilingual", "rich", "hospitality", "devanagari"],
+      "feel": "Warm Indian hospitality: haldi-washed paper, sindoor red, a banana-leaf band, a display face that sets Hindi and English with equal care.",
+      "bestFor": [
+        "indian restaurant",
+        "sweet shop",
+        "wedding",
+        "festival",
+        "cultural event",
+        "indian brand",
+        "travel india",
+        "caterer",
+        "textile",
+        "temple",
+        "hindi"
+      ],
+      "tags": [
+        "warm",
+        "festive",
+        "indian",
+        "hindi",
+        "bilingual",
+        "rich",
+        "hospitality",
+        "devanagari"
+      ],
       "fonts": {
-        "display": { "family": "Rozha One", "fallback": "'Noto Serif Devanagari', Georgia, serif", "google": "Rozha+One", "weight": 400 },
-        "body": { "family": "Mukta", "fallback": "'Noto Sans Devanagari', system-ui, sans-serif", "google": "Mukta:wght@400;600", "weight": 400, "strong": 600 }
+        "display": {
+          "family": "Rozha One",
+          "fallback": "'Noto Serif Devanagari', Georgia, serif",
+          "google": "Rozha+One",
+          "weight": 400,
+          "kind": "serif"
+        },
+        "body": {
+          "family": "Mukta",
+          "fallback": "'Noto Sans Devanagari', system-ui, sans-serif",
+          "google": "Mukta:wght@400;600",
+          "weight": 400,
+          "strong": 600,
+          "kind": "sans"
+        }
       },
-      "scale": { "base": 18, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.65, "leadingDisplay": 1.15, "trackingDisplay": "0", "measure": "27.5em" },
-      "shape": { "radius": [4, 8, 12], "shadow": "none", "rule": "1px", "container": 1180 },
-      "light": { "bg": "oklch(95.5% 0.025 85)", "bg2": "oklch(92.5% 0.035 80)", "bg3": "oklch(89.5% 0.045 78)", "text": "oklch(25% 0.06 30)", "text2": "oklch(36% 0.055 30)", "text3": "oklch(43% 0.05 32)", "line": "oklch(85% 0.04 75)", "line2": "oklch(55% 0.07 55)", "accent": "oklch(47% 0.16 28)", "onAccent": "oklch(97% 0.015 85)", "band": "oklch(80% 0.15 75)", "onBand": "oklch(25% 0.06 30)" },
+      "scale": {
+        "base": 18,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.65,
+        "leadingDisplay": 1.15,
+        "trackingDisplay": "0",
+        "measure": "27.5em"
+      },
+      "shape": {
+        "radius": [
+          4,
+          8,
+          12
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1180
+      },
+      "light": {
+        "bg": "oklch(93.5% 0.05 88)",
+        "bg2": "oklch(90.5% 0.058 86)",
+        "bg3": "oklch(87.5% 0.065 84)",
+        "text": "oklch(25% 0.06 30)",
+        "text2": "oklch(35% 0.055 30)",
+        "text3": "oklch(41% 0.05 32)",
+        "line": "oklch(83% 0.055 80)",
+        "line2": "oklch(55% 0.07 55)",
+        "accent": "oklch(46% 0.16 28)",
+        "onAccent": "oklch(97% 0.015 85)",
+        "band": "oklch(37% 0.08 150)",
+        "onBand": "oklch(95% 0.03 88)"
+      },
       "imagery": "Food, people and places in warm real light. Real festivals, real hands, real thalis. Never clip-art mandalas or diyas, never gold gradients.",
       "motion": "quiet",
-      "signature": ["Bilingual headings (Hindi and English) when the audience is Indian", "The menu as a card with Hindi names and English lines", "One haldi band for the main action"],
-      "never": ["Clip-art mandalas, diyas or rangoli graphics", "Gold gradients or glitter", "More than one decorative border"]
+      "signature": [
+        "Bilingual headings (Hindi and English) when the audience is Indian",
+        "The menu as a card with Hindi names and English lines",
+        "One banana-leaf band for the main action"
+      ],
+      "never": [
+        "Clip-art mandalas, diyas or rangoli graphics",
+        "Gold gradients or glitter",
+        "More than one decorative border",
+        "Plain cream paper with the red (the 2026 AI default)"
+      ],
+      "family": "indian"
     },
     {
       "slug": "field",
       "name": "Field",
       "feel": "Grounded and outdoors: pale linen-green, forest ink, a moss signal, a sturdy slab for headings, wide landscapes and real facts.",
-      "bestFor": ["nonprofit", "sustainability", "farm", "outdoor gear", "travel", "conservation", "landscape", "school", "community", "charity", "energy"],
-      "tags": ["nature", "outdoors", "purpose", "earthy", "slab", "honest", "green"],
+      "bestFor": [
+        "nonprofit",
+        "sustainability",
+        "farm",
+        "outdoor gear",
+        "travel",
+        "conservation",
+        "landscape",
+        "school",
+        "community",
+        "charity",
+        "energy",
+        "orchard",
+        "honey",
+        "apiary",
+        "cidery",
+        "nursery",
+        "grower"
+      ],
+      "tags": [
+        "nature",
+        "outdoors",
+        "purpose",
+        "earthy",
+        "slab",
+        "honest",
+        "green",
+        "seasonal"
+      ],
       "fonts": {
-        "display": { "family": "Zilla Slab", "fallback": "Rockwell, 'Roboto Slab', Georgia, serif", "google": "Zilla+Slab:wght@500;600", "weight": 600 },
-        "body": { "family": "Libre Franklin", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "Libre+Franklin:wght@400;600", "weight": 400, "strong": 600 }
+        "display": {
+          "family": "Zilla Slab",
+          "fallback": "Rockwell, 'Roboto Slab', Georgia, serif",
+          "google": "Zilla+Slab:wght@500;600",
+          "weight": 600,
+          "kind": "slab"
+        },
+        "body": {
+          "family": "Libre Franklin",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Libre+Franklin:wght@400..600",
+          "weight": 400,
+          "strong": 600,
+          "kind": "sans"
+        }
       },
-      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.6, "leadingDisplay": 1.1, "trackingDisplay": "-0.01em", "measure": "30em" },
-      "shape": { "radius": [2, 4, 6], "shadow": "none", "rule": "1px", "container": 1240 },
-      "light": { "bg": "oklch(96% 0.014 110)", "bg2": "oklch(93% 0.02 115)", "bg3": "oklch(89.5% 0.025 118)", "text": "oklch(24% 0.03 145)", "text2": "oklch(37% 0.03 145)", "text3": "oklch(45% 0.025 140)", "line": "oklch(86% 0.02 120)", "line2": "oklch(57% 0.03 125)", "accent": "oklch(45% 0.09 150)", "onAccent": "oklch(97% 0.012 105)", "band": "oklch(31% 0.045 150)", "onBand": "oklch(95% 0.015 105)" },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.6,
+        "leadingDisplay": 1.1,
+        "trackingDisplay": "-0.01em",
+        "measure": "30em"
+      },
+      "shape": {
+        "radius": [
+          2,
+          4,
+          6
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1240
+      },
+      "light": {
+        "bg": "oklch(96% 0.014 110)",
+        "bg2": "oklch(93% 0.02 115)",
+        "bg3": "oklch(89.5% 0.025 118)",
+        "text": "oklch(24% 0.03 145)",
+        "text2": "oklch(37% 0.03 145)",
+        "text3": "oklch(45% 0.025 140)",
+        "line": "oklch(86% 0.02 120)",
+        "line2": "oklch(57% 0.03 125)",
+        "accent": "oklch(45% 0.09 150)",
+        "onAccent": "oklch(97% 0.012 105)",
+        "band": "oklch(31% 0.045 150)",
+        "onBand": "oklch(95% 0.015 105)"
+      },
       "imagery": "Wide landscape photographs (21:9 and 16:9), maps, the real place and the real people. Numbers only with their source.",
       "motion": "quiet",
-      "signature": ["A full-bleed landscape with the headline set beside it, not on it", "A route or map line that draws once", "Facts with their sources"],
-      "never": ["Leaf icons and globe illustrations", "Stock volunteers", "Bright lime green"]
+      "signature": [
+        "A full-bleed landscape with the headline set beside it, not on it",
+        "A route or map line that draws once",
+        "Facts with their sources"
+      ],
+      "never": [
+        "Leaf icons and globe illustrations",
+        "Stock volunteers",
+        "Bright lime green"
+      ],
+      "family": "warm"
     },
     {
       "slug": "linen",
       "name": "Linen",
       "feel": "Soft, calm care: blush-linen paper, warm ink, a sage signal, a light elegant serif, plenty of air and one clear booking action.",
-      "bestFor": ["wellness", "therapy", "clinic", "beauty", "skincare", "yoga", "spa", "dentist", "doula", "counselling", "physiotherapy", "nutrition"],
-      "tags": ["soft", "calm", "care", "gentle", "serif", "light", "trust"],
+      "bestFor": [
+        "wellness",
+        "therapy",
+        "clinic",
+        "beauty",
+        "skincare",
+        "yoga",
+        "spa",
+        "dentist",
+        "doula",
+        "counselling",
+        "physiotherapy",
+        "nutrition",
+        "therapist"
+      ],
+      "tags": [
+        "soft",
+        "calm",
+        "care",
+        "gentle",
+        "serif",
+        "light",
+        "trust"
+      ],
       "fonts": {
-        "display": { "family": "Spectral", "fallback": "Georgia, serif", "google": "Spectral:wght@300;500", "weight": 300 },
-        "body": { "family": "Karla", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "Karla:wght@400;600", "weight": 400, "strong": 600 }
+        "display": {
+          "family": "Spectral",
+          "fallback": "Georgia, serif",
+          "google": "Spectral:wght@300;500",
+          "weight": 300,
+          "kind": "serif"
+        },
+        "body": {
+          "family": "Karla",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Karla:wght@400..600",
+          "weight": 400,
+          "strong": 600,
+          "kind": "sans"
+        }
       },
-      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.333, "leadingBody": 1.65, "leadingDisplay": 1.12, "trackingDisplay": "-0.01em", "measure": "30em" },
-      "shape": { "radius": [10, 16, 24], "shadow": "none", "rule": "1px", "container": 1160 },
-      "light": { "bg": "oklch(96% 0.01 50)", "bg2": "oklch(93.5% 0.014 45)", "bg3": "oklch(90.5% 0.018 45)", "text": "oklch(27% 0.02 30)", "text2": "oklch(39% 0.02 30)", "text3": "oklch(46% 0.018 30)", "line": "oklch(87.5% 0.015 45)", "line2": "oklch(58% 0.02 40)", "accent": "oklch(46% 0.06 160)", "onAccent": "oklch(97% 0.008 50)", "band": "oklch(89% 0.03 150)", "onBand": "oklch(27% 0.02 30)" },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.65,
+        "leadingDisplay": 1.12,
+        "trackingDisplay": "-0.01em",
+        "measure": "30em"
+      },
+      "shape": {
+        "radius": [
+          10,
+          16,
+          24
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1160
+      },
+      "light": {
+        "bg": "oklch(96% 0.01 50)",
+        "bg2": "oklch(93.5% 0.014 45)",
+        "bg3": "oklch(90.5% 0.018 45)",
+        "text": "oklch(27% 0.02 30)",
+        "text2": "oklch(39% 0.02 30)",
+        "text3": "oklch(46% 0.018 30)",
+        "line": "oklch(87.5% 0.015 45)",
+        "line2": "oklch(58% 0.02 40)",
+        "accent": "oklch(46% 0.06 160)",
+        "onAccent": "oklch(97% 0.008 50)",
+        "band": "oklch(89% 0.03 150)",
+        "onBand": "oklch(27% 0.02 30)"
+      },
       "imagery": "Natural-light photographs of the real rooms, textures, hands and products. Practitioners photographed as themselves. Never headset models or stock spa stones.",
       "motion": "still",
-      "signature": ["One clear booking action, repeated at the end", "The practitioner's real name, training and photo", "Calm space: fewer, larger sections"],
-      "never": ["Pastel gradients", "Lotus or leaf icons", "Countdown or pressure tactics"]
+      "signature": [
+        "One clear booking action, repeated at the end",
+        "The practitioner's real name, training and photo",
+        "Calm space: fewer, larger sections"
+      ],
+      "never": [
+        "Pastel gradients",
+        "Lotus or leaf icons",
+        "Countdown or pressure tactics"
+      ],
+      "family": "calm"
     },
     {
       "slug": "signal",
       "name": "Signal",
       "feel": "Bold Swiss poster: off-white, black, a red signal and a yellow band, huge grotesque headlines, schedules and lists set like a printed bill.",
-      "bestFor": ["agency", "event", "conference", "music", "festival", "sports club", "gallery opening", "startup with attitude", "campaign", "theatre", "workshop"],
-      "tags": ["bold", "poster", "loud", "swiss", "grotesque", "confident", "graphic", "events"],
+      "bestFor": [
+        "agency",
+        "event",
+        "conference",
+        "music",
+        "festival",
+        "sports club",
+        "gallery opening",
+        "startup with attitude",
+        "campaign",
+        "theatre",
+        "workshop",
+        "streetwear",
+        "brutalist",
+        "statement"
+      ],
+      "tags": [
+        "bold",
+        "poster",
+        "loud",
+        "swiss",
+        "grotesque",
+        "confident",
+        "graphic",
+        "events",
+        "raw",
+        "brutalist"
+      ],
       "fonts": {
-        "display": { "family": "Archivo", "fallback": "'Arial Narrow', Arial, system-ui, sans-serif", "google": "Archivo:wdth,wght@62..125,400..800", "weight": 800, "stretch": "112%" },
-        "body": { "family": "Archivo", "fallback": "Arial, system-ui, sans-serif", "google": "", "weight": 400, "strong": 600 }
+        "display": {
+          "family": "Archivo",
+          "fallback": "'Arial Narrow', Arial, system-ui, sans-serif",
+          "google": "Archivo:wdth,wght@62..125,400..800",
+          "weight": 800,
+          "stretch": "112%",
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Archivo",
+          "fallback": "Arial, system-ui, sans-serif",
+          "google": "",
+          "weight": 400,
+          "strong": 600,
+          "kind": "sans"
+        }
       },
-      "scale": { "base": 17, "ratioPhone": 1.25, "ratioDesktop": 1.5, "leadingBody": 1.5, "leadingDisplay": 0.95, "trackingDisplay": "-0.02em", "measure": "28.5em" },
-      "shape": { "radius": [0, 0, 0], "shadow": "none", "rule": "2px", "container": 1320 },
-      "light": { "bg": "oklch(97% 0.005 95)", "bg2": "oklch(93% 0.006 95)", "bg3": "oklch(89% 0.008 95)", "text": "oklch(15% 0.005 95)", "text2": "oklch(30% 0.005 95)", "text3": "oklch(42% 0.005 95)", "line": "oklch(82% 0.005 95)", "line2": "oklch(15% 0.005 95)", "accent": "oklch(54% 0.21 29)", "onAccent": "oklch(98% 0.005 95)", "band": "oklch(89% 0.17 100)", "onBand": "oklch(15% 0.005 95)" },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.25,
+        "ratioDesktop": 1.5,
+        "leadingBody": 1.5,
+        "leadingDisplay": 0.95,
+        "trackingDisplay": "-0.02em",
+        "measure": "28.5em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "2px",
+        "container": 1320
+      },
+      "light": {
+        "bg": "oklch(97% 0.005 95)",
+        "bg2": "oklch(93% 0.006 95)",
+        "bg3": "oklch(89% 0.008 95)",
+        "text": "oklch(15% 0.005 95)",
+        "text2": "oklch(30% 0.005 95)",
+        "text3": "oklch(42% 0.005 95)",
+        "line": "oklch(82% 0.005 95)",
+        "line2": "oklch(15% 0.005 95)",
+        "accent": "oklch(54% 0.21 29)",
+        "onAccent": "oklch(98% 0.005 95)",
+        "band": "oklch(89% 0.17 100)",
+        "onBand": "oklch(15% 0.005 95)"
+      },
       "imagery": "High-contrast photographs of the real event, people and place, cropped boldly. Big numerals for dates.",
       "motion": "quiet",
-      "signature": ["Huge headline set tight, the date as giant numerals", "The schedule or line-up as a strong ruled table", "One yellow band"],
-      "never": ["Soft shadows or rounded corners", "More than one accent at a time", "Gradients"]
+      "signature": [
+        "Huge headline set tight, the date as giant numerals",
+        "The schedule or line-up as a strong ruled table",
+        "One yellow band"
+      ],
+      "never": [
+        "Soft shadows or rounded corners",
+        "More than one accent at a time",
+        "Gradients"
+      ],
+      "family": "bold"
     },
     {
       "slug": "reel",
       "name": "Reel",
-      "feel": "For creators: warm near-black, warm white type, one signal-orange accent, a strong condensed headline face, the real videos shown big.",
-      "bestFor": ["creator", "streamer", "youtuber", "gaming", "gamer", "esports", "video editor", "podcast", "filmmaker", "influencer", "twitch", "channel"],
-      "tags": ["dark", "bold", "creator", "video", "energetic", "condensed", "media"],
+      "feel": "For creators: warm near-black, warm white type, one warm paper band, a strong condensed headline face; the real videos carry the colour.",
+      "bestFor": [
+        "creator",
+        "streamer",
+        "youtuber",
+        "gaming",
+        "gamer",
+        "esports",
+        "video editor",
+        "podcast",
+        "filmmaker",
+        "influencer",
+        "twitch",
+        "channel"
+      ],
+      "tags": [
+        "dark",
+        "bold",
+        "creator",
+        "video",
+        "energetic",
+        "condensed",
+        "media"
+      ],
       "fonts": {
-        "display": { "family": "Big Shoulders Display", "fallback": "'Arial Narrow', Impact, system-ui, sans-serif", "google": "Big+Shoulders+Display:wght@700;800", "weight": 800 },
-        "body": { "family": "Barlow", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "Barlow:wght@400;600", "weight": 400, "strong": 600 }
+        "display": {
+          "family": "Big Shoulders Display",
+          "fallback": "'Arial Narrow', Impact, system-ui, sans-serif",
+          "google": "Big+Shoulders+Display:wght@700;800",
+          "weight": 800,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Barlow",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Barlow:wght@400;600",
+          "weight": 400,
+          "strong": 600,
+          "kind": "sans"
+        }
       },
-      "scale": { "base": 17, "ratioPhone": 1.25, "ratioDesktop": 1.414, "leadingBody": 1.55, "leadingDisplay": 0.95, "trackingDisplay": "0", "measure": "28em" },
-      "shape": { "radius": [4, 8, 12], "shadow": "none", "rule": "1px", "container": 1320 },
-      "light": { "bg": "oklch(15% 0.006 50)", "bg2": "oklch(19.5% 0.007 50)", "bg3": "oklch(24% 0.008 50)", "text": "oklch(95% 0.006 80)", "text2": "oklch(80% 0.008 80)", "text3": "oklch(69% 0.008 75)", "line": "oklch(29% 0.008 50)", "line2": "oklch(52% 0.01 60)", "accent": "oklch(71% 0.19 42)", "onAccent": "oklch(16% 0.01 45)", "band": "oklch(71% 0.19 42)", "onBand": "oklch(16% 0.01 45)" },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.25,
+        "ratioDesktop": 1.414,
+        "leadingBody": 1.55,
+        "leadingDisplay": 0.95,
+        "trackingDisplay": "0",
+        "measure": "28em"
+      },
+      "shape": {
+        "radius": [
+          4,
+          8,
+          12
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1320
+      },
+      "light": {
+        "bg": "oklch(15% 0.006 50)",
+        "bg2": "oklch(19.5% 0.007 50)",
+        "bg3": "oklch(24% 0.008 50)",
+        "text": "oklch(95% 0.006 80)",
+        "text2": "oklch(80% 0.008 80)",
+        "text3": "oklch(69% 0.008 75)",
+        "line": "oklch(29% 0.008 50)",
+        "line2": "oklch(52% 0.01 60)",
+        "accent": "oklch(95% 0.006 80)",
+        "onAccent": "oklch(16% 0.01 45)",
+        "band": "oklch(93% 0.012 80)",
+        "onBand": "oklch(16% 0.008 50)",
+        "extra": {
+          "live": "oklch(64% 0.21 28)"
+        }
+      },
       "dark": null,
       "imagery": "The creator's real thumbnails, clips and stream stills, big, in a grid; the latest video playable in place. Real channel numbers only, with the date they were taken.",
       "motion": "quiet",
-      "signature": ["The latest video as the hero, playable in place", "A grid of real thumbnails with titles and dates", "The stream schedule as a clear table"],
-      "never": ["Neon green, cyan or purple glows", "Glitch effects or RGB-split text", "Invented subscriber counts or 'as seen on' logos"]
+      "signature": [
+        "The latest video as the hero, playable in place",
+        "A grid of real thumbnails with titles and dates",
+        "The stream schedule as a clear table on the paper band"
+      ],
+      "never": [
+        "Neon green, cyan or purple glows",
+        "Glitch effects or RGB-split text",
+        "Invented subscriber counts or 'as seen on' logos",
+        "One vermilion or acid-green accent on black (the 2026 default)"
+      ],
+      "family": "dark"
     },
     {
       "slug": "night",
       "name": "Night",
       "feel": "Dark luxury and culture: warm black, warm white type, brass hairlines, a high-contrast serif, photography with real light.",
-      "bestFor": ["cinema", "music", "nightlife", "bar", "premium product", "whisky", "coffee", "photographer", "film studio", "watch", "theatre", "hotel bar"],
-      "tags": ["dark", "luxury", "cinematic", "moody", "serif", "culture", "premium"],
+      "bestFor": [
+        "cinema",
+        "music",
+        "nightlife",
+        "bar",
+        "premium product",
+        "whisky",
+        "coffee",
+        "photographer",
+        "film studio",
+        "watch",
+        "theatre",
+        "hotel bar"
+      ],
+      "tags": [
+        "dark",
+        "luxury",
+        "cinematic",
+        "moody",
+        "serif",
+        "culture",
+        "premium"
+      ],
       "fonts": {
-        "display": { "family": "Gloock", "fallback": "'Bodoni 72', Didot, Georgia, serif", "google": "Gloock", "weight": 400 },
-        "body": { "family": "Hanken Grotesk", "fallback": "system-ui, 'Segoe UI', sans-serif", "google": "Hanken+Grotesk:wght@400;500", "weight": 400, "strong": 500 }
+        "display": {
+          "family": "Gloock",
+          "fallback": "'Bodoni 72', Didot, Georgia, serif",
+          "google": "Gloock",
+          "weight": 400,
+          "kind": "serif"
+        },
+        "body": {
+          "family": "Hanken Grotesk",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Hanken+Grotesk:wght@400..500",
+          "weight": 400,
+          "strong": 500,
+          "kind": "sans"
+        }
       },
-      "scale": { "base": 17, "ratioPhone": 1.2, "ratioDesktop": 1.414, "leadingBody": 1.6, "leadingDisplay": 1.05, "trackingDisplay": "-0.01em", "measure": "29.5em" },
-      "shape": { "radius": [0, 2, 2], "shadow": "none", "rule": "1px", "container": 1280 },
-      "light": { "bg": "oklch(16% 0.008 60)", "bg2": "oklch(20% 0.009 60)", "bg3": "oklch(24% 0.01 60)", "text": "oklch(92% 0.012 85)", "text2": "oklch(79% 0.012 85)", "text3": "oklch(68% 0.012 80)", "line": "oklch(29% 0.01 60)", "line2": "oklch(52% 0.03 75)", "accent": "oklch(76% 0.09 80)", "onAccent": "oklch(18% 0.01 60)", "band": "oklch(23% 0.04 25)", "onBand": "oklch(92% 0.012 85)" },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.414,
+        "leadingBody": 1.6,
+        "leadingDisplay": 1.05,
+        "trackingDisplay": "-0.01em",
+        "measure": "29.5em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          2,
+          2
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1280
+      },
+      "light": {
+        "bg": "oklch(16% 0.008 60)",
+        "bg2": "oklch(20% 0.009 60)",
+        "bg3": "oklch(24% 0.01 60)",
+        "text": "oklch(92% 0.012 85)",
+        "text2": "oklch(79% 0.012 85)",
+        "text3": "oklch(68% 0.012 80)",
+        "line": "oklch(29% 0.01 60)",
+        "line2": "oklch(52% 0.03 75)",
+        "accent": "oklch(76% 0.09 80)",
+        "onAccent": "oklch(18% 0.01 60)",
+        "band": "oklch(23% 0.04 25)",
+        "onBand": "oklch(92% 0.012 85)"
+      },
       "dark": null,
       "imagery": "Dark, moody photographs with real light sources; video and scroll-scrubbed footage suit this look. Never neon, never glows.",
       "motion": "cinematic",
-      "signature": ["Full-bleed dark photography with small, precise type", "Brass hairlines", "One cinematic moment: a masked headline or scrubbed footage"],
-      "never": ["Neon or glow effects", "Gradients", "Bright saturated colour"]
+      "signature": [
+        "Full-bleed dark photography with small, precise type",
+        "Brass hairlines",
+        "One cinematic moment: a masked headline or scrubbed footage"
+      ],
+      "never": [
+        "Neon or glow effects",
+        "Gradients",
+        "Bright saturated colour"
+      ],
+      "family": "dark"
+    },
+    {
+      "slug": "almanac",
+      "name": "Almanac",
+      "family": "editorial",
+      "origin": "Hallmark · Almanac",
+      "feel": "Reference-book exact: cool slate stock, a pale printed sheet, blue-black ink, figures lined up to the decimal, one chart magenta.",
+      "bestFor": [
+        "reference",
+        "handbook",
+        "field guide",
+        "yearbook",
+        "almanac",
+        "catalogue",
+        "dataset",
+        "statistics",
+        "directory",
+        "glossary",
+        "specifications",
+        "tide tables",
+        "records"
+      ],
+      "tags": [
+        "editorial",
+        "data",
+        "exact",
+        "cool",
+        "serious",
+        "tables",
+        "minimal"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Hanken Grotesk",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Hanken+Grotesk:wght@500..600",
+          "weight": 600,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "STIX Two Text",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "STIX+Two+Text:ital,wght@0,400..500;1,400",
+          "weight": 400,
+          "kind": "serif",
+          "strong": 500
+        },
+        "mono": {
+          "family": "JetBrains Mono",
+          "fallback": "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+          "google": "JetBrains+Mono:wght@400..500",
+          "weight": 400,
+          "kind": "mono"
+        }
+      },
+      "scale": {
+        "base": 18,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1.05,
+        "trackingDisplay": "-0.02em",
+        "measure": "28em"
+      },
+      "shape": {
+        "radius": [
+          2,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1200
+      },
+      "imagery": "The subject at working distance (a harbour at low water, a field station, the sea under weather), flat overcast light, square, a caption that carries a fact. Type never on a photograph.",
+      "motion": "still",
+      "signature": [
+        "A table set as a printed book sets it, on the pale sheet, figures right-aligned in mono",
+        "One chart, set large, with every turning point labelled",
+        "Two rule weights: a hairline between rows, a firm line under a head"
+      ],
+      "never": [
+        "Boxed cards or drop shadows",
+        "A giant count as the hero or a page of small charts",
+        "Warm or white paper",
+        "Proportional figures in a column"
+      ],
+      "light": {
+        "bg": "oklch(84% 0.012 245)",
+        "bg2": "oklch(81% 0.012 245)",
+        "bg3": "oklch(77% 0.012 245)",
+        "text": "oklch(16% 0.02 245)",
+        "text2": "oklch(24% 0.018 245)",
+        "text3": "oklch(36% 0.016 245)",
+        "line": "oklch(73% 0.013 240)",
+        "line2": "oklch(32% 0.018 240)",
+        "accent": "oklch(40% 0.17 350)",
+        "onAccent": "oklch(97% 0.006 245)",
+        "band": "oklch(16% 0.02 245)",
+        "onBand": "oklch(93.5% 0.008 245)",
+        "extra": {
+          "sheet": "oklch(93.5% 0.008 245)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "arcade",
+      "name": "Arcade",
+      "family": "playful",
+      "origin": "Hallmark · Arcade",
+      "feel": "Late-night cabinet: an aubergine ground, sodium-lamp signal, chunky display capitals, hard offset shadows in a cold blue.",
+      "bestFor": [
+        "indie game",
+        "game studio",
+        "arcade",
+        "retro",
+        "hackathon",
+        "demo night",
+        "launch party",
+        "game jam",
+        "pixel art",
+        "club night",
+        "meetup"
+      ],
+      "tags": [
+        "playful",
+        "loud",
+        "retro",
+        "dark",
+        "bold",
+        "night"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Bungee",
+          "fallback": "'Arial Narrow', Impact, system-ui, sans-serif",
+          "google": "Bungee",
+          "weight": 400,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Chivo",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Chivo:wght@400..900",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 700
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.25,
+        "ratioDesktop": 1.414,
+        "leadingBody": 1.6,
+        "leadingDisplay": 1.02,
+        "trackingDisplay": "0",
+        "measure": "31.5em"
+      },
+      "shape": {
+        "radius": [
+          4,
+          4,
+          4
+        ],
+        "shadow": "6px 6px 0 var(--answer)",
+        "rule": "2px",
+        "container": 1280
+      },
+      "imagery": "The night from inside the room: hands on a stick, keys lit from below, players from behind, nobody facing the lens. Big and few, in a 2px border. Real screenshots of the game, never drawn sprites.",
+      "motion": "quiet",
+      "signature": [
+        "Display capitals for the name and one line, set short",
+        "Press surfaces on a hard blue offset that slam toward it when pressed",
+        "A selected row filled with the signal, like a menu cursor"
+      ],
+      "never": [
+        "RGB-split, glitch or scanline text",
+        "Phosphor glow or soft shadows",
+        "Drawn joysticks, sprites or pixel characters",
+        "Magenta and cyan as the pair"
+      ],
+      "light": {
+        "bg": "oklch(14% 0.03 300)",
+        "bg2": "oklch(18.5% 0.033 300)",
+        "bg3": "oklch(23% 0.036 300)",
+        "text": "oklch(95% 0.012 300)",
+        "text2": "oklch(87% 0.016 300)",
+        "text3": "oklch(71% 0.022 300)",
+        "line": "oklch(34% 0.045 300)",
+        "line2": "oklch(54% 0.045 300)",
+        "accent": "oklch(80% 0.165 72)",
+        "onAccent": "oklch(14% 0.03 300)",
+        "band": "oklch(80% 0.165 72)",
+        "onBand": "oklch(14% 0.03 300)",
+        "extra": {
+          "answer": "oklch(60% 0.145 242)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "atelier",
+      "name": "Atelier",
+      "family": "editorial",
+      "origin": "Hallmark · Atelier",
+      "feel": "Maker's catalogue: limewash paper, deep umber ink, a light roman serif, cotton card stock, hairlines, one slate underline.",
+      "bestFor": [
+        "ceramics studio",
+        "furniture maker",
+        "homeware",
+        "fragrance",
+        "lookbook",
+        "small-batch",
+        "craft studio",
+        "museum shop",
+        "collection",
+        "objects",
+        "couture",
+        "exhibition"
+      ],
+      "tags": [
+        "quiet",
+        "luxury",
+        "serif",
+        "craft",
+        "warm",
+        "minimal",
+        "elegant"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Sentient",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "source": "fontshare",
+          "fontshare": "sentient@300,400",
+          "weight": 300,
+          "kind": "serif"
+        },
+        "body": {
+          "family": "Hanken Grotesk",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Hanken+Grotesk:wght@400..500",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.414,
+        "leadingBody": 1.6,
+        "leadingDisplay": 1.06,
+        "trackingDisplay": "-0.018em",
+        "measure": "29.5em"
+      },
+      "shape": {
+        "radius": [
+          3,
+          2,
+          0
+        ],
+        "shadow": "0 1px 1px oklch(30% 0.03 55 / 0.08), 3px 8px 14px -6px oklch(30% 0.03 55 / 0.14)",
+        "rule": "1px",
+        "container": 1240
+      },
+      "imagery": "Still life and rooms in warm daylight, hung square with a wall label (the object, its material, its number). The lead picture a print on a thin mat, its edition pencilled beneath.",
+      "motion": "quiet",
+      "signature": [
+        "Wall labels under every object: name in ink, material and number quieter",
+        "Card stock with a lit edge for the things a house hands you: a sample, a price card, an edition",
+        "A light serif set large for one statement"
+      ],
+      "never": [
+        "A colour-filled button (controls are hairline outlines)",
+        "Bold or high-contrast heads",
+        "Serif running text",
+        "Blurred glass panels or drifting colour washes"
+      ],
+      "light": {
+        "bg": "oklch(94.5% 0.01 76)",
+        "bg2": "oklch(91.8% 0.013 74)",
+        "bg3": "oklch(88% 0.015 72)",
+        "text": "oklch(19% 0.024 52)",
+        "text2": "oklch(31% 0.018 54)",
+        "text3": "oklch(47% 0.014 60)",
+        "line": "oklch(81% 0.011 70)",
+        "line2": "oklch(60% 0.012 65)",
+        "accent": "oklch(19% 0.024 52)",
+        "onAccent": "oklch(96% 0.008 76)",
+        "band": "oklch(19% 0.024 52)",
+        "onBand": "oklch(94.5% 0.01 76)",
+        "extra": {
+          "slate": "oklch(41% 0.075 248)",
+          "card": "oklch(97.6% 0.007 82)",
+          "card-edge": "oklch(86% 0.012 72)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "bloom",
+      "name": "Bloom",
+      "family": "product",
+      "origin": "Hallmark · Bloom",
+      "feel": "Daylight on a working sheet: warm off-white paper, umber ink, one round grotesque, the medium's own grid, rose rubber controls.",
+      "bestFor": [
+        "creative tool",
+        "music maker",
+        "video editor app",
+        "photo app",
+        "design tool",
+        "generative tool",
+        "creative app",
+        "audio tool",
+        "playground",
+        "consumer creative"
+      ],
+      "tags": [
+        "product",
+        "warm",
+        "playful",
+        "bright",
+        "friendly",
+        "app"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Ranade",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "source": "fontshare",
+          "fontshare": "ranade@400,500,600",
+          "weight": 600,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Ranade",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "source": "fontshare",
+          "fontshare": "",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1.06,
+        "trackingDisplay": "-0.024em",
+        "measure": "34.5em"
+      },
+      "shape": {
+        "radius": [
+          999,
+          10,
+          18
+        ],
+        "shadow": "0 1px 2px oklch(21% 0.024 40 / 0.06), 0 18px 36px -18px oklch(21% 0.024 40 / 0.26)",
+        "rule": "1px",
+        "container": 1200
+      },
+      "imagery": "The product's real canvas (a timeline, a piano roll, a layer stack) as the picture; photographs of daylight at home, hands, an instrument by a window.",
+      "motion": "quiet",
+      "signature": [
+        "The medium's own grid (a ruler, a timeline) printed behind the product and fading out",
+        "The work shown as rounded clips on that grid",
+        "A rubber-cap main button in a recessed bezel"
+      ],
+      "never": [
+        "Blurred colour blobs or a dark neon canvas",
+        "The grid at full strength across a whole section",
+        "Italic serif flourishes",
+        "A rose band or card (rose is the rubber, a link, a lane)"
+      ],
+      "light": {
+        "bg": "oklch(97% 0.01 72)",
+        "bg2": "oklch(94.6% 0.013 70)",
+        "bg3": "oklch(91.5% 0.016 66)",
+        "text": "oklch(21% 0.024 40)",
+        "text2": "oklch(31% 0.022 46)",
+        "text3": "oklch(47% 0.02 56)",
+        "line": "oklch(88% 0.014 64)",
+        "line2": "oklch(62% 0.02 60)",
+        "accent": "oklch(50% 0.15 348)",
+        "onAccent": "oklch(98.5% 0.008 72)",
+        "band": "oklch(30% 0.03 45)",
+        "onBand": "oklch(97% 0.01 72)",
+        "extra": {
+          "sheet": "oklch(98.7% 0.007 78)",
+          "accent-soft": "oklch(50% 0.15 348 / 0.1)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "blueprint",
+      "name": "Blueprint",
+      "family": "technical",
+      "origin": "Hallmark · Blueprint",
+      "feel": "A drafting sheet: Prussian-blue paper, white line ink, squared capitals, mono measurements, photographs printed as cyanotypes.",
+      "bestFor": [
+        "engineering",
+        "construction",
+        "structural engineer",
+        "surveyor",
+        "architect",
+        "fabrication",
+        "prefab",
+        "renovation",
+        "timber frame",
+        "drafting",
+        "planning"
+      ],
+      "tags": [
+        "technical",
+        "drawn",
+        "exact",
+        "cool",
+        "blue",
+        "engineering"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Chakra Petch",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Chakra+Petch:wght@600",
+          "weight": 600,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Overpass",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Overpass:wght@400..500",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        },
+        "mono": {
+          "family": "Overpass Mono",
+          "fallback": "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+          "google": "Overpass+Mono:wght@400..500",
+          "weight": 500,
+          "kind": "mono"
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.6,
+        "leadingDisplay": 1.02,
+        "trackingDisplay": "-0.012em",
+        "measure": "29.5em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1240
+      },
+      "imagery": "Structures built and building, shot square-on so they read like drawings, printed as cyanotypes inside a double keyline. Real drawings of the project, never a drawing made up to stand in for one.",
+      "motion": "quiet",
+      "signature": [
+        "Keylines instead of cards, a second line inside on a figure",
+        "Dimension strings that measure something real",
+        "Measurements in mono with their units"
+      ],
+      "never": [
+        "Filled cards, blur or lifted panels",
+        "A second colour on the blue sheet",
+        "A dimension string with an invented value",
+        "Rounded corners"
+      ],
+      "light": {
+        "bg": "oklch(35% 0.105 256)",
+        "bg2": "oklch(31% 0.1 257)",
+        "bg3": "oklch(26.5% 0.095 258)",
+        "text": "oklch(97% 0.012 240)",
+        "text2": "oklch(90% 0.025 242)",
+        "text3": "oklch(80% 0.045 244)",
+        "line": "oklch(50% 0.09 256)",
+        "line2": "oklch(85% 0.03 240)",
+        "accent": "oklch(97% 0.012 240)",
+        "onAccent": "oklch(33% 0.105 256)",
+        "band": "oklch(26.5% 0.095 258)",
+        "onBand": "oklch(97% 0.012 240)",
+        "extra": {
+          "grid": "oklch(97% 0.01 240 / 0.09)",
+          "grid-2": "oklch(97% 0.01 240 / 0.2)"
+        }
+      },
+      "dark": null,
+      "lightAlt": {
+        "bg": "oklch(97.5% 0.006 240)",
+        "bg2": "oklch(94.5% 0.01 245)",
+        "bg3": "oklch(91.5% 0.014 248)",
+        "text": "oklch(35% 0.105 256)",
+        "text2": "oklch(40% 0.095 256)",
+        "text3": "oklch(50% 0.07 255)",
+        "line": "oklch(85% 0.03 250)",
+        "line2": "oklch(60% 0.08 255)",
+        "accent": "oklch(35% 0.105 256)",
+        "onAccent": "oklch(97.5% 0.006 240)",
+        "band": "oklch(35% 0.105 256)",
+        "onBand": "oklch(97% 0.012 240)",
+        "extra": {
+          "grid": "oklch(35% 0.105 256 / 0.08)",
+          "grid-2": "oklch(35% 0.105 256 / 0.18)"
+        }
+      }
+    },
+    {
+      "slug": "broadside",
+      "name": "Broadside",
+      "family": "bold",
+      "origin": "Hallmark · Broadside",
+      "feel": "A printer's bill: grained buff stock, near-black ink, tall wood-type capitals, narrow small print, rules at one point or five.",
+      "bestFor": [
+        "auction",
+        "market",
+        "fair",
+        "one night",
+        "sale",
+        "notice",
+        "village fete",
+        "flea market",
+        "announcement",
+        "lots",
+        "tickets"
+      ],
+      "tags": [
+        "bold",
+        "poster",
+        "loud",
+        "printed",
+        "warm",
+        "events"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Six Caps",
+          "fallback": "'Arial Narrow', Impact, system-ui, sans-serif",
+          "google": "Six+Caps",
+          "weight": 400,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Archivo Narrow",
+          "fallback": "'Arial Narrow', Arial, sans-serif",
+          "google": "Archivo+Narrow:wght@400..600",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 600
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.25,
+        "ratioDesktop": 1.5,
+        "leadingBody": 1.5,
+        "leadingDisplay": 0.92,
+        "trackingDisplay": "0.02em",
+        "measure": "24em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1240
+      },
+      "imagery": "Plain daylight documentary: the thing for sale whole and side-on, a detail at arm's length, printed in the ink on the stock, square, in a double-rule frame, a caption with a fact.",
+      "motion": "still",
+      "signature": [
+        "Capitals fitted to the width of their column, each line its own size",
+        "Rules at one point or five, nothing in between",
+        "One vermilion line or band for the one thing that must be seen"
+      ],
+      "never": [
+        "A ragged big line (fit it or cut it)",
+        "Rounded corners",
+        "Photographs in colour",
+        "Drawn gavels, stars or ornaments"
+      ],
+      "light": {
+        "bg": "oklch(92% 0.028 88)",
+        "bg2": "oklch(88.5% 0.032 88)",
+        "bg3": "oklch(85% 0.036 86)",
+        "text": "oklch(18% 0.01 50)",
+        "text2": "oklch(30% 0.012 50)",
+        "text3": "oklch(42% 0.02 62)",
+        "line": "oklch(75% 0.028 82)",
+        "line2": "oklch(18% 0.01 50)",
+        "accent": "oklch(18% 0.01 50)",
+        "onAccent": "oklch(95.5% 0.018 88)",
+        "band": "oklch(49% 0.19 33)",
+        "onBand": "oklch(95.5% 0.018 88)",
+        "extra": {
+          "vermilion": "oklch(49% 0.19 33)"
+        }
+      },
+      "dark": {
+        "bg": "oklch(17% 0.01 60)",
+        "bg2": "oklch(21% 0.011 60)",
+        "bg3": "oklch(25% 0.012 60)",
+        "text": "oklch(92% 0.028 88)",
+        "text2": "oklch(82% 0.025 85)",
+        "text3": "oklch(70% 0.025 80)",
+        "line": "oklch(32% 0.012 60)",
+        "line2": "oklch(56% 0.02 70)",
+        "accent": "oklch(65% 0.19 33)",
+        "onAccent": "oklch(17% 0.01 60)",
+        "band": "oklch(92% 0.028 88)",
+        "onBand": "oklch(18% 0.01 50)"
+      }
+    },
+    {
+      "slug": "carnival",
+      "name": "Carnival",
+      "family": "playful",
+      "origin": "Hallmark · Carnival",
+      "feel": "Loud and screen-printed: tinted paper, deep warm ink, poster capitals, a hard ink shadow, two colours that take turns as whole fields.",
+      "bestFor": [
+        "hot sauce",
+        "record label",
+        "comedy",
+        "merch",
+        "diner",
+        "food truck",
+        "live show",
+        "snack brand",
+        "vinyl",
+        "zine",
+        "podcast"
+      ],
+      "tags": [
+        "playful",
+        "loud",
+        "bold",
+        "printed",
+        "maximal",
+        "colourful"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Big Shoulders Display",
+          "fallback": "'Arial Narrow', Impact, system-ui, sans-serif",
+          "google": "Big+Shoulders+Display:wght@800",
+          "weight": 800,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Golos Text",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Golos+Text:wght@400..500",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.25,
+        "ratioDesktop": 1.5,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1,
+        "trackingDisplay": "0.015em",
+        "measure": "31.5em"
+      },
+      "shape": {
+        "radius": [
+          2,
+          2,
+          2
+        ],
+        "shadow": "4px 4px 0 var(--text)",
+        "rule": "2px",
+        "container": 1280
+      },
+      "imagery": "The thing itself, close, in hard light or flash, colour pushed: the bottle in a hand, the fruit cut open, a sleeve. A 2px ink border on the hard shadow, tilted a degree or two.",
+      "motion": "still",
+      "signature": [
+        "A fact that sells (a price, a heat level, a date) set in poster capitals",
+        "Two colours that take turns: one fills a surface, the other the next",
+        "Everything on a hard offset shadow, like prints pinned to a wall"
+      ],
+      "never": [
+        "Soft shadows",
+        "Both colours inside one surface, or a gradient between them",
+        "Sentence-case heads",
+        "Drawn mascots, flames or doodles"
+      ],
+      "light": {
+        "bg": "oklch(95% 0.035 90)",
+        "bg2": "oklch(91% 0.04 88)",
+        "bg3": "oklch(85% 0.045 85)",
+        "text": "oklch(16% 0.04 30)",
+        "text2": "oklch(26% 0.035 30)",
+        "text3": "oklch(40% 0.03 35)",
+        "line": "oklch(84% 0.035 85)",
+        "line2": "oklch(30% 0.16 250)",
+        "accent": "oklch(30% 0.16 250)",
+        "onAccent": "oklch(95% 0.035 90)",
+        "band": "oklch(62% 0.22 25)",
+        "onBand": "oklch(16% 0.04 30)"
+      },
+      "dark": null
+    },
+    {
+      "slug": "coral",
+      "name": "Coral",
+      "family": "product",
+      "origin": "Hallmark · Coral",
+      "feel": "A warm, plain product voice: warm grey paper, cotton stationery lit from the left, one geometric sans, coral pressed in where something is settled.",
+      "bestFor": [
+        "invoicing",
+        "billing",
+        "payments",
+        "bookkeeping",
+        "fintech",
+        "b2b saas",
+        "payroll",
+        "contracts",
+        "onboarding",
+        "small business software"
+      ],
+      "tags": [
+        "product",
+        "warm",
+        "calm",
+        "human",
+        "trust",
+        "saas"
+      ],
+      "fonts": {
+        "display": {
+          "family": "General Sans",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "source": "fontshare",
+          "fontshare": "general-sans@400,500,600",
+          "weight": 600,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "General Sans",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "source": "fontshare",
+          "fontshare": "",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        },
+        "mono": {
+          "family": "JetBrains Mono",
+          "fallback": "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+          "google": "JetBrains+Mono:wght@400..500",
+          "weight": 400,
+          "kind": "mono"
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1.05,
+        "trackingDisplay": "-0.03em",
+        "measure": "29.5em"
+      },
+      "shape": {
+        "radius": [
+          8,
+          8,
+          12
+        ],
+        "shadow": "0 1px 2px oklch(20% 0.01 35 / 0.05), 6px 5px 10px -6px oklch(32% 0.03 50 / 0.3)",
+        "rule": "1px",
+        "container": 1200
+      },
+      "imagery": "Mostly none: the records the product handles (an invoice, a letter, a statement) built as real stationery in CSS from real data. Photographs rare: work at arm's length in daylight.",
+      "motion": "quiet",
+      "signature": [
+        "The product's records built as stationery (an invoice, an envelope, an index card) from real data",
+        "Letterpress-card buttons with a pressed label",
+        "The settled state (paid, signed) pressed into the paper in coral"
+      ],
+      "never": [
+        "Cool paper or a blue signal",
+        "Pill buttons",
+        "Coral as a band, a fill behind text or a head",
+        "A photograph of paper (build it)"
+      ],
+      "light": {
+        "bg": "oklch(97% 0.006 55)",
+        "bg2": "oklch(94.5% 0.007 55)",
+        "bg3": "oklch(91.5% 0.009 55)",
+        "text": "oklch(21% 0.012 38)",
+        "text2": "oklch(29% 0.013 40)",
+        "text3": "oklch(47% 0.013 45)",
+        "line": "oklch(87% 0.009 55)",
+        "line2": "oklch(62% 0.012 50)",
+        "accent": "oklch(22% 0.011 40)",
+        "onAccent": "oklch(96.5% 0.006 70)",
+        "band": "oklch(22% 0.011 40)",
+        "onBand": "oklch(96.5% 0.006 70)",
+        "extra": {
+          "coral": "oklch(74% 0.125 30)",
+          "coral-deep": "oklch(53% 0.165 29)",
+          "cotton": "oklch(98.8% 0.0045 80)",
+          "desk": "oklch(94.3% 0.008 64)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "darkroom",
+      "name": "Darkroom",
+      "family": "dark",
+      "origin": "Hallmark · Darkroom",
+      "feel": "A print room with the lights off: warm print-black, fibre-white ink, hairline extra-condensed capitals, one amber safelight, black-and-white prints.",
+      "bestFor": [
+        "photographer",
+        "film photography",
+        "black and white",
+        "prints",
+        "photo book",
+        "edition",
+        "analogue",
+        "cinematographer",
+        "photo archive",
+        "print shop"
+      ],
+      "tags": [
+        "dark",
+        "moody",
+        "photography",
+        "monochrome",
+        "minimal",
+        "condensed"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Sofia Sans Extra Condensed",
+          "fallback": "'Arial Narrow', Impact, system-ui, sans-serif",
+          "google": "Sofia+Sans+Extra+Condensed:wght@200..400",
+          "weight": 200,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Barlow",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Barlow:wght@300;400;600",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 600
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.5,
+        "leadingBody": 1.6,
+        "leadingDisplay": 1,
+        "trackingDisplay": "-0.005em",
+        "measure": "28em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1360
+      },
+      "imagery": "The work: black-and-white prints, deep (full blacks, open highlights, the film's grain), large, no frame, a caption with the plate number. Never sepia, never toned.",
+      "motion": "quiet",
+      "signature": [
+        "Prints full-bleed or across the columns, never thumbnail size",
+        "Hairline capitals at poster size",
+        "Amber only on the one control or a number"
+      ],
+      "never": [
+        "An amber wash, band or glow",
+        "Film strips, sprocket holes or drawn frames",
+        "Flat screen black under the prints",
+        "Display weight above 400"
+      ],
+      "light": {
+        "bg": "oklch(12.5% 0.008 55)",
+        "bg2": "oklch(16% 0.009 55)",
+        "bg3": "oklch(20.5% 0.01 55)",
+        "text": "oklch(92% 0.012 78)",
+        "text2": "oklch(80% 0.012 75)",
+        "text3": "oklch(66% 0.012 65)",
+        "line": "oklch(29% 0.01 55)",
+        "line2": "oklch(50% 0.012 60)",
+        "accent": "oklch(73% 0.15 58)",
+        "onAccent": "oklch(12.5% 0.008 55)",
+        "band": "oklch(20.5% 0.01 55)",
+        "onBand": "oklch(92% 0.012 78)",
+        "extra": {
+          "accent-deep": "oklch(50% 0.11 52)"
+        }
+      },
+      "dark": null,
+      "lightAlt": {
+        "bg": "oklch(95% 0.01 80)",
+        "bg2": "oklch(92% 0.012 78)",
+        "bg3": "oklch(89% 0.014 76)",
+        "text": "oklch(14% 0.006 40)",
+        "text2": "oklch(28% 0.008 45)",
+        "text3": "oklch(46% 0.01 50)",
+        "line": "oklch(80% 0.014 70)",
+        "line2": "oklch(58% 0.012 60)",
+        "accent": "oklch(50% 0.2 30)",
+        "onAccent": "oklch(97% 0.01 80)",
+        "band": "oklch(14% 0.006 40)",
+        "onBand": "oklch(95% 0.01 80)"
+      }
+    },
+    {
+      "slug": "dose",
+      "name": "Dose",
+      "family": "calm",
+      "origin": "Hallmark · Dose",
+      "feel": "Calm daily care: warm morning paper, green-black ink, a face made for low vision, times and doses set like a pharmacy label, one pharmacy green.",
+      "bestFor": [
+        "medication",
+        "pharmacy",
+        "carer",
+        "reminders",
+        "elderly care",
+        "patient app",
+        "prescription",
+        "health tracking",
+        "family care",
+        "home care"
+      ],
+      "tags": [
+        "calm",
+        "care",
+        "trust",
+        "app",
+        "warm",
+        "accessible"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Atkinson Hyperlegible Next",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Atkinson+Hyperlegible+Next:wght@400..700",
+          "weight": 700,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Atkinson Hyperlegible Next",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        },
+        "mono": {
+          "family": "Atkinson Hyperlegible Mono",
+          "fallback": "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+          "google": "Atkinson+Hyperlegible+Mono:wght@400..500",
+          "weight": 400,
+          "kind": "mono"
+        }
+      },
+      "scale": {
+        "base": 18,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.25,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1.05,
+        "trackingDisplay": "-0.02em",
+        "measure": "29em"
+      },
+      "shape": {
+        "radius": [
+          10,
+          14,
+          14
+        ],
+        "shadow": "0 1px 2px oklch(30% 0.03 165 / 0.08), 0 16px 32px -20px oklch(40% 0.08 165 / 0.3)",
+        "rule": "1px",
+        "container": 1160
+      },
+      "imagery": "The home where a dose is given: hands and rooms in soft daylight, never a face to camera, never a clinic, spilled pills or white coats.",
+      "motion": "quiet",
+      "signature": [
+        "The time and the dose set like a pharmacy label",
+        "Soft tinted trays for the days of the week",
+        "Missed or late shown in grey, never red"
+      ],
+      "never": [
+        "Red or amber for a missed dose",
+        "Clinical stock photos",
+        "Glossy toy plastic or gradients",
+        "Countdowns or pressure"
+      ],
+      "light": {
+        "bg": "oklch(97.6% 0.011 88)",
+        "bg2": "oklch(96.5% 0.02 160)",
+        "bg3": "oklch(93% 0.036 160)",
+        "text": "oklch(21% 0.025 170)",
+        "text2": "oklch(31% 0.02 170)",
+        "text3": "oklch(47% 0.024 165)",
+        "line": "oklch(86.5% 0.022 140)",
+        "line2": "oklch(60% 0.03 160)",
+        "accent": "oklch(49% 0.13 160)",
+        "onAccent": "oklch(99% 0.006 160)",
+        "band": "oklch(21% 0.025 170)",
+        "onBand": "oklch(97.6% 0.011 88)",
+        "extra": {
+          "mint": "oklch(88% 0.08 160)",
+          "accent-deep": "oklch(42% 0.11 162)"
+        }
+      },
+      "dark": {
+        "bg": "oklch(13% 0.01 170)",
+        "bg2": "oklch(17% 0.012 170)",
+        "bg3": "oklch(21% 0.014 170)",
+        "text": "oklch(96% 0.01 160)",
+        "text2": "oklch(84% 0.015 160)",
+        "text3": "oklch(72% 0.02 160)",
+        "line": "oklch(28% 0.015 170)",
+        "line2": "oklch(52% 0.02 165)",
+        "accent": "oklch(74% 0.13 160)",
+        "onAccent": "oklch(13% 0.01 170)",
+        "band": "oklch(88% 0.08 160)",
+        "onBand": "oklch(13% 0.01 170)",
+        "extra": {
+          "mint": "oklch(40% 0.07 160)",
+          "accent-deep": "oklch(80% 0.11 160)"
+        }
+      }
+    },
+    {
+      "slug": "dusk",
+      "name": "Dusk",
+      "family": "dark",
+      "origin": "Hallmark · Dusk",
+      "feel": "Money software at dusk: a real dusk photograph, slate below it, bone wells for light surfaces, a sage signal and an apricot one.",
+      "bestFor": [
+        "treasury",
+        "banking",
+        "accounting software",
+        "payouts",
+        "reconciliation",
+        "cash management",
+        "finance team",
+        "month end",
+        "audit",
+        "wealth"
+      ],
+      "tags": [
+        "dark",
+        "calm",
+        "premium",
+        "finance",
+        "trust",
+        "quiet"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Wix Madefor Display",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Wix+Madefor+Display:wght@500",
+          "weight": 500,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Wix Madefor Text",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Wix+Madefor+Text:wght@400..500",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1.06,
+        "trackingDisplay": "-0.022em",
+        "measure": "30.5em"
+      },
+      "shape": {
+        "radius": [
+          999,
+          10,
+          18
+        ],
+        "shadow": "0 24px 48px -28px oklch(8% 0.02 268 / 0.6)",
+        "rule": "1px",
+        "container": 1240
+      },
+      "imagery": "One real photograph of land at the turn of the light behind the hero (fog in a valley, water at dusk), the head on its palest part; two at most a page. Never a drawn sky.",
+      "motion": "quiet",
+      "signature": [
+        "A real dusk landscape behind the hero, the product beside it",
+        "Bone wells carrying the product's light surfaces",
+        "Sage for done and matched, apricot for open and owed"
+      ],
+      "never": [
+        "Frosted glass panels",
+        "A grid of stat tiles",
+        "A gradient button or a third signal",
+        "Text on the busy part of a photograph"
+      ],
+      "light": {
+        "bg": "oklch(17.5% 0.014 268)",
+        "bg2": "oklch(21% 0.016 268)",
+        "bg3": "oklch(25% 0.017 268)",
+        "text": "oklch(96% 0.006 75)",
+        "text2": "oklch(85% 0.01 262)",
+        "text3": "oklch(70% 0.016 262)",
+        "line": "oklch(30% 0.016 266)",
+        "line2": "oklch(52% 0.02 266)",
+        "accent": "oklch(80% 0.07 160)",
+        "onAccent": "oklch(19% 0.03 160)",
+        "band": "oklch(95.5% 0.008 75)",
+        "onBand": "oklch(21% 0.016 268)",
+        "extra": {
+          "apricot": "oklch(83% 0.095 62)",
+          "well": "oklch(95.5% 0.008 75)",
+          "well-2": "oklch(92% 0.01 75)",
+          "card": "oklch(99.5% 0.003 75)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "magazine",
+      "name": "Magazine",
+      "family": "editorial",
+      "origin": "Hallmark · Editorial",
+      "feel": "A contemporary magazine: warm white stock, cool printed black, condensed grotesque heads, a serif standfirst, a heavy rule, one printer's green.",
+      "bestFor": [
+        "magazine",
+        "culture",
+        "interviews",
+        "longform",
+        "city guide",
+        "design annual",
+        "features",
+        "journal",
+        "issue",
+        "lookbook"
+      ],
+      "tags": [
+        "editorial",
+        "modern",
+        "printed",
+        "reading",
+        "condensed",
+        "confident"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Bricolage Grotesque",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800",
+          "weight": 800,
+          "kind": "sans",
+          "stretch": "75%"
+        },
+        "body": {
+          "family": "Source Serif 4",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400",
+          "weight": 400,
+          "kind": "serif",
+          "strong": 600
+        },
+        "ui": {
+          "family": "Bricolage Grotesque",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "",
+          "weight": 500,
+          "kind": "sans"
+        }
+      },
+      "scale": {
+        "base": 18,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.414,
+        "leadingBody": 1.55,
+        "leadingDisplay": 0.95,
+        "trackingDisplay": "-0.012em",
+        "measure": "30em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1240
+      },
+      "imagery": "Seen close: hands at work, an object on a bench, a room in daylight, printed pages; people from behind; a little quieter than life, square, full-bleed or cut to a column edge.",
+      "motion": "still",
+      "signature": [
+        "Condensed heads at width 75, a serif standfirst under each",
+        "A heavy ink rule opening each section, hairlines inside",
+        "One cover line crossing one photograph"
+      ],
+      "never": [
+        "Serif heads",
+        "Bricolage at its default width",
+        "Rounded corners, pills or shadows",
+        "Two picture sections in a row"
+      ],
+      "light": {
+        "bg": "oklch(97% 0.007 86)",
+        "bg2": "oklch(94% 0.01 86)",
+        "bg3": "oklch(91% 0.012 84)",
+        "text": "oklch(16% 0.012 280)",
+        "text2": "oklch(29% 0.011 280)",
+        "text3": "oklch(47% 0.01 75)",
+        "line": "oklch(85% 0.009 85)",
+        "line2": "oklch(62% 0.01 80)",
+        "accent": "oklch(48% 0.13 152)",
+        "onAccent": "oklch(98% 0.005 88)",
+        "band": "oklch(16% 0.012 280)",
+        "onBand": "oklch(97% 0.007 86)"
+      },
+      "dark": null
+    },
+    {
+      "slug": "formwork",
+      "name": "Formwork",
+      "family": "bold",
+      "origin": "Hallmark · Formwork",
+      "feel": "Site-office heavy: warm grey concrete paper, near-black ink, poured capitals, square cast edges, hard shadows, one safety orange.",
+      "bestFor": [
+        "contractor",
+        "concrete",
+        "construction company",
+        "skatepark",
+        "foundry",
+        "civil engineering",
+        "builders",
+        "workshop",
+        "industrial",
+        "welding",
+        "hardware"
+      ],
+      "tags": [
+        "bold",
+        "industrial",
+        "heavy",
+        "raw",
+        "condensed",
+        "honest"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Oswald",
+          "fallback": "'Arial Narrow', Impact, system-ui, sans-serif",
+          "google": "Oswald:wght@700",
+          "weight": 700,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Archivo",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Archivo:wdth,wght@75..100,400..600",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.25,
+        "ratioDesktop": 1.414,
+        "leadingBody": 1.5,
+        "leadingDisplay": 1,
+        "trackingDisplay": "-0.005em",
+        "measure": "28.5em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "6px 6px 0 var(--text)",
+        "rule": "2px",
+        "container": 1240
+      },
+      "imagery": "Concrete close and at work in hard daylight: board-marked walls, the pour, edges and coping, a worker from behind. Hard black and white so the orange stays the only colour.",
+      "motion": "still",
+      "signature": [
+        "A raised plate with an ink border on a hard ink shadow",
+        "Measurements set big (a depth, a radius, a week)",
+        "Orange only on the main control, one figure and the focus ring"
+      ],
+      "never": [
+        "Rounded corners or blurred shadows",
+        "Drawn board seams, cracks or hazard stripes",
+        "Colour photographs beside the orange",
+        "Oswald in lowercase or a light weight"
+      ],
+      "light": {
+        "bg": "oklch(74% 0.008 80)",
+        "bg2": "oklch(69% 0.009 80)",
+        "bg3": "oklch(64% 0.01 80)",
+        "text": "oklch(18% 0.005 270)",
+        "text2": "oklch(25% 0.006 80)",
+        "text3": "oklch(29% 0.008 80)",
+        "line": "oklch(64% 0.01 80)",
+        "line2": "oklch(18% 0.005 270)",
+        "accent": "oklch(34% 0.13 38)",
+        "onAccent": "oklch(95% 0.006 80)",
+        "band": "oklch(66% 0.21 38)",
+        "onBand": "oklch(18% 0.005 270)",
+        "extra": {
+          "plate": "oklch(82% 0.007 80)",
+          "orange": "oklch(66% 0.21 38)",
+          "orange-deep": "oklch(48% 0.17 38)"
+        }
+      },
+      "dark": {
+        "bg": "oklch(27% 0.006 270)",
+        "bg2": "oklch(31% 0.007 270)",
+        "bg3": "oklch(35% 0.008 270)",
+        "text": "oklch(95% 0.006 80)",
+        "text2": "oklch(86% 0.008 80)",
+        "text3": "oklch(78% 0.01 80)",
+        "line": "oklch(40% 0.008 270)",
+        "line2": "oklch(62% 0.01 80)",
+        "accent": "oklch(72% 0.2 40)",
+        "onAccent": "oklch(18% 0.005 270)",
+        "band": "oklch(70% 0.21 40)",
+        "onBand": "oklch(18% 0.005 270)",
+        "extra": {
+          "plate": "oklch(35% 0.008 270)",
+          "orange": "oklch(70% 0.21 40)",
+          "orange-deep": "oklch(56% 0.18 40)"
+        }
+      }
+    },
+    {
+      "slug": "furrow",
+      "name": "Furrow",
+      "family": "product",
+      "origin": "Hallmark · Furrow",
+      "feel": "Working records on the land: warm manila paper, near-black ink, ruled lists, figures with their units, tangerine for the action and green for what is in date.",
+      "bestFor": [
+        "farm software",
+        "agriculture",
+        "livestock",
+        "field service",
+        "inspections",
+        "compliance records",
+        "fleet",
+        "rural business",
+        "land management",
+        "crop records"
+      ],
+      "tags": [
+        "product",
+        "outdoors",
+        "working",
+        "warm",
+        "exact",
+        "records"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Red Hat Display",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Red+Hat+Display:wght@600",
+          "weight": 600,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Red Hat Text",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Red+Hat+Text:wght@400..500",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        },
+        "mono": {
+          "family": "Red Hat Mono",
+          "fallback": "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+          "google": "Red+Hat+Mono:wght@400..500",
+          "weight": 400,
+          "kind": "mono"
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1,
+        "trackingDisplay": "-0.035em",
+        "measure": "29em"
+      },
+      "shape": {
+        "radius": [
+          6,
+          10,
+          14
+        ],
+        "shadow": "0 1px 2px oklch(18% 0.006 60 / 0.08), 0 14px 28px -16px oklch(18% 0.006 60 / 0.28)",
+        "rule": "1px",
+        "container": 1240
+      },
+      "imagery": "The holding in ordinary weather at mid distance; a real map of the land (from the owner's own records or open map data), never invented contours.",
+      "motion": "quiet",
+      "signature": [
+        "Records pinned on a real map of the land",
+        "A notebook card for an entry: ink head, ruled cells, big step keys",
+        "Figures copied onto forms (dates, tag numbers, hectares) in mono"
+      ],
+      "never": [
+        "Tangerine as type (it is a fill with ink on it)",
+        "Satellite tiles or pin-drop icons",
+        "Mono on labels or heads",
+        "A pastoral lifestyle photo shoot"
+      ],
+      "light": {
+        "bg": "oklch(96% 0.011 85)",
+        "bg2": "oklch(99.5% 0.005 85)",
+        "bg3": "oklch(92% 0.016 85)",
+        "text": "oklch(18% 0.006 60)",
+        "text2": "oklch(28% 0.008 60)",
+        "text3": "oklch(44% 0.012 60)",
+        "line": "oklch(88% 0.013 85)",
+        "line2": "oklch(58% 0.012 60)",
+        "accent": "oklch(47% 0.11 150)",
+        "onAccent": "oklch(99.5% 0.005 85)",
+        "band": "oklch(70% 0.19 40)",
+        "onBand": "oklch(18% 0.006 60)",
+        "extra": {
+          "green": "oklch(48% 0.11 150)",
+          "green-soft": "oklch(92% 0.04 150)",
+          "tangerine": "oklch(70% 0.19 40)",
+          "sheet": "oklch(99.3% 0.004 85)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "grid",
+      "name": "Grid",
+      "family": "work",
+      "origin": "Hallmark · Grid",
+      "feel": "Swiss style as practised now: a white sheet, blue-black ink, one neo-grotesque in two cuts, ultramarine fields, one red mark.",
+      "bestFor": [
+        "brand identity",
+        "wayfinding",
+        "signage",
+        "museum",
+        "institution",
+        "archive",
+        "type specimen",
+        "design programme",
+        "exhibition design",
+        "collection"
+      ],
+      "tags": [
+        "swiss",
+        "grotesque",
+        "modern",
+        "bold",
+        "minimal",
+        "graphic"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Radio Canada Big",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Radio+Canada+Big:wght@400..700",
+          "weight": 700,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Radio Canada",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Radio+Canada:wght@400..500",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.25,
+        "ratioDesktop": 1.5,
+        "leadingBody": 1.5,
+        "leadingDisplay": 0.95,
+        "trackingDisplay": "-0.035em",
+        "measure": "30.5em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1360
+      },
+      "imagery": "Objective and frontal in even light, of print and its tools (type, presses, sheets, drawers), printed in the blue-black, square, both edges on column lines. Never type over a picture.",
+      "motion": "still",
+      "signature": [
+        "Type hung from column lines, jumps of three or four steps in scale",
+        "Ultramarine fields from a column line to the bleed",
+        "One red mark for the chosen thing"
+      ],
+      "never": [
+        "Rules above sections or boxed cards",
+        "Red on the ultramarine, or two fields touching",
+        "Centred heads",
+        "Colour photographs"
+      ],
+      "light": {
+        "bg": "oklch(97.5% 0.005 90)",
+        "bg2": "oklch(94.2% 0.006 90)",
+        "bg3": "oklch(90.5% 0.008 90)",
+        "text": "oklch(19% 0.022 266)",
+        "text2": "oklch(31% 0.02 266)",
+        "text3": "oklch(47% 0.016 266)",
+        "line": "oklch(87.5% 0.008 90)",
+        "line2": "oklch(60% 0.012 266)",
+        "accent": "oklch(19% 0.022 266)",
+        "onAccent": "oklch(97.5% 0.005 90)",
+        "band": "oklch(44% 0.2 266)",
+        "onBand": "oklch(97.5% 0.005 90)",
+        "extra": {
+          "field": "oklch(44% 0.2 266)",
+          "mark": "oklch(54% 0.215 29)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "halftone",
+      "name": "Halftone",
+      "family": "playful",
+      "origin": "Hallmark · Halftone",
+      "feel": "A loud one-colour print: butter-cream stock, brown-black ink, a fat slab for heads, one turquoise spot printed solid and through a dot screen.",
+      "bestFor": [
+        "soda",
+        "drinks brand",
+        "food brand",
+        "packaging",
+        "snack",
+        "print shop",
+        "label",
+        "bottle",
+        "ice cream",
+        "candy",
+        "campaign"
+      ],
+      "tags": [
+        "playful",
+        "loud",
+        "printed",
+        "warm",
+        "retro",
+        "bold"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Ultra",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Ultra",
+          "weight": 400,
+          "kind": "slab"
+        },
+        "body": {
+          "family": "Chivo",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Chivo:wght@400..700",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 700
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.414,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1.08,
+        "trackingDisplay": "0.005em",
+        "measure": "31.5em"
+      },
+      "shape": {
+        "radius": [
+          3,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1240
+      },
+      "imagery": "The product and what goes into it, close and bright (a cut lemon, bubbles in a glass), hard daylight on a plain light ground, the page's only full colour, a caption naming what is in it.",
+      "motion": "still",
+      "signature": [
+        "One spot colour as solid buttons and as a dot screen fading to nothing",
+        "3px ink rules doing the work of borders",
+        "A figure in the fat slab at 200px"
+      ],
+      "never": [
+        "A second ink",
+        "Gradients that are not dots",
+        "Dots under type or across a photograph",
+        "Comic-book pop-art clichés"
+      ],
+      "light": {
+        "bg": "oklch(96.2% 0.032 94)",
+        "bg2": "oklch(92.6% 0.046 92)",
+        "bg3": "oklch(87.5% 0.058 90)",
+        "text": "oklch(23% 0.04 38)",
+        "text2": "oklch(33% 0.045 40)",
+        "text3": "oklch(44% 0.048 44)",
+        "line": "oklch(82% 0.042 82)",
+        "line2": "oklch(23% 0.04 38)",
+        "accent": "oklch(50% 0.11 200)",
+        "onAccent": "oklch(97% 0.022 94)",
+        "band": "oklch(50% 0.11 200)",
+        "onBand": "oklch(97% 0.022 94)",
+        "extra": {
+          "spot-deep": "oklch(43% 0.1 202)"
+        }
+      },
+      "dark": {
+        "bg": "oklch(19% 0.01 60)",
+        "bg2": "oklch(23% 0.012 60)",
+        "bg3": "oklch(27% 0.014 60)",
+        "text": "oklch(96% 0.02 90)",
+        "text2": "oklch(86% 0.02 88)",
+        "text3": "oklch(74% 0.02 85)",
+        "line": "oklch(33% 0.015 60)",
+        "line2": "oklch(56% 0.02 70)",
+        "accent": "oklch(88% 0.17 95)",
+        "onAccent": "oklch(19% 0.01 60)",
+        "band": "oklch(88% 0.17 95)",
+        "onBand": "oklch(19% 0.01 60)",
+        "extra": {
+          "spot-deep": "oklch(80% 0.16 92)"
+        }
+      }
+    },
+    {
+      "slug": "hedgerow",
+      "name": "Hedgerow",
+      "family": "dark",
+      "origin": "Hallmark · Hedgerow",
+      "feel": "A dark page that reads as green: deep leaf-green ground, cream ink, sharp high-contrast names, plants photographed close in shade, one chartreuse.",
+      "bestFor": [
+        "distillery",
+        "gin",
+        "brewery",
+        "botanicals",
+        "forager",
+        "nature reserve",
+        "walking trail",
+        "seed company",
+        "plant nursery",
+        "countryside"
+      ],
+      "tags": [
+        "dark",
+        "nature",
+        "green",
+        "botanical",
+        "serif",
+        "fresh"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Prata",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Prata",
+          "weight": 400,
+          "kind": "serif"
+        },
+        "body": {
+          "family": "Manrope",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Manrope:wght@400..700",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.6,
+        "leadingDisplay": 1.08,
+        "trackingDisplay": "-0.005em",
+        "measure": "30em"
+      },
+      "shape": {
+        "radius": [
+          999,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1240
+      },
+      "imagery": "Plants as a forager meets them, close and low-key in shade: a hedge along a lane, the land at first light, a glass on a dark bench. Colour kept true, never toned green.",
+      "motion": "still",
+      "signature": [
+        "Latin names beside common names, roman, in the label voice",
+        "One cream band for the densest section",
+        "A chartreuse rule heading the list that matters most"
+      ],
+      "never": [
+        "A black or blue-black ground",
+        "Bright high-key photographs",
+        "Chartreuse running text or a chartreuse band",
+        "Gold-on-black luxury clichés"
+      ],
+      "light": {
+        "bg": "oklch(24% 0.052 158)",
+        "bg2": "oklch(19.5% 0.045 158)",
+        "bg3": "oklch(29.5% 0.05 158)",
+        "text": "oklch(93% 0.022 88)",
+        "text2": "oklch(81% 0.035 150)",
+        "text3": "oklch(70% 0.045 150)",
+        "line": "oklch(35% 0.05 158)",
+        "line2": "oklch(58% 0.05 150)",
+        "accent": "oklch(87% 0.19 118)",
+        "onAccent": "oklch(22% 0.05 158)",
+        "band": "oklch(93% 0.022 88)",
+        "onBand": "oklch(24% 0.052 158)",
+        "extra": {
+          "moss": "oklch(46% 0.12 128)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "hum",
+      "name": "Hum",
+      "family": "playful",
+      "origin": "Hallmark · Hum",
+      "feel": "Cut paper made by hand: cream paper pulled toward pear, torn edges, card-stock controls you can press, one rounded face, pear, blue and coral with jobs.",
+      "bestFor": [
+        "habit app",
+        "learning app",
+        "kids",
+        "reading club",
+        "family",
+        "school",
+        "puzzle",
+        "streaks",
+        "practice",
+        "community"
+      ],
+      "tags": [
+        "playful",
+        "friendly",
+        "bright",
+        "warm",
+        "app",
+        "rounded"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Chillax",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "source": "fontshare",
+          "fontshare": "chillax@500,600",
+          "weight": 600,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Chillax",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "source": "fontshare",
+          "fontshare": "",
+          "weight": 500,
+          "kind": "sans",
+          "strong": 600
+        }
+      },
+      "scale": {
+        "base": 18,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.5,
+        "leadingDisplay": 1.04,
+        "trackingDisplay": "-0.03em",
+        "measure": "33em"
+      },
+      "shape": {
+        "radius": [
+          14,
+          16,
+          24
+        ],
+        "shadow": "0 1px 2px oklch(20% 0.014 255 / 0.06), 0 12px 28px -14px oklch(20% 0.014 255 / 0.22)",
+        "rule": "1px",
+        "container": 1200
+      },
+      "imagery": "Bright daylight at a child's height, never a face to camera; torn on one edge, one or two a page.",
+      "motion": "quiet",
+      "signature": [
+        "Torn paper edges with a pale fibre core",
+        "Card-stock buttons with a solid edge below that press down",
+        "A pear highlighter band behind a few words"
+      ],
+      "never": [
+        "A serif or a square corner",
+        "Springy, bouncy motion",
+        "A gradient between the accents or a rainbow ground",
+        "Emoji, stock icons or drawn characters"
+      ],
+      "light": {
+        "bg": "oklch(97% 0.012 95)",
+        "bg2": "oklch(94.5% 0.018 95)",
+        "bg3": "oklch(91% 0.022 95)",
+        "text": "oklch(20% 0.014 255)",
+        "text2": "oklch(29% 0.014 255)",
+        "text3": "oklch(47% 0.014 255)",
+        "line": "oklch(87% 0.016 95)",
+        "line2": "oklch(60% 0.016 255)",
+        "accent": "oklch(50% 0.16 238)",
+        "onAccent": "oklch(97% 0.012 95)",
+        "band": "oklch(87% 0.175 96)",
+        "onBand": "oklch(20% 0.014 255)",
+        "extra": {
+          "pear": "oklch(87% 0.175 96)",
+          "pear-deep": "oklch(72% 0.16 92)",
+          "coral": "oklch(70% 0.2 22)",
+          "mint": "oklch(82% 0.15 152)",
+          "card": "oklch(98.8% 0.007 95)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "ink",
+      "name": "Ink",
+      "family": "trust",
+      "origin": "Hallmark · Ink",
+      "feel": "A notice printed in plain black: white paper, a black with no hue, one grotesque at two weights, hairline rules, one teal that means in or open.",
+      "bestFor": [
+        "library",
+        "community centre",
+        "civic",
+        "tool library",
+        "repair cafe",
+        "neighbourhood",
+        "volunteers",
+        "council",
+        "membership",
+        "notice board"
+      ],
+      "tags": [
+        "trust",
+        "civic",
+        "plain",
+        "kind",
+        "minimal",
+        "monochrome"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Epilogue",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Epilogue:wght@400..700",
+          "weight": 700,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Epilogue",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 600
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.25,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1.02,
+        "trackingDisplay": "-0.04em",
+        "measure": "32.5em"
+      },
+      "shape": {
+        "radius": [
+          10,
+          12,
+          12
+        ],
+        "shadow": "0 20px 40px oklch(20% 0 0 / 0.16)",
+        "rule": "1px",
+        "container": 1200
+      },
+      "imagery": "The things and the street that shares them, plain daylight at arm's length: a pegboard of tools, a neighbour carrying something home, from behind. Colour turned down so the teal means something.",
+      "motion": "still",
+      "signature": [
+        "State tags: in is pale teal, out is an outline, on is ink",
+        "A list opening on an ink rule, hairlines below",
+        "Large figures (a count, an hour) in the head weight"
+      ],
+      "never": [
+        "A second colour (out is an outline, never red)",
+        "A warm black",
+        "A teal field or teal running text",
+        "A shadow under anything at rest"
+      ],
+      "light": {
+        "bg": "oklch(99.5% 0.003 100)",
+        "bg2": "oklch(97% 0.004 100)",
+        "bg3": "oklch(94% 0.006 100)",
+        "text": "oklch(16% 0 0)",
+        "text2": "oklch(28% 0 0)",
+        "text3": "oklch(44% 0 0)",
+        "line": "oklch(89% 0.004 100)",
+        "line2": "oklch(58% 0 0)",
+        "accent": "oklch(50% 0.095 188)",
+        "onAccent": "oklch(99.5% 0.003 100)",
+        "band": "oklch(16% 0 0)",
+        "onBand": "oklch(99.5% 0.003 100)",
+        "extra": {
+          "teal-soft": "oklch(93% 0.05 190)",
+          "teal-soft-ink": "oklch(27% 0.045 190)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "kiln",
+      "name": "Kiln",
+      "family": "dark",
+      "origin": "Hallmark · Kiln",
+      "feel": "A dark workshop, kiln door ajar: near-black ground, cream ink, a cut high-contrast serif, heat only where something is hot.",
+      "bestFor": [
+        "kiln",
+        "pottery studio",
+        "glassblowing",
+        "foundry",
+        "blacksmith",
+        "workshop",
+        "firing schedule",
+        "ceramics classes",
+        "heat",
+        "maker studio"
+      ],
+      "tags": [
+        "dark",
+        "warm",
+        "craft",
+        "serif",
+        "moody",
+        "workshop"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Boska",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "source": "fontshare",
+          "fontshare": "boska@500",
+          "weight": 500,
+          "kind": "serif"
+        },
+        "body": {
+          "family": "Onest",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Onest:wght@400..500",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1.04,
+        "trackingDisplay": "-0.02em",
+        "measure": "31em"
+      },
+      "shape": {
+        "radius": [
+          999,
+          16,
+          28
+        ],
+        "shadow": "0 50px 90px -30px oklch(8% 0.01 40 / 0.5)",
+        "rule": "1px",
+        "container": 1240
+      },
+      "imagery": "The work, close and in low light, lit by the kiln, a bench lamp or a window: a kiln at temperature, glaze, pots on a shelf, hands in clay. Never a pot on white seamless.",
+      "motion": "quiet",
+      "signature": [
+        "A heat ramp from ash to white heat that colours a real temperature curve",
+        "Temperatures and firing times set big in the serif",
+        "Smoked wells one step above the ground"
+      ],
+      "never": [
+        "The heat ramp as a fill behind text",
+        "Orange type (the ember is a fill)",
+        "Glows on hover",
+        "Bright flat-lit photographs"
+      ],
+      "light": {
+        "bg": "oklch(13% 0.012 40)",
+        "bg2": "oklch(17.5% 0.016 40)",
+        "bg3": "oklch(22% 0.018 40)",
+        "text": "oklch(94% 0.02 80)",
+        "text2": "oklch(84% 0.025 70)",
+        "text3": "oklch(72% 0.03 60)",
+        "line": "oklch(28% 0.016 40)",
+        "line2": "oklch(50% 0.02 50)",
+        "accent": "oklch(70% 0.2 45)",
+        "onAccent": "oklch(14% 0.02 40)",
+        "band": "oklch(17.5% 0.016 40)",
+        "onBand": "oklch(94% 0.02 80)",
+        "extra": {
+          "heat-1": "oklch(22% 0.07 22)",
+          "heat-2": "oklch(40% 0.16 27)",
+          "heat-3": "oklch(60% 0.21 36)",
+          "heat-4": "oklch(76% 0.19 56)",
+          "heat-5": "oklch(89% 0.14 78)",
+          "heat-6": "oklch(98% 0.04 95)"
+        }
+      },
+      "dark": null,
+      "lightAlt": {
+        "bg": "oklch(96.5% 0.014 80)",
+        "bg2": "oklch(93.5% 0.016 78)",
+        "bg3": "oklch(90.5% 0.018 76)",
+        "text": "oklch(20% 0.02 40)",
+        "text2": "oklch(30% 0.02 45)",
+        "text3": "oklch(45% 0.025 55)",
+        "line": "oklch(85% 0.015 75)",
+        "line2": "oklch(60% 0.02 60)",
+        "accent": "oklch(52% 0.17 62)",
+        "onAccent": "oklch(96.5% 0.014 80)",
+        "band": "oklch(20% 0.02 40)",
+        "onBand": "oklch(96.5% 0.014 80)",
+        "extra": {
+          "heat-1": "oklch(90% 0.035 75)",
+          "heat-2": "oklch(78% 0.1 60)",
+          "heat-3": "oklch(64% 0.17 45)",
+          "heat-4": "oklch(52% 0.19 36)",
+          "heat-5": "oklch(40% 0.16 27)",
+          "heat-6": "oklch(28% 0.08 22)"
+        }
+      }
+    },
+    {
+      "slug": "loom",
+      "name": "Loom",
+      "family": "warm",
+      "origin": "Hallmark · Loom",
+      "feel": "A weaving studio speaking quietly: ecru paper, a Caslon cut for display, a plain grotesque, thin rules, one deep indigo like dyed yarn.",
+      "bestFor": [
+        "weaving",
+        "textile",
+        "linen",
+        "wool",
+        "fabric",
+        "cloth by the metre",
+        "interiors",
+        "upholstery",
+        "dye studio",
+        "knitwear"
+      ],
+      "tags": [
+        "warm",
+        "craft",
+        "serif",
+        "quiet",
+        "textile",
+        "handmade"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Libre Caslon Display",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Libre+Caslon+Display",
+          "weight": 400,
+          "kind": "serif"
+        },
+        "body": {
+          "family": "Hanken Grotesk",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Hanken+Grotesk:wght@400..500",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.5,
+        "leadingDisplay": 1.04,
+        "trackingDisplay": "-0.01em",
+        "measure": "29.5em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1200
+      },
+      "imagery": "The cloth and the loom, close, in side light from a window: the weave filling the frame, warp on the beam, yarn on cones. Colour true, a little softened; a caption with the fibre and the price a metre.",
+      "motion": "still",
+      "signature": [
+        "A page ruled like a pattern book",
+        "Prices a metre set in the display serif",
+        "One indigo band or button, never a wash"
+      ],
+      "never": [
+        "Indigo as a page wash",
+        "Drawn rulers, warps or thread patterns",
+        "A warm accent (rust, clay) beside the ecru",
+        "Radius, shadows or soft cards"
+      ],
+      "light": {
+        "bg": "oklch(95.5% 0.014 85)",
+        "bg2": "oklch(92% 0.022 84)",
+        "bg3": "oklch(85% 0.032 80)",
+        "text": "oklch(21% 0.012 60)",
+        "text2": "oklch(31% 0.012 60)",
+        "text3": "oklch(46% 0.014 62)",
+        "line": "oklch(83% 0.022 84)",
+        "line2": "oklch(58% 0.016 70)",
+        "accent": "oklch(34% 0.115 267)",
+        "onAccent": "oklch(95.5% 0.014 85)",
+        "band": "oklch(34% 0.115 267)",
+        "onBand": "oklch(95.5% 0.014 85)"
+      },
+      "dark": null
+    },
+    {
+      "slug": "manifesto",
+      "name": "Manifesto",
+      "family": "bold",
+      "origin": "Hallmark · Manifesto",
+      "feel": "A declaration on a dark wall: warm near-black, off-white poster capitals as big as the width allows, a quiet body, one off-white bill, one fighting red.",
+      "bestFor": [
+        "manifesto",
+        "campaign",
+        "petition",
+        "activism",
+        "advocacy",
+        "movement",
+        "protest",
+        "cause",
+        "principles",
+        "union"
+      ],
+      "tags": [
+        "bold",
+        "dark",
+        "loud",
+        "poster",
+        "condensed",
+        "defiant"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Anton",
+          "fallback": "'Arial Narrow', Impact, system-ui, sans-serif",
+          "google": "Anton",
+          "weight": 400,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Public Sans",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Public+Sans:wght@400..600",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 600
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.25,
+        "ratioDesktop": 1.5,
+        "leadingBody": 1.55,
+        "leadingDisplay": 0.95,
+        "trackingDisplay": "0.004em",
+        "measure": "30.5em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1320
+      },
+      "imagery": "Close and hard-lit, the thing the page argues for (a board, a tool, hands at a repair), no faces, printed in the off-white ink, square, full-bleed or not at all.",
+      "motion": "quiet",
+      "signature": [
+        "Poster capitals as big as the longest line allows",
+        "The demands printed on one off-white bill",
+        "Red only on the main control, one rule and one field"
+      ],
+      "never": [
+        "Red as a background beyond one field",
+        "Stickers, torn paper or protest-poster props",
+        "A coloured word inside a head",
+        "Black and red alone (give it the off-white bill)"
+      ],
+      "light": {
+        "bg": "oklch(13% 0.01 60)",
+        "bg2": "oklch(17% 0.011 60)",
+        "bg3": "oklch(22% 0.012 60)",
+        "text": "oklch(95% 0.014 85)",
+        "text2": "oklch(84% 0.012 80)",
+        "text3": "oklch(66% 0.016 65)",
+        "line": "oklch(31% 0.014 60)",
+        "line2": "oklch(52% 0.016 65)",
+        "accent": "oklch(64% 0.22 28)",
+        "onAccent": "oklch(13% 0.01 60)",
+        "band": "oklch(93% 0.014 85)",
+        "onBand": "oklch(13% 0.01 60)",
+        "extra": {
+          "field": "oklch(52% 0.21 28)",
+          "on-field": "oklch(98.5% 0.004 90)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "midnight",
+      "name": "Midnight",
+      "family": "dark",
+      "origin": "Hallmark · Midnight",
+      "feel": "A cold, calm night instrument: midnight blue to every edge, cool white ink, an expanded light grotesque, square surfaces in steps, one azure.",
+      "bestFor": [
+        "3d",
+        "animation studio",
+        "vfx",
+        "render",
+        "post-production",
+        "film studio",
+        "architectural visualisation",
+        "night",
+        "after hours",
+        "observatory"
+      ],
+      "tags": [
+        "dark",
+        "calm",
+        "cool",
+        "technical",
+        "blue",
+        "quiet"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Mona Sans",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Mona+Sans:wdth,wght@75..125,300..500",
+          "weight": 300,
+          "kind": "sans",
+          "stretch": "125%"
+        },
+        "body": {
+          "family": "Mona Sans",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.6,
+        "leadingDisplay": 1.04,
+        "trackingDisplay": "-0.015em",
+        "measure": "30.5em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "0 24px 48px -24px oklch(6% 0.04 264 / 0.7)",
+        "rule": "1px",
+        "container": 1280
+      },
+      "imagery": "Low-key light after dark: architecture at night, a lit stairwell, a long corridor, one subject held still; printed from the blue ground to the ink so they read as moonlight.",
+      "motion": "quiet",
+      "signature": [
+        "Expanded light heads like titles on a film",
+        "Surfaces as steps of lighter blue, cut square",
+        "Big figures in the light expanded cut"
+      ],
+      "never": [
+        "A warm accent",
+        "Glows, halos or lit card edges",
+        "A light section",
+        "Daylight photographs"
+      ],
+      "light": {
+        "bg": "oklch(14% 0.048 264)",
+        "bg2": "oklch(18.5% 0.052 264)",
+        "bg3": "oklch(23% 0.055 264)",
+        "text": "oklch(95% 0.016 250)",
+        "text2": "oklch(88% 0.05 245)",
+        "text3": "oklch(73% 0.04 256)",
+        "line": "oklch(29% 0.058 264)",
+        "line2": "oklch(48% 0.06 262)",
+        "accent": "oklch(80% 0.11 230)",
+        "onAccent": "oklch(16% 0.05 264)",
+        "band": "oklch(23% 0.055 264)",
+        "onBand": "oklch(95% 0.016 250)"
+      },
+      "dark": null
+    },
+    {
+      "slug": "newsprint",
+      "name": "Newsprint",
+      "family": "editorial",
+      "origin": "Hallmark · Newsprint",
+      "feel": "A broadsheet in a browser: pale newsprint, warm black ink, a blunt slab head over a calm book serif, column rules, a double rule, brick links.",
+      "bestFor": [
+        "newspaper",
+        "local news",
+        "journalism",
+        "reportage",
+        "gazette",
+        "op-ed",
+        "press",
+        "dispatch",
+        "columns",
+        "news site"
+      ],
+      "tags": [
+        "editorial",
+        "reading",
+        "serif",
+        "printed",
+        "serious",
+        "classic"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Zilla Slab",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Zilla+Slab:wght@700",
+          "weight": 700,
+          "kind": "slab"
+        },
+        "body": {
+          "family": "Spectral",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Spectral:ital,wght@0,400;0,500;1,400",
+          "weight": 400,
+          "kind": "serif",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1.05,
+        "trackingDisplay": "-0.02em",
+        "measure": "29em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1200
+      },
+      "imagery": "Black-and-white documentary at a working distance, available light, the lead picture wide, every picture with a one-line caption that states a fact.",
+      "motion": "still",
+      "signature": [
+        "Running text in two or three justified columns with a hairline column rule",
+        "A double rule for the major breaks",
+        "A dateline and a byline on every piece"
+      ],
+      "never": [
+        "Rounded cards or shadows",
+        "A sans-serif body",
+        "Colour or toned photographs",
+        "Photographs without captions"
+      ],
+      "light": {
+        "bg": "oklch(94% 0.011 92)",
+        "bg2": "oklch(90.5% 0.015 88)",
+        "bg3": "oklch(87% 0.017 86)",
+        "text": "oklch(17% 0.012 60)",
+        "text2": "oklch(27% 0.012 58)",
+        "text3": "oklch(44% 0.014 60)",
+        "line": "oklch(68% 0.016 75)",
+        "line2": "oklch(34% 0.012 60)",
+        "accent": "oklch(17% 0.012 60)",
+        "onAccent": "oklch(94% 0.011 92)",
+        "band": "oklch(17% 0.012 60)",
+        "onBand": "oklch(94% 0.011 92)",
+        "extra": {
+          "brick": "oklch(44% 0.13 32)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "overprint",
+      "name": "Overprint",
+      "family": "bold",
+      "origin": "Hallmark · Overprint",
+      "feel": "A two-colour screenprint: cheap grey newsprint, near-black ink, wide heavy capitals, teal and orange passes that print moss where they cross.",
+      "bestFor": [
+        "venue",
+        "gigs",
+        "live music",
+        "club",
+        "bar",
+        "listings",
+        "tickets",
+        "print studio",
+        "punk",
+        "nightlife"
+      ],
+      "tags": [
+        "bold",
+        "loud",
+        "printed",
+        "poster",
+        "music",
+        "events"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Anybody",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Anybody:wdth,wght@50..150,900",
+          "weight": 900,
+          "kind": "sans",
+          "stretch": "140%"
+        },
+        "body": {
+          "family": "Archivo",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Archivo:wdth,wght@75..100,400..600",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 600
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.25,
+        "ratioDesktop": 1.414,
+        "leadingBody": 1.5,
+        "leadingDisplay": 1,
+        "trackingDisplay": "-0.01em",
+        "measure": "28.5em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1320
+      },
+      "imagery": "The night, close or from behind, in the light it was played under (a crowd under one wash, hands on a fretboard), grey and hard, multiplied onto one pass.",
+      "motion": "still",
+      "signature": [
+        "Two flat passes that print a third colour where they cross",
+        "Listings with days and doors in the narrow cut",
+        "A 4px ink rule across the top of every list"
+      ],
+      "never": [
+        "A third ink mixed by hand",
+        "Out-of-register or echoed type",
+        "Colour photographs",
+        "Lowercase or narrow display"
+      ],
+      "light": {
+        "bg": "oklch(91.5% 0.014 92)",
+        "bg2": "oklch(87.5% 0.018 90)",
+        "bg3": "oklch(83% 0.021 88)",
+        "text": "oklch(17% 0.008 60)",
+        "text2": "oklch(29% 0.01 60)",
+        "text3": "oklch(40% 0.012 70)",
+        "line": "oklch(78% 0.02 85)",
+        "line2": "oklch(17% 0.008 60)",
+        "accent": "oklch(42% 0.1 220)",
+        "onAccent": "oklch(95% 0.01 90)",
+        "band": "oklch(71% 0.19 50)",
+        "onBand": "oklch(17% 0.008 60)",
+        "extra": {
+          "pass-1": "oklch(65% 0.12 212)",
+          "pass-2": "oklch(71% 0.19 50)",
+          "overlap": "oklch(35.5% 0.121 142)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "pasteup",
+      "name": "Pasteup",
+      "family": "playful",
+      "origin": "Hallmark · Paste-up",
+      "feel": "A hand-made flyer: kraft board, near-black toner, tall gothic capitals over a serif galley, white copy paper lifted on real shadows, one fluorescent sheet.",
+      "bestFor": [
+        "zine fair",
+        "book fair",
+        "print fair",
+        "night market",
+        "flea market",
+        "diy",
+        "collective",
+        "small press",
+        "gig flyer",
+        "community event"
+      ],
+      "tags": [
+        "playful",
+        "diy",
+        "printed",
+        "warm",
+        "loud",
+        "handmade"
+      ],
+      "fonts": {
+        "display": {
+          "family": "League Gothic",
+          "fallback": "'Arial Narrow', Impact, system-ui, sans-serif",
+          "google": "League+Gothic",
+          "weight": 400,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Petrona",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Petrona:ital,wght@0,400..500;1,400",
+          "weight": 400,
+          "kind": "serif",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 18,
+        "ratioPhone": 1.25,
+        "ratioDesktop": 1.5,
+        "leadingBody": 1.5,
+        "leadingDisplay": 0.95,
+        "trackingDisplay": "0.01em",
+        "measure": "28em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "4px 4px 0 var(--text)",
+        "rule": "1px",
+        "container": 1240
+      },
+      "imagery": "Zines, hands, copiers and fair tables, close and flat-lit, through the copier: hard black and white, printed on a copy sheet with a margin and lifted. Never colour, never full-bleed.",
+      "motion": "still",
+      "signature": [
+        "White copy sheets on the kraft, a few tilted a degree or two",
+        "One fluorescent sheet for the main action",
+        "Controls on a hard ink offset"
+      ],
+      "never": [
+        "Tape, stickers, stamps or scrawled props",
+        "Grunge overlays or torn edges",
+        "A coloured or cut-out word in a head",
+        "Colour photographs"
+      ],
+      "light": {
+        "bg": "oklch(73% 0.068 70)",
+        "bg2": "oklch(66% 0.072 68)",
+        "bg3": "oklch(97% 0.008 90)",
+        "text": "oklch(17% 0.01 60)",
+        "text2": "oklch(22% 0.014 60)",
+        "text3": "oklch(26% 0.026 62)",
+        "line": "oklch(50% 0.055 68)",
+        "line2": "oklch(17% 0.01 60)",
+        "accent": "oklch(17% 0.01 60)",
+        "onAccent": "oklch(97% 0.008 90)",
+        "band": "oklch(93% 0.2 112)",
+        "onBand": "oklch(17% 0.01 60)",
+        "extra": {
+          "copy": "oklch(97% 0.008 90)",
+          "fluorescent": "oklch(93% 0.2 112)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "piste",
+      "name": "Piste",
+      "family": "bold",
+      "origin": "Hallmark · Piste",
+      "feel": "A mountain morning in print: snow-white paper, cold near-black ink, condensed capitals, square edges on 2px rules, one cobalt doing all the colour work.",
+      "bestFor": [
+        "ski resort",
+        "ski school",
+        "mountain",
+        "snow",
+        "winter sports",
+        "lift tickets",
+        "alpine club",
+        "season pass",
+        "trail running",
+        "outdoor club"
+      ],
+      "tags": [
+        "bold",
+        "cold",
+        "outdoors",
+        "sport",
+        "condensed",
+        "bright"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Barlow Condensed",
+          "fallback": "'Arial Narrow', Impact, system-ui, sans-serif",
+          "google": "Barlow+Condensed:wght@800",
+          "weight": 800,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Barlow",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Barlow:wght@400;500",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 18,
+        "ratioPhone": 1.25,
+        "ratioDesktop": 1.5,
+        "leadingBody": 1.5,
+        "leadingDisplay": 1,
+        "trackingDisplay": "-0.005em",
+        "measure": "28em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "2px",
+        "container": 1280
+      },
+      "imagery": "The mountain in daylight and colour: a group on a slope from behind, skis standing in fresh snow, a lift against the sky; crisp and high-key, never a sunset grade or lens flare.",
+      "motion": "still",
+      "signature": [
+        "Conditions and figures set big in condensed capitals",
+        "A cobalt field band",
+        "Ruled lists, never boxed"
+      ],
+      "never": [
+        "Rounded corners, pills or soft cards",
+        "Sky gradients or sunset grades",
+        "Drawn mountains, snowflakes or piste maps",
+        "Cobalt running text"
+      ],
+      "light": {
+        "bg": "oklch(98.5% 0.005 260)",
+        "bg2": "oklch(95.5% 0.008 260)",
+        "bg3": "oklch(91% 0.01 260)",
+        "text": "oklch(16% 0.012 260)",
+        "text2": "oklch(30% 0.014 260)",
+        "text3": "oklch(48% 0.016 260)",
+        "line": "oklch(88% 0.01 260)",
+        "line2": "oklch(16% 0.012 260)",
+        "accent": "oklch(52% 0.25 265)",
+        "onAccent": "oklch(98.5% 0.004 260)",
+        "band": "oklch(52% 0.25 265)",
+        "onBand": "oklch(98.5% 0.004 260)",
+        "extra": {
+          "accent-deep": "oklch(40% 0.2 266)"
+        }
+      },
+      "dark": {
+        "bg": "oklch(14% 0.01 260)",
+        "bg2": "oklch(18% 0.012 260)",
+        "bg3": "oklch(22% 0.014 260)",
+        "text": "oklch(98% 0.004 260)",
+        "text2": "oklch(88% 0.008 260)",
+        "text3": "oklch(74% 0.012 260)",
+        "line": "oklch(30% 0.012 260)",
+        "line2": "oklch(70% 0.01 260)",
+        "accent": "oklch(66% 0.19 265)",
+        "onAccent": "oklch(14% 0.01 260)",
+        "band": "oklch(66% 0.19 265)",
+        "onBand": "oklch(14% 0.01 260)",
+        "extra": {
+          "accent-deep": "oklch(74% 0.16 265)"
+        }
+      }
+    },
+    {
+      "slug": "refract",
+      "name": "Refract",
+      "family": "calm",
+      "origin": "Hallmark · Refract",
+      "feel": "White plaster in strong sun: deep pool-blue ink, a light display grotesque, clear surfaces whose shadows carry the tint of water.",
+      "bestFor": [
+        "pool",
+        "lido",
+        "swimming",
+        "bathhouse",
+        "spa hotel",
+        "skincare",
+        "sunscreen",
+        "eyewear",
+        "summer",
+        "resort"
+      ],
+      "tags": [
+        "calm",
+        "bright",
+        "cool",
+        "summer",
+        "light",
+        "clean"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Funnel Display",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Funnel+Display:wght@300..400",
+          "weight": 400,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Funnel Sans",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Funnel+Sans:wght@400..500",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.6,
+        "leadingDisplay": 1.02,
+        "trackingDisplay": "-0.032em",
+        "measure": "29.5em"
+      },
+      "shape": {
+        "radius": [
+          999,
+          12,
+          22
+        ],
+        "shadow": "18px 28px 48px -26px oklch(52% 0.09 220 / 0.38), 2px 3px 6px -2px oklch(40% 0.05 230 / 0.12)",
+        "rule": "1px",
+        "container": 1240
+      },
+      "imagery": "Bright, sunlit, hard shadows: water, white architecture, the product in sun; a real photograph of light on water does the decorating. No people posing.",
+      "motion": "quiet",
+      "signature": [
+        "A real photograph of light on water or through glass as the hero",
+        "Clear white panels whose shadows carry the water's tint",
+        "Heads light and calm; the light is the loud part"
+      ],
+      "never": [
+        "Frosted glass or backdrop blur",
+        "Rainbow gradients or spectral borders",
+        "Grey drop shadows",
+        "Generated caustics behind text"
+      ],
+      "light": {
+        "bg": "oklch(98.2% 0.006 95)",
+        "bg2": "oklch(96.4% 0.006 95)",
+        "bg3": "oklch(93.6% 0.008 95)",
+        "text": "oklch(23% 0.035 245)",
+        "text2": "oklch(36% 0.035 245)",
+        "text3": "oklch(50% 0.025 240)",
+        "line": "oklch(89.5% 0.008 230)",
+        "line2": "oklch(62% 0.02 235)",
+        "accent": "oklch(50% 0.12 234)",
+        "onAccent": "oklch(99% 0.003 95)",
+        "band": "oklch(86% 0.05 212)",
+        "onBand": "oklch(23% 0.035 245)",
+        "extra": {
+          "shade": "oklch(86% 0.05 212)",
+          "shade-2": "oklch(74% 0.07 220)",
+          "accent-soft": "oklch(94% 0.025 220)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "ribbon",
+      "name": "Ribbon",
+      "family": "calm",
+      "origin": "Hallmark · Ribbon",
+      "feel": "The hour before sleep, set quietly: warm off-white or blue-black night, one upright grotesque at a quiet weight, hairlines, machined controls, one teal.",
+      "bestFor": [
+        "sleep app",
+        "soundscape",
+        "white noise",
+        "meditation app",
+        "ambient audio",
+        "headphones",
+        "wind down",
+        "breathing",
+        "rest",
+        "audio subscription"
+      ],
+      "tags": [
+        "calm",
+        "quiet",
+        "soft",
+        "app",
+        "night",
+        "gentle"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Figtree",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Figtree:wght@400..500",
+          "weight": 400,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Figtree",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.6,
+        "leadingDisplay": 1.04,
+        "trackingDisplay": "-0.035em",
+        "measure": "29.5em"
+      },
+      "shape": {
+        "radius": [
+          999,
+          6,
+          20
+        ],
+        "shadow": "0 1px 0 oklch(20% 0.01 80 / 0.2), 0 24px 48px -16px oklch(20% 0.02 80 / 0.35)",
+        "rule": "1px",
+        "container": 1160
+      },
+      "imagery": "The night held still and close: a window, a lamp, a far train; low light, no person. The product's real controls (faders that really set levels) as the main picture.",
+      "motion": "quiet",
+      "signature": [
+        "Machined faders that really set the levels",
+        "Hairline rules instead of boxes in reading sections",
+        "Sound only after a press of Listen"
+      ],
+      "never": [
+        "Stars, moons or a navy-to-violet sky",
+        "Drawn waveforms or equalisers",
+        "Italic or heavy heads",
+        "Looping ambient animation that never stops"
+      ],
+      "light": {
+        "bg": "oklch(98.2% 0.008 82)",
+        "bg2": "oklch(95.8% 0.011 82)",
+        "bg3": "oklch(92.3% 0.014 82)",
+        "text": "oklch(18% 0.006 80)",
+        "text2": "oklch(30% 0.008 80)",
+        "text3": "oklch(47% 0.012 80)",
+        "line": "oklch(89.5% 0.011 82)",
+        "line2": "oklch(60% 0.012 80)",
+        "accent": "oklch(44% 0.075 190)",
+        "onAccent": "oklch(98% 0.006 85)",
+        "band": "oklch(26% 0.045 195)",
+        "onBand": "oklch(94% 0.012 85)",
+        "extra": {
+          "accent-soft": "oklch(92% 0.028 190)",
+          "metal-hi": "oklch(97% 0.006 85)",
+          "metal-lo": "oklch(85% 0.01 85)"
+        }
+      },
+      "dark": {
+        "bg": "oklch(13.2% 0.022 258)",
+        "bg2": "oklch(16.4% 0.022 258)",
+        "bg3": "oklch(20% 0.022 258)",
+        "text": "oklch(93.5% 0.012 85)",
+        "text2": "oklch(84% 0.014 85)",
+        "text3": "oklch(72% 0.02 255)",
+        "line": "oklch(27% 0.022 258)",
+        "line2": "oklch(50% 0.02 258)",
+        "accent": "oklch(82% 0.095 68)",
+        "onAccent": "oklch(20% 0.03 62)",
+        "band": "oklch(26% 0.045 195)",
+        "onBand": "oklch(94% 0.012 85)",
+        "extra": {
+          "accent-soft": "oklch(30% 0.04 68)",
+          "metal-hi": "oklch(44% 0.012 255)",
+          "metal-lo": "oklch(25% 0.014 255)"
+        }
+      }
+    },
+    {
+      "slug": "rim",
+      "name": "Rim",
+      "family": "technical",
+      "origin": "Hallmark · Rim",
+      "feel": "An instrument at night: warm black paper, warm off-white ink, a medium grotesque, mono for every measurement, square hairline surfaces, amber and sky blue.",
+      "bestFor": [
+        "space",
+        "satellite",
+        "earth observation",
+        "ground station",
+        "telemetry",
+        "hardware",
+        "drone",
+        "mission control",
+        "aerospace",
+        "sensor"
+      ],
+      "tags": [
+        "dark",
+        "technical",
+        "exact",
+        "instrument",
+        "minimal",
+        "measured"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Switzer",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "source": "fontshare",
+          "fontshare": "switzer@400,500",
+          "weight": 500,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Switzer",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "source": "fontshare",
+          "fontshare": "",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        },
+        "mono": {
+          "family": "JetBrains Mono",
+          "fallback": "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+          "google": "JetBrains+Mono:wght@400..500",
+          "weight": 400,
+          "kind": "mono"
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1.02,
+        "trackingDisplay": "-0.04em",
+        "measure": "29em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1280
+      },
+      "imagery": "The earth straight down at the scale a capture delivers (a field, a coastline, roofs), sharp edge to edge, no horizon, no planet, the capture's facts on a strip along its foot.",
+      "motion": "still",
+      "signature": [
+        "Every time with its zone (UTC by default), every measurement in mono",
+        "Corner ticks instead of full frames",
+        "Amber for the action, sky blue for the second state"
+      ],
+      "never": [
+        "Anything round",
+        "A bare time without its zone",
+        "Starfields, glows or orbits round a globe",
+        "Bold display"
+      ],
+      "light": {
+        "bg": "oklch(9% 0.008 75)",
+        "bg2": "oklch(12.5% 0.009 75)",
+        "bg3": "oklch(6.5% 0.007 75)",
+        "text": "oklch(94% 0.01 80)",
+        "text2": "oklch(84% 0.011 80)",
+        "text3": "oklch(68% 0.012 80)",
+        "line": "oklch(25% 0.01 78)",
+        "line2": "oklch(50% 0.01 80)",
+        "accent": "oklch(75% 0.15 66)",
+        "onAccent": "oklch(10% 0.02 66)",
+        "band": "oklch(12.5% 0.009 75)",
+        "onBand": "oklch(94% 0.01 80)",
+        "extra": {
+          "sky": "oklch(74% 0.12 250)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "riso",
+      "name": "Riso",
+      "family": "playful",
+      "origin": "Hallmark · Riso",
+      "feel": "A small-press run from two drums: bright uncoated stock, a blue drum for every word, a fluorescent pink drum for the fills, no black.",
+      "bestFor": [
+        "risograph",
+        "small press",
+        "print studio",
+        "art book",
+        "zine",
+        "poster shop",
+        "open studio",
+        "indie press",
+        "illustrator",
+        "prints"
+      ],
+      "tags": [
+        "playful",
+        "printed",
+        "handmade",
+        "bright",
+        "colourful",
+        "grotesque"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Cabinet Grotesk",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "source": "fontshare",
+          "fontshare": "cabinet-grotesk@800",
+          "weight": 800,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Literata",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Literata:opsz,wght@7..72,400..500",
+          "weight": 400,
+          "kind": "serif",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.414,
+        "leadingBody": 1.55,
+        "leadingDisplay": 0.95,
+        "trackingDisplay": "-0.025em",
+        "measure": "31em"
+      },
+      "shape": {
+        "radius": [
+          2,
+          2,
+          2
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1200
+      },
+      "imagery": "The work and the room in even light, cropped close, printed in both drums (blue shadows into a light pink screen), grain over it, captions beneath.",
+      "motion": "quiet",
+      "signature": [
+        "Every word in the blue drum, every fill in the pink",
+        "Where pink overprints blue, the purple nobody mixed",
+        "Screens of the pink as the papers"
+      ],
+      "never": [
+        "Black ink or grey",
+        "Clean vector gradients",
+        "Pink as type on the stock",
+        "Out-of-register or echoed heads"
+      ],
+      "light": {
+        "bg": "oklch(97% 0.011 90)",
+        "bg2": "oklch(93.5% 0.034 356)",
+        "bg3": "oklch(84% 0.11 356)",
+        "text": "oklch(40% 0.165 265)",
+        "text2": "oklch(45% 0.15 265)",
+        "text3": "oklch(48% 0.115 265)",
+        "line": "oklch(85% 0.045 265)",
+        "line2": "oklch(48% 0.115 265)",
+        "accent": "oklch(44% 0.2 265)",
+        "onAccent": "oklch(97% 0.011 90)",
+        "band": "oklch(68% 0.235 356)",
+        "onBand": "oklch(27% 0.13 265)",
+        "extra": {
+          "pink": "oklch(68% 0.235 356)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "solstice",
+      "name": "Solstice",
+      "family": "warm",
+      "origin": "Hallmark · Solstice",
+      "feel": "An almanac's warmth: cream paper, warm brown ink, a fat serif, gold hairlines, hard paper shadows, photographs in low late light, one vermilion.",
+      "bestFor": [
+        "cider",
+        "winery",
+        "vineyard",
+        "orchard",
+        "harvest",
+        "farm shop",
+        "perry",
+        "craft drinks",
+        "seasonal produce",
+        "rural"
+      ],
+      "tags": [
+        "warm",
+        "rural",
+        "seasonal",
+        "serif",
+        "golden",
+        "slow"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Yeseva One",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Yeseva+One",
+          "weight": 400,
+          "kind": "serif"
+        },
+        "body": {
+          "family": "Archivo",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Archivo:wdth,wght@75..100,400..600",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1,
+        "trackingDisplay": "-0.005em",
+        "measure": "28.5em"
+      },
+      "shape": {
+        "radius": [
+          999,
+          0,
+          0
+        ],
+        "shadow": "10px 10px 0 var(--bg-3)",
+        "rule": "1px",
+        "container": 1200
+      },
+      "imagery": "The season in low, late light: fruit on the branch, long grass, a bottle on a table outside, the orchard at evening; warm, a little hazy, long shadows.",
+      "motion": "still",
+      "signature": [
+        "Gold hairlines doing the ruling",
+        "A raised well with an ink border and a hard paper shadow",
+        "Small print in a narrow cut for dates and months"
+      ],
+      "never": [
+        "Clay or terracotta in place of vermilion (with cream and a serif that is the 2026 default)",
+        "A second warm colour",
+        "Rounded cards or soft shadows",
+        "Cold or flash-lit photographs"
+      ],
+      "light": {
+        "bg": "oklch(94% 0.03 80)",
+        "bg2": "oklch(97% 0.02 85)",
+        "bg3": "oklch(89% 0.05 80)",
+        "text": "oklch(27% 0.05 50)",
+        "text2": "oklch(36% 0.05 50)",
+        "text3": "oklch(46% 0.06 55)",
+        "line": "oklch(84% 0.06 78)",
+        "line2": "oklch(27% 0.05 50)",
+        "accent": "oklch(52% 0.2 20)",
+        "onAccent": "oklch(97% 0.02 85)",
+        "band": "oklch(27% 0.05 50)",
+        "onBand": "oklch(94% 0.03 80)",
+        "extra": {
+          "gold": "oklch(74% 0.14 75)",
+          "gold-2": "oklch(84% 0.11 80)"
+        }
+      },
+      "dark": {
+        "bg": "oklch(27% 0.05 40)",
+        "bg2": "oklch(31% 0.05 40)",
+        "bg3": "oklch(35% 0.05 40)",
+        "text": "oklch(94% 0.03 80)",
+        "text2": "oklch(86% 0.03 80)",
+        "text3": "oklch(78% 0.04 75)",
+        "line": "oklch(40% 0.05 40)",
+        "line2": "oklch(62% 0.05 50)",
+        "accent": "oklch(72% 0.16 22)",
+        "onAccent": "oklch(27% 0.05 40)",
+        "band": "oklch(94% 0.03 80)",
+        "onBand": "oklch(27% 0.05 40)",
+        "extra": {
+          "gold": "oklch(78% 0.14 80)",
+          "gold-2": "oklch(84% 0.11 80)"
+        }
+      }
+    },
+    {
+      "slug": "spore",
+      "name": "Spore",
+      "family": "dark",
+      "origin": "Hallmark · Spore",
+      "feel": "A cellar at night: coffee-ground black warmed toward brown, parchment ink, a sturdy serif, soft pills, lamp-lit photographs, one oyster pink.",
+      "bestFor": [
+        "natural wine",
+        "wine bar",
+        "bottle shop",
+        "mushroom farm",
+        "fermentation",
+        "cellar",
+        "supper club",
+        "small batch",
+        "night market",
+        "deli"
+      ],
+      "tags": [
+        "dark",
+        "warm",
+        "cosy",
+        "serif",
+        "moody",
+        "handmade"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Young Serif",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Young+Serif",
+          "weight": 400,
+          "kind": "serif"
+        },
+        "body": {
+          "family": "Libre Franklin",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Libre+Franklin:ital,wght@0,400..500;1,400",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1.02,
+        "trackingDisplay": "-0.012em",
+        "measure": "30em"
+      },
+      "shape": {
+        "radius": [
+          999,
+          14,
+          14
+        ],
+        "shadow": "0 16px 40px oklch(8% 0.01 60 / 0.4)",
+        "rule": "1px",
+        "container": 1200
+      },
+      "imagery": "The place after dark, close: racks, a pour, a candlelit counter, a glass; low warm light into shadow, never flash or daylight.",
+      "motion": "still",
+      "signature": [
+        "Prices, days and hours in the serif, past display size when one number is the point",
+        "A live-now row lifted one step with a pink chip",
+        "Grained wells"
+      ],
+      "never": [
+        "A second hue",
+        "Drawn light (beams, glows behind heads)",
+        "A neutral or blue-black ground",
+        "Pink running text"
+      ],
+      "light": {
+        "bg": "oklch(15% 0.012 60)",
+        "bg2": "oklch(19% 0.014 58)",
+        "bg3": "oklch(24% 0.02 50)",
+        "text": "oklch(93% 0.022 85)",
+        "text2": "oklch(84% 0.022 78)",
+        "text3": "oklch(70% 0.02 70)",
+        "line": "oklch(31% 0.016 60)",
+        "line2": "oklch(52% 0.018 65)",
+        "accent": "oklch(77% 0.09 350)",
+        "onAccent": "oklch(15% 0.012 60)",
+        "band": "oklch(24% 0.02 50)",
+        "onBand": "oklch(93% 0.022 85)",
+        "extra": {
+          "accent-2": "oklch(86% 0.06 350)"
+        }
+      },
+      "dark": null,
+      "lightAlt": {
+        "bg": "oklch(94% 0.02 85)",
+        "bg2": "oklch(91% 0.025 82)",
+        "bg3": "oklch(88% 0.03 80)",
+        "text": "oklch(17% 0.015 60)",
+        "text2": "oklch(30% 0.015 60)",
+        "text3": "oklch(44% 0.02 65)",
+        "line": "oklch(84% 0.02 80)",
+        "line2": "oklch(58% 0.02 65)",
+        "accent": "oklch(50% 0.13 350)",
+        "onAccent": "oklch(97% 0.015 85)",
+        "band": "oklch(17% 0.015 60)",
+        "onBand": "oklch(94% 0.02 85)",
+        "extra": {
+          "accent-2": "oklch(62% 0.13 350)"
+        }
+      }
+    },
+    {
+      "slug": "sport",
+      "name": "Sport",
+      "family": "bold",
+      "origin": "Hallmark · Sport",
+      "feel": "A results sheet: cool concrete paper, blue-black ink, upright condensed capitals, big figures, mono times, one volt fill.",
+      "bestFor": [
+        "running club",
+        "marathon",
+        "race",
+        "fitness",
+        "gym",
+        "sports league",
+        "fixtures",
+        "results",
+        "athletics",
+        "training plan"
+      ],
+      "tags": [
+        "bold",
+        "sport",
+        "fast",
+        "condensed",
+        "cool",
+        "data"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Saira Condensed",
+          "fallback": "'Arial Narrow', Impact, system-ui, sans-serif",
+          "google": "Saira+Condensed:wght@800",
+          "weight": 800,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Albert Sans",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Albert+Sans:wght@400..500",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        },
+        "mono": {
+          "family": "JetBrains Mono",
+          "fallback": "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+          "google": "JetBrains+Mono:wght@400..500",
+          "weight": 500,
+          "kind": "mono"
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.25,
+        "ratioDesktop": 1.5,
+        "leadingBody": 1.5,
+        "leadingDisplay": 1.02,
+        "trackingDisplay": "-0.015em",
+        "measure": "30.5em"
+      },
+      "shape": {
+        "radius": [
+          4,
+          4,
+          4
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1280
+      },
+      "imagery": "Race photography at the runner's eye or lower: a pack mid-stride, shoes on tarmac, a number being pinned on; hard daylight, printed in the ink.",
+      "motion": "still",
+      "signature": [
+        "Distances, dates and prices in big condensed capitals",
+        "Times and splits in mono, a step larger than their label",
+        "One volt fill under ink for the main action"
+      ],
+      "never": [
+        "Slanted or italic display",
+        "Volt type or a volt line on paper",
+        "Medals, trophies or jersey textures",
+        "Warm paper"
+      ],
+      "light": {
+        "bg": "oklch(98% 0.005 250)",
+        "bg2": "oklch(95% 0.006 250)",
+        "bg3": "oklch(91.5% 0.007 250)",
+        "text": "oklch(16% 0.08 260)",
+        "text2": "oklch(22% 0.06 258)",
+        "text3": "oklch(48% 0.02 250)",
+        "line": "oklch(78% 0.008 250)",
+        "line2": "oklch(36% 0.06 255)",
+        "accent": "oklch(50% 0.14 125)",
+        "onAccent": "oklch(98% 0.005 250)",
+        "band": "oklch(88% 0.2 120)",
+        "onBand": "oklch(16% 0.08 260)",
+        "extra": {
+          "volt": "oklch(88% 0.2 120)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "squeeze",
+      "name": "Squeeze",
+      "family": "playful",
+      "origin": "Hallmark · Squeeze",
+      "feel": "A market stall in colour: a forest-green ground with real chroma, warm white ink, round heavy heads, soft tiles, fruit bright and close, peach controls.",
+      "bestFor": [
+        "fruit box",
+        "veg box",
+        "grocer",
+        "farm shop delivery",
+        "juice bar",
+        "market stall",
+        "weekly delivery",
+        "fresh produce",
+        "greengrocer",
+        "subscription box"
+      ],
+      "tags": [
+        "playful",
+        "bright",
+        "fresh",
+        "green",
+        "friendly",
+        "colourful"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Gabarito",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Gabarito:wght@700..800",
+          "weight": 800,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Manrope",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Manrope:wght@500..700",
+          "weight": 500,
+          "kind": "sans",
+          "strong": 700
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.414,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1,
+        "trackingDisplay": "-0.025em",
+        "measure": "30.5em"
+      },
+      "shape": {
+        "radius": [
+          16,
+          24,
+          24
+        ],
+        "shadow": "0 14px 32px -16px oklch(22% 0.05 160 / 0.5)",
+        "rule": "2px",
+        "container": 1200
+      },
+      "imagery": "Fruit close in daylight, a crate from above, fruit held out, a heap on a stall; bright, filling the frame, rounded corners, captions under.",
+      "motion": "still",
+      "signature": [
+        "A price or a delivery day set huge in the round heavy face",
+        "Tiles one green lighter, no borders",
+        "One warm-white card for the thing a visitor pays for"
+      ],
+      "never": [
+        "A neutral or grey ground",
+        "A dull greyed green",
+        "Hairline borders",
+        "Dim photographs"
+      ],
+      "light": {
+        "bg": "oklch(41% 0.1 154)",
+        "bg2": "oklch(47% 0.105 154)",
+        "bg3": "oklch(34% 0.09 156)",
+        "text": "oklch(99% 0.005 90)",
+        "text2": "oklch(94% 0.02 120)",
+        "text3": "oklch(90% 0.03 150)",
+        "line": "oklch(55% 0.1 154)",
+        "line2": "oklch(80% 0.06 150)",
+        "accent": "oklch(86% 0.105 58)",
+        "onAccent": "oklch(30% 0.07 40)",
+        "band": "oklch(97% 0.012 85)",
+        "onBand": "oklch(24% 0.05 160)",
+        "extra": {
+          "accent-2": "oklch(74% 0.15 46)",
+          "card": "oklch(97% 0.012 85)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "sticker",
+      "name": "Sticker",
+      "family": "playful",
+      "origin": "Hallmark · Sticker",
+      "feel": "A print shop's sheet: warm off-white, warm black, heavy wide capitals, hot pink and lime fills, white die-cut borders on hard offset shadows.",
+      "bestFor": [
+        "stickers",
+        "merch shop",
+        "print on demand",
+        "maker shop",
+        "sticker shop",
+        "labels",
+        "vinyl stickers",
+        "packaging",
+        "craft market",
+        "gift shop"
+      ],
+      "tags": [
+        "playful",
+        "loud",
+        "colourful",
+        "shop",
+        "bold",
+        "fun"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Bowlby One SC",
+          "fallback": "'Arial Narrow', Impact, system-ui, sans-serif",
+          "google": "Bowlby+One+SC",
+          "weight": 400,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Sofia Sans",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Sofia+Sans:wght@400..700",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 600
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.25,
+        "ratioDesktop": 1.414,
+        "leadingBody": 1.5,
+        "leadingDisplay": 1.02,
+        "trackingDisplay": "0.005em",
+        "measure": "28em"
+      },
+      "shape": {
+        "radius": [
+          999,
+          18,
+          22
+        ],
+        "shadow": "5px 6px 0 var(--text)",
+        "rule": "2px",
+        "container": 1240
+      },
+      "imagery": "The product in use or held to the lens, close, colour kept loud, inside a white die-cut, one a screen tilted 3 degrees or less.",
+      "motion": "quiet",
+      "signature": [
+        "A thick white die-cut border on a hard offset shadow round each raised thing",
+        "Pink fills that act, lime fills that mark",
+        "A raised card may tilt a few degrees, never all one way"
+      ],
+      "never": [
+        "Soft blurred shadows",
+        "A die-cut thinner than 4px or in any colour but white",
+        "Pink text on the paper",
+        "Drawn stickers, mascots or doodles"
+      ],
+      "light": {
+        "bg": "oklch(95.7% 0.013 82)",
+        "bg2": "oklch(92.8% 0.021 79)",
+        "bg3": "oklch(99.4% 0.007 89)",
+        "text": "oklch(21% 0.011 81)",
+        "text2": "oklch(30% 0.013 78)",
+        "text3": "oklch(48% 0.017 64)",
+        "line": "oklch(89.7% 0.02 80)",
+        "line2": "oklch(58% 0.017 70)",
+        "accent": "oklch(53% 0.225 2)",
+        "onAccent": "oklch(99.5% 0.003 82)",
+        "band": "oklch(87.6% 0.179 119)",
+        "onBand": "oklch(21% 0.011 81)",
+        "extra": {
+          "white": "oklch(99.5% 0.003 82)",
+          "lime": "oklch(87.6% 0.179 119)"
+        }
+      },
+      "dark": {
+        "bg": "oklch(21% 0.011 81)",
+        "bg2": "oklch(25.5% 0.013 72)",
+        "bg3": "oklch(29% 0.014 72)",
+        "text": "oklch(95.7% 0.013 82)",
+        "text2": "oklch(86% 0.013 80)",
+        "text3": "oklch(74% 0.015 75)",
+        "line": "oklch(33% 0.016 75)",
+        "line2": "oklch(56% 0.016 75)",
+        "accent": "oklch(68% 0.2 2)",
+        "onAccent": "oklch(21% 0.011 81)",
+        "band": "oklch(87.6% 0.179 119)",
+        "onBand": "oklch(21% 0.011 81)",
+        "extra": {
+          "white": "oklch(99.5% 0.003 82)",
+          "lime": "oklch(87.6% 0.179 119)"
+        }
+      }
+    },
+    {
+      "slug": "studio",
+      "name": "Studio",
+      "family": "work",
+      "origin": "Hallmark · Studio",
+      "feel": "A design studio's proof sheet: cool studio-white paper, blue-black ink, a calligraphic serif for heads, crop marks, process-cyan construction lines.",
+      "bestFor": [
+        "design studio",
+        "branding agency",
+        "brand identity",
+        "art direction",
+        "graphic design",
+        "case study",
+        "selected work",
+        "creative direction",
+        "type design",
+        "editorial design"
+      ],
+      "tags": [
+        "studio",
+        "considered",
+        "serif",
+        "cool",
+        "precise",
+        "portfolio"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Hedvig Letters Serif",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Hedvig+Letters+Serif:opsz@12..24",
+          "weight": 400,
+          "kind": "serif"
+        },
+        "body": {
+          "family": "Rethink Sans",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Rethink+Sans:wght@400..500",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.414,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1,
+        "trackingDisplay": "-0.022em",
+        "measure": "30.5em"
+      },
+      "shape": {
+        "radius": [
+          3,
+          3,
+          3
+        ],
+        "shadow": "1px 2px 0 oklch(16% 0.032 250 / 0.07), 10px 18px 36px -14px oklch(16% 0.032 250 / 0.32)",
+        "rule": "1px",
+        "container": 1320
+      },
+      "imagery": "The work where it is used, level, daylight, verticals straight, true colour, crop-marked, a ratio redline beside it; never a mock-up.",
+      "motion": "quiet",
+      "signature": [
+        "Crop marks at the corners of every printed piece",
+        "Construction lines at the real cap height, x-height and baseline of the brand's type",
+        "A cyan fill only on the one action"
+      ],
+      "never": [
+        "Cyan type or a cyan flood",
+        "Warm paper",
+        "A guide that is not true to the font's metrics",
+        "A dot grid behind a whole page"
+      ],
+      "light": {
+        "bg": "oklch(97.2% 0.006 215)",
+        "bg2": "oklch(94% 0.009 215)",
+        "bg3": "oklch(90.5% 0.011 215)",
+        "text": "oklch(16% 0.032 250)",
+        "text2": "oklch(34% 0.022 245)",
+        "text3": "oklch(49% 0.018 240)",
+        "line": "oklch(84% 0.01 225)",
+        "line2": "oklch(60% 0.014 235)",
+        "accent": "oklch(50% 0.13 225)",
+        "onAccent": "oklch(97.2% 0.006 215)",
+        "band": "oklch(74% 0.11 222)",
+        "onBand": "oklch(16% 0.032 250)",
+        "extra": {
+          "guide": "oklch(56% 0.14 225)",
+          "paper-hi": "oklch(99% 0.004 215)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "terrazzo",
+      "name": "Terrazzo",
+      "family": "work",
+      "origin": "Hallmark · Terrazzo",
+      "feel": "A materials library's spec sheet: off-white paper, near-black ink, wide grotesque heads, white cards ruled in ink over a hard offset, rust for codes.",
+      "bestFor": [
+        "materials library",
+        "tiles",
+        "stone",
+        "surfaces",
+        "showroom",
+        "samples",
+        "interiors supplier",
+        "flooring",
+        "joinery",
+        "specification"
+      ],
+      "tags": [
+        "interiors",
+        "exact",
+        "modern",
+        "tactile",
+        "minimal",
+        "grotesque"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Archivo",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Archivo:wdth,wght@100..125,400..700",
+          "weight": 700,
+          "kind": "sans",
+          "stretch": "125%"
+        },
+        "body": {
+          "family": "Onest",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Onest:wght@400..500",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 500
+        },
+        "mono": {
+          "family": "JetBrains Mono",
+          "fallback": "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+          "google": "JetBrains+Mono:wght@400..500",
+          "weight": 500,
+          "kind": "mono"
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.5,
+        "leadingDisplay": 1,
+        "trackingDisplay": "-0.025em",
+        "measure": "31em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "14px 14px 0 var(--bg-3)",
+        "rule": "2px",
+        "container": 1240
+      },
+      "imagery": "The surface itself, flat-on and close in even daylight, so grain, chips and joints read near one to one; a set of four at one ratio, each in a card with its family and finish.",
+      "motion": "still",
+      "signature": [
+        "White cards in a 2px ink border on a hard offset, swapping to ink on hover",
+        "Sample codes and millimetres in mono",
+        "Colour only from the photographed surfaces"
+      ],
+      "never": [
+        "Drawn chips, specks or confetti",
+        "A photograph as a background or under type",
+        "A coloured button on the off-white",
+        "Rounded corners"
+      ],
+      "light": {
+        "bg": "oklch(96% 0.009 82)",
+        "bg2": "oklch(92% 0.012 82)",
+        "bg3": "oklch(87.5% 0.014 80)",
+        "text": "oklch(16% 0.006 60)",
+        "text2": "oklch(27% 0.006 60)",
+        "text3": "oklch(44% 0.01 60)",
+        "line": "oklch(81% 0.012 80)",
+        "line2": "oklch(16% 0.006 60)",
+        "accent": "oklch(16% 0.006 60)",
+        "onAccent": "oklch(99.5% 0.003 82)",
+        "band": "oklch(16% 0.006 60)",
+        "onBand": "oklch(96% 0.009 82)",
+        "extra": {
+          "plate": "oklch(99.5% 0.003 82)",
+          "rust": "oklch(51% 0.15 38)",
+          "rust-soft": "oklch(91% 0.035 45)"
+        }
+      },
+      "dark": {
+        "bg": "oklch(14% 0.005 60)",
+        "bg2": "oklch(18% 0.006 60)",
+        "bg3": "oklch(22% 0.007 60)",
+        "text": "oklch(96% 0.01 80)",
+        "text2": "oklch(85% 0.01 80)",
+        "text3": "oklch(72% 0.012 75)",
+        "line": "oklch(30% 0.008 60)",
+        "line2": "oklch(96% 0.01 80)",
+        "accent": "oklch(96% 0.01 80)",
+        "onAccent": "oklch(14% 0.005 60)",
+        "band": "oklch(99.5% 0.003 82)",
+        "onBand": "oklch(16% 0.006 60)",
+        "extra": {
+          "plate": "oklch(99.5% 0.003 82)",
+          "rust": "oklch(68% 0.14 40)",
+          "rust-soft": "oklch(30% 0.05 40)"
+        }
+      }
+    },
+    {
+      "slug": "vantage",
+      "name": "Vantage",
+      "family": "technical",
+      "origin": "Hallmark · Vantage",
+      "feel": "Reality capture at night: blue-black ground, the real scan as the hero's light, pale steel ink, a sharpened light grotesque, one survey yellow.",
+      "bestFor": [
+        "lidar",
+        "surveying",
+        "3d scanning",
+        "mapping",
+        "point cloud",
+        "digital twin",
+        "robotics",
+        "drone survey",
+        "inspection",
+        "geospatial"
+      ],
+      "tags": [
+        "dark",
+        "technical",
+        "exact",
+        "cool",
+        "measured",
+        "quiet"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Geologica",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Geologica:wght,SHRP@200..400,0..100",
+          "weight": 300,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Geologica",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "",
+          "weight": 300,
+          "kind": "sans",
+          "strong": 400
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.6,
+        "leadingDisplay": 1,
+        "trackingDisplay": "-0.035em",
+        "measure": "31em"
+      },
+      "shape": {
+        "radius": [
+          999,
+          4,
+          4
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1280
+      },
+      "imagery": "The client's real scan as points on the dark ground (still until touched), or the real site in flat daylight, muted. Never a sci-fi render or a particle network.",
+      "motion": "quiet",
+      "signature": [
+        "The real scan as the hero, turning only when dragged",
+        "Frames drawn only at their corners",
+        "A measured point with a leader to its figure and unit"
+      ],
+      "never": [
+        "Lines joining points, glows or a grid floor to a horizon",
+        "The cloud under running text",
+        "Monospace labels",
+        "An endlessly spinning model"
+      ],
+      "light": {
+        "bg": "oklch(13.5% 0.012 235)",
+        "bg2": "oklch(17% 0.014 235)",
+        "bg3": "oklch(21% 0.016 235)",
+        "text": "oklch(95% 0.006 230)",
+        "text2": "oklch(82% 0.012 230)",
+        "text3": "oklch(66% 0.016 230)",
+        "line": "oklch(27% 0.014 235)",
+        "line2": "oklch(48% 0.016 235)",
+        "accent": "oklch(88% 0.16 100)",
+        "onAccent": "oklch(19% 0.04 100)",
+        "band": "oklch(92% 0.006 230)",
+        "onBand": "oklch(16% 0.012 235)",
+        "extra": {
+          "point-lo": "oklch(42% 0.04 245)",
+          "point-mid": "oklch(70% 0.04 232)",
+          "point-hi": "oklch(96% 0.02 215)"
+        }
+      },
+      "dark": null
+    },
+    {
+      "slug": "vellum",
+      "name": "Vellum",
+      "family": "warm",
+      "origin": "Hallmark · Vellum",
+      "feel": "An old printing house: parchment ground, umber ink, a gothic face for heads, a plain grotesque for reading, double rules, one ultramarine pigment.",
+      "bestFor": [
+        "coffee roastery",
+        "apothecary",
+        "bookshop",
+        "letterpress",
+        "heritage bakery",
+        "wine merchant",
+        "guild",
+        "distiller",
+        "printer",
+        "tea merchant"
+      ],
+      "tags": [
+        "warm",
+        "heritage",
+        "printed",
+        "craft",
+        "classic",
+        "old world"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Grenze Gotisch",
+          "fallback": "Georgia, 'Times New Roman', serif",
+          "google": "Grenze+Gotisch:wght@600",
+          "weight": 600,
+          "kind": "blackletter"
+        },
+        "body": {
+          "family": "Hanken Grotesk",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Hanken+Grotesk:wght@400..600",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 600
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.414,
+        "leadingBody": 1.55,
+        "leadingDisplay": 0.95,
+        "trackingDisplay": "-0.01em",
+        "measure": "29.5em"
+      },
+      "shape": {
+        "radius": [
+          2,
+          2,
+          2
+        ],
+        "shadow": "none",
+        "rule": "1px",
+        "container": 1200
+      },
+      "imagery": "The trade in its own light (the drum, the cooling tray, sacks, the counter, hands at the bench), close, warmed, a caption with a fact.",
+      "motion": "still",
+      "signature": [
+        "Gothic heads at h1 and h2 only, the grotesque below",
+        "Double rules where a printer would double one",
+        "One ultramarine band"
+      ],
+      "never": [
+        "Gothic below 30px or in paragraphs",
+        "Deckled edges, coffee rings, burns or vignettes",
+        "Clay, terracotta or oxblood as the pigment",
+        "The founding year alone as the hero"
+      ],
+      "light": {
+        "bg": "oklch(94% 0.024 82)",
+        "bg2": "oklch(90% 0.032 80)",
+        "bg3": "oklch(86% 0.036 78)",
+        "text": "oklch(23% 0.025 55)",
+        "text2": "oklch(31% 0.024 58)",
+        "text3": "oklch(44% 0.024 64)",
+        "line": "oklch(75% 0.035 72)",
+        "line2": "oklch(23% 0.025 55)",
+        "accent": "oklch(43% 0.17 268)",
+        "onAccent": "oklch(95% 0.02 82)",
+        "band": "oklch(43% 0.17 268)",
+        "onBand": "oklch(95% 0.02 82)",
+        "extra": {
+          "accent-deep": "oklch(35% 0.15 268)",
+          "accent-soft": "oklch(89% 0.035 268)"
+        }
+      },
+      "dark": {
+        "bg": "oklch(27% 0.09 20)",
+        "bg2": "oklch(31% 0.09 20)",
+        "bg3": "oklch(35% 0.085 20)",
+        "text": "oklch(94% 0.02 80)",
+        "text2": "oklch(86% 0.025 80)",
+        "text3": "oklch(78% 0.03 75)",
+        "line": "oklch(44% 0.08 20)",
+        "line2": "oklch(64% 0.06 30)",
+        "accent": "oklch(84% 0.11 85)",
+        "onAccent": "oklch(27% 0.09 20)",
+        "band": "oklch(94% 0.02 80)",
+        "onBand": "oklch(27% 0.09 20)",
+        "extra": {
+          "accent-deep": "oklch(76% 0.11 85)",
+          "accent-soft": "oklch(36% 0.07 30)"
+        }
+      }
+    },
+    {
+      "slug": "wayfind",
+      "name": "Wayfind",
+      "family": "technical",
+      "origin": "Hallmark · Wayfind",
+      "feel": "Public signage as a page: cool grey paper, blue-black ink, one sober mono throughout, square 2px borders, ink plates, cobalt for what is live.",
+      "bestFor": [
+        "transit",
+        "rail",
+        "metro",
+        "departures",
+        "timetable",
+        "logistics",
+        "travel booking",
+        "airport",
+        "station",
+        "journey planner"
+      ],
+      "tags": [
+        "technical",
+        "mono",
+        "signage",
+        "cool",
+        "exact",
+        "clear"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Chivo Mono",
+          "fallback": "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+          "google": "Chivo+Mono:wght@400..800",
+          "weight": 800,
+          "kind": "mono"
+        },
+        "body": {
+          "family": "Chivo Mono",
+          "fallback": "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+          "google": "",
+          "weight": 400,
+          "kind": "mono",
+          "strong": 500
+        }
+      },
+      "scale": {
+        "base": 16,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.55,
+        "leadingDisplay": 1,
+        "trackingDisplay": "-0.03em",
+        "measure": "39.5em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "0 24px 40px -24px oklch(8% 0.01 260 / 0.6)",
+        "rule": "2px",
+        "container": 1240
+      },
+      "imagery": "The network at eye level: platforms, tiled walls, a train in, stairs up to daylight; people only from behind and moving, square, inside a 2px ink border.",
+      "motion": "still",
+      "signature": [
+        "Ink plates holding one instruction and its figure, like a platform sign",
+        "Every surface in a 2px ink border",
+        "Cobalt for what is live, amber figures on ink"
+      ],
+      "never": [
+        "A proportional face anywhere",
+        "Amber text on the paper",
+        "Rounded cards or soft shadows",
+        "Drawn trains or platforms"
+      ],
+      "light": {
+        "bg": "oklch(95.5% 0.006 250)",
+        "bg2": "oklch(91% 0.009 250)",
+        "bg3": "oklch(99.5% 0.005 250)",
+        "text": "oklch(16% 0.014 262)",
+        "text2": "oklch(29% 0.014 262)",
+        "text3": "oklch(45% 0.016 260)",
+        "line": "oklch(80% 0.011 250)",
+        "line2": "oklch(16% 0.014 262)",
+        "accent": "oklch(51% 0.22 264)",
+        "onAccent": "oklch(99.5% 0.003 250)",
+        "band": "oklch(16% 0.014 262)",
+        "onBand": "oklch(99.5% 0.005 250)",
+        "extra": {
+          "amber": "oklch(81% 0.16 82)",
+          "ink-rule": "oklch(34% 0.014 262)"
+        }
+      },
+      "dark": {
+        "bg": "oklch(15% 0.012 262)",
+        "bg2": "oklch(19% 0.013 262)",
+        "bg3": "oklch(23% 0.014 262)",
+        "text": "oklch(96% 0.005 250)",
+        "text2": "oklch(85% 0.008 250)",
+        "text3": "oklch(72% 0.012 255)",
+        "line": "oklch(31% 0.014 262)",
+        "line2": "oklch(62% 0.012 255)",
+        "accent": "oklch(68% 0.18 264)",
+        "onAccent": "oklch(15% 0.012 262)",
+        "band": "oklch(81% 0.16 82)",
+        "onBand": "oklch(15% 0.012 262)",
+        "extra": {
+          "amber": "oklch(81% 0.16 82)",
+          "ink-rule": "oklch(40% 0.014 262)"
+        }
+      }
+    },
+    {
+      "slug": "werkstatt",
+      "name": "Werkstatt",
+      "family": "playful",
+      "origin": "Hallmark · Werkstatt",
+      "feel": "A design school's prospectus: warm putty ground, near-black ink, geometric capitals, square ink rules that box cells, three flat primaries with jobs.",
+      "bestFor": [
+        "design school",
+        "workshop",
+        "course",
+        "academy",
+        "bootcamp",
+        "residency",
+        "admissions",
+        "prospectus",
+        "makerspace",
+        "summer school"
+      ],
+      "tags": [
+        "playful",
+        "bold",
+        "geometric",
+        "school",
+        "graphic",
+        "colourful"
+      ],
+      "fonts": {
+        "display": {
+          "family": "Jost",
+          "fallback": "'Futura', 'Avenir Next', system-ui, sans-serif",
+          "google": "Jost:wght@700",
+          "weight": 700,
+          "kind": "sans"
+        },
+        "body": {
+          "family": "Karla",
+          "fallback": "system-ui, 'Segoe UI', sans-serif",
+          "google": "Karla:wght@400..600",
+          "weight": 400,
+          "kind": "sans",
+          "strong": 600
+        }
+      },
+      "scale": {
+        "base": 17,
+        "ratioPhone": 1.2,
+        "ratioDesktop": 1.333,
+        "leadingBody": 1.5,
+        "leadingDisplay": 1.02,
+        "trackingDisplay": "-0.005em",
+        "measure": "30em"
+      },
+      "shape": {
+        "radius": [
+          0,
+          0,
+          0
+        ],
+        "shadow": "none",
+        "rule": "2px",
+        "container": 1240
+      },
+      "imagery": "The shops at work, documentary and plain, at bench height: a bench and its tools, hands at a plane, a press; black and white so the primaries stay the only colour.",
+      "motion": "still",
+      "signature": [
+        "Facts boxed in ruled cells, dates and numbers set as large as heads",
+        "Each primary codes one category everywhere it appears",
+        "Capitals for every head"
+      ],
+      "never": [
+        "A fourth colour or a tint of a primary",
+        "A primary used as type",
+        "Rounded corners",
+        "The primaries as confetti"
+      ],
+      "light": {
+        "bg": "oklch(84% 0.024 82)",
+        "bg2": "oklch(79.5% 0.028 80)",
+        "bg3": "oklch(89.5% 0.018 84)",
+        "text": "oklch(18% 0.008 60)",
+        "text2": "oklch(27% 0.01 60)",
+        "text3": "oklch(36% 0.014 62)",
+        "line": "oklch(58% 0.022 72)",
+        "line2": "oklch(18% 0.008 60)",
+        "accent": "oklch(18% 0.008 60)",
+        "onAccent": "oklch(84% 0.024 82)",
+        "band": "oklch(41% 0.2 264)",
+        "onBand": "oklch(96% 0.012 82)",
+        "extra": {
+          "blue": "oklch(41% 0.2 264)",
+          "red": "oklch(56% 0.205 33)",
+          "red-deep": "oklch(50% 0.19 31)",
+          "yellow": "oklch(85% 0.165 92)"
+        }
+      },
+      "dark": {
+        "bg": "oklch(17% 0.005 60)",
+        "bg2": "oklch(21% 0.006 60)",
+        "bg3": "oklch(25% 0.007 60)",
+        "text": "oklch(90% 0.015 80)",
+        "text2": "oklch(82% 0.015 80)",
+        "text3": "oklch(72% 0.015 75)",
+        "line": "oklch(38% 0.01 60)",
+        "line2": "oklch(58% 0.012 65)",
+        "accent": "oklch(90% 0.015 80)",
+        "onAccent": "oklch(17% 0.005 60)",
+        "band": "oklch(62% 0.18 264)",
+        "onBand": "oklch(17% 0.005 60)",
+        "extra": {
+          "blue": "oklch(62% 0.18 264)",
+          "red": "oklch(64% 0.2 33)",
+          "red-deep": "oklch(58% 0.19 31)",
+          "yellow": "oklch(87% 0.165 92)"
+        }
+      }
     }
   ]
 }

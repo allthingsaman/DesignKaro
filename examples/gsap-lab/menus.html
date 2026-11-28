@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<!-- dk-allow A10: a local test bench for the recipes, never published or shared, so it has no share picture -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menus · DesignKaro GSAP lab</title>
+  <meta name="description" content="A menu drawer that reverses cleanly when interrupted (easeReverse), with focus moved in, kept in and given back, tested with mouse and keyboard.">
+  <meta name="theme-color" content="#16181c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="stylesheet" href="css/menus.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" defer></script>
+  <script src="js/menus.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+  <!-- dk-allow S2: this header is the menu drawer demo; its links and markup are the same, plus the Menu button and the drawer's wrappers -->
+  <header class="lab-header site-header">
+    <div class="container lab-header__inner">
+      <a class="wordmark" href="index.html">GSAP lab <span>DesignKaro</span></a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu" hidden>
+        <span class="menu-button__label">Menu</span>
+        <svg class="menu-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8 H20 M4 16 H20"/></svg>
+      </button>
+      <nav class="lab-nav site-menu" id="site-menu" aria-label="Recipe pages">
+        <div class="site-menu__scrim" aria-hidden="true"></div>
+        <div class="site-menu__panel">
+          <ul role="list">
+            <li><a href="intro.html">Intros</a></li>
+            <li><a href="text.html">Text</a></li>
+            <li><a href="scroll.html">Scroll</a></li>
+            <li><a href="layout.html">Layout</a></li>
+            <li><a href="svg.html">SVG</a></li>
+            <li><a href="interaction.html">Interaction</a></li>
+            <li><a href="numbers.html">Numbers</a></li>
+            <li><a href="menus.html" aria-current="page">Menus</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="lab-intro">
+      <div class="container">
+        <h1>A menu that closes as cleanly as it opens.</h1>
+        <p>The links at the top of this page are the demo: press Menu. It opens with <code>expo.out</code>, closes faster with <code>power2.in</code>, and if you change your mind half way it turns back from where it is, without a jump.</p>
+        <p class="file">Recipe: <code>references/gsap/menus.md</code></p>
+      </div>
+    </section>
+
+    <section class="recipe" id="drawer" aria-labelledby="drawer-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="drawer-title">The drawer, and where focus goes</h2>
+          <p>For a site's menu on small screens, or a filter panel. One paused timeline plays forward to open and backward to close; <code>easeReverse</code> gives the way back its own ease, and <code>timeScale(1.5)</code> makes it quicker.</p>
+        </header>
+        <ol class="focus-steps" role="list">
+          <li><h3>Opening</h3><p>The button says it is expanded, the page behind becomes inert, and focus moves to the first link.</p></li>
+          <li><h3>While open</h3><p>Tab stays inside the menu and its button; nothing behind it can be reached or clicked.</p></li>
+          <li><h3>Closing</h3><p>Escape, the button or a click outside closes it, and focus goes back to the Menu button.</p></li>
+        </ol>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion:</strong> the menu opens and closes at once; everything else is the same.</p>
+          <p><strong>No JavaScript:</strong> there is no Menu button; the links sit in the header as on the other pages.</p>
+        </div>
+      </div>
+    </section>
+    <nav class="pager container" aria-label="Recipe pages, in order">
+      <a href="numbers.html">Back: Numbers</a>
+    </nav>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="container lab-footer__inner">
+      <a href="index.html">All recipe pages</a>
+      <span>DesignKaro · GSAP 3.15.1</span>
+    </div>
+  </footer>
+</body>
+</html>

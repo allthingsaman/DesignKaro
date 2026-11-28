@@ -1,0 +1,9 @@
+<%# A post card %>
+<article class="card">
+  <h2><%= link_to post.title, post %></h2>
+  <p><%= post.summary %></p>
+  <% if post.photo.attached? %>
+    <%= image_tag post.photo, alt: post.photo_alt %>
+  <% end %>
+  <a href="<%= post_path(post) %>"><%= t(".read") %></a>
+</article>

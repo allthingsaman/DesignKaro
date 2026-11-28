@@ -163,7 +163,7 @@ describe('dk check command', () => {
     assert.ok(skip.findings.every((f) => f.id[0] !== 'C' && f.id !== 'T1'));
     assert.deepEqual([...parseFilter('t, m4', '--only').set], ['T', 'M4']);
     assert.match(parseFilter('R2', '--only').error, /dk shots/);
-    assert.match(parseFilter('M15', '--only').error, /unknown/);
+    assert.match(parseFilter('M17', '--only').error, /unknown/);
   });
 });
 
@@ -331,6 +331,357 @@ describe('readers', () => {
       'e.js': 'gsap.to(".a", { width: ',
     });
     assert.ok(Array.isArray(r.findings));
+  });
+});
+
+// ---------- checks added from the 2026 tell lists and Hallmark's gates ----------
+
+describe('new checks: colour and surfaces (T9 to T14)', () => {
+  test('T8 message allows deliberate black and white', async () => {
+    const f = await fires('T8', { 'a.css': 'body { background: #000; color: #fff; }' });
+    assert.match(f[0].fix, /can be deliberate/);
+  });
+  test('T9 Tailwind stock colours as brand colours', async () => {
+    await fires('T9', { 'a.css': ':root { --brand: #6366f1; }' });
+    await fires('T9', { 'index.html': page('<a class="bg-emerald-500 text-white" href="/x">Order</a>') });
+  });
+  test('T9 not for mixed colours or state tokens', async () => {
+    await silent('T9', { 'a.css': ':root { --brand: oklch(52% 0.13 262); --success: #10b981; }', 'index.html': page('<p class="text-stone-600">x</p>') });
+  });
+  test('T10 button text against its fill', async () => {
+    const f = await fires('T10', { 'a.css': ':root { --a: #f6d365; }\n.btn { background: var(--a); color: #ffffff; }' });
+    assert.equal(f[0].level, 'FAIL');
+  });
+  test('T10 not for a readable pair, gradients or hover states', async () => {
+    await silent('T10', { 'a.css': '.btn { background: #7a3e1d; color: #fbf8f2; }\n.cta { background: linear-gradient(#fff, #eee); color: #fff; }\n.btn:hover { background: #fff; color: #fff; }' });
+  });
+  test('T11 ghost cards', async () => {
+    await fires('T11', { 'a.css': '.card { border: 1px solid var(--line); box-shadow: 0 20px 60px rgb(0 0 0 / .12); }' });
+    await fires('T11', { 'a.css': '.card { border: 1px solid var(--line); box-shadow: 0 4px 10px rgb(0 0 0 / .1); background: rgb(255 255 255 / .6); }' });
+  });
+  test('T11 not for one edge per surface', async () => {
+    await silent('T11', { 'a.css': '.card { border: 1px solid var(--line); box-shadow: 0 1px 2px rgb(0 0 0 / .08); background: var(--paper); }\n.panel { box-shadow: 0 20px 60px rgb(0 0 0 / .12); }' });
+  });
+  test('T12 hard offset shadows, unless the look is brutal or poster', async () => {
+    await fires('T12', { 'a.css': '.card { box-shadow: 4px 4px 0 var(--ink); }' });
+    await silent('T12', { 'a.css': '.card { box-shadow: 4px 4px 0 var(--ink); }' }, { system: 'look: poster-brutal\n' });
+    await silent('T12', { 'a.css': '.card { box-shadow: 0 4px 12px rgb(0 0 0 / .1); }\n.x { box-shadow: inset 0 0 0 1px var(--line); }' });
+  });
+  test('T13 gradient and rotating conic borders', async () => {
+    await fires('T13', { 'a.css': '.card { border: 2px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, linear-gradient(90deg, var(--a), var(--b)) border-box; }' });
+    await fires('T13', { 'a.css': '.ring { background: conic-gradient(from var(--angle), var(--a), var(--b)); }' });
+    await fires('T13', { 'a.css': '.box { border-image: linear-gradient(var(--a), var(--b)) 1; }' });
+    await silent('T13', { 'a.css': '.card { border: 1px solid var(--line); background: var(--paper); }' });
+  });
+  test('T14 stripes, grids and grain, unless the system declares a texture', async () => {
+    await fires('T14', { 'a.css': '.hero { background-image: repeating-linear-gradient(45deg, var(--a) 0 2px, transparent 2px 12px); }' });
+    await fires('T14', { 'a.css': ".hero { background-image: url(\"data:image/svg+xml,<svg><filter id='n'><feTurbulence baseFrequency='.8'/></filter></svg>\"); }" });
+    await silent('T14', { 'a.css': '.hero { background-image: repeating-linear-gradient(45deg, var(--a) 0 2px, transparent 2px 12px); }' }, { system: 'texture: paper grain\n' });
+    await silent('T14', { 'a.css': '.ticks { height: 14px; background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 1rem); }\n.progress { background: repeating-linear-gradient(45deg, var(--a) 0 4px, transparent 4px 8px); }' });
+  });
+});
+
+describe('new checks: type and chrome (F2, F9 to F18)', () => {
+  test('F2 covers the 2026 faces, mono faces only beyond code', async () => {
+    for (const face of ['Fraunces', 'Newsreader', 'IBM Plex Sans', 'Instrument Sans', 'Cormorant Garamond', 'Syne'])
+      await fires('F2', { 'a.css': `:root { --font-display: "${face}", serif; }` });
+    await silent('F2', { 'a.css': ':root { --font-mono: "IBM Plex Mono", monospace; }\ncode, pre { font-family: "Space Mono", monospace; }' });
+    await fires('F2', { 'a.css': 'body { font-family: "Space Mono", monospace; }' });
+    await silent('F2', { 'a.css': '.route__label { font-family: "IBM Plex Mono", monospace; }' });
+    await silent('F2', { 'a.css': ':root { --font-display: "Young Serif", serif; --font-body: "Source Sans 3", sans-serif; }' });
+  });
+  test('F9 two-tone headline (colour, weight, italic, highlight)', async () => {
+    await fires('F9', { 'index.html': page('<h2>Coffee that <span class="accent">tastes</span> like home</h2>'), 'a.css': '.accent { color: var(--accent); }' });
+    await fires('F9', { 'index.html': page('<h2>Bread for the <em>whole</em> street</h2>') });
+    await fires('F9', { 'index.html': page('<h2>Build <span class="text-indigo-600">faster</span> today</h2>') });
+  });
+  test('F9 not for a heading set one way, or a whole-heading span', async () => {
+    await silent('F9', { 'index.html': page('<h2>Bread for the whole street</h2><h2><span class="x">All of it</span></h2><h2>A <span>plain</span> span here</h2>') });
+  });
+  test('F10 monospace as costume on labels and prices', async () => {
+    await fires('F10', { 'a.css': '.price { font-family: ui-monospace, monospace; }' });
+    await fires('F10', { 'index.html': page('<span class="font-mono">₹520</span>') });
+  });
+  test('F10 not for code, or on a technical site', async () => {
+    await silent('F10', { 'a.css': 'code, .terminal { font-family: ui-monospace, monospace; }' });
+    await silent('F10', { 'a.css': '.price { font-family: ui-monospace, monospace; }', 'index.html': page('<pre><code>npm i logline</code></pre>') });
+    await silent('F10', { 'a.css': '.stat__label { font-family: ui-monospace, monospace; }' }, { system: 'look: terminal\n' });
+    // a look with its own mono face (Sport: race times) uses it for measured figures on purpose
+    await silent('F10', { 'a.css': '.result__time { font-family: ui-monospace, monospace; }' }, { system: 'look: sport\n' });
+    await fires('F10', { 'a.css': '.result__time { font-family: ui-monospace, monospace; }' }, { system: 'look: clay\n' });
+  });
+  test('F11 arrows glued to link and button text', async () => {
+    await fires('F11', { 'index.html': page('<a href="/a">Read the story →</a><a class="btn" href="/b">See the menu ›</a>') });
+    await silent('F11', { 'index.html': page('<a href="/a">Read the story →</a><a href="/b">See the menu</a>') });
+  });
+  test('F12 01 / 02 / 03 markers outside an ordered list', async () => {
+    await fires('F12', { 'index.html': page('<div class="card"><span>01</span><h3>Sourcing</h3></div><div class="card"><span>02</span><h3>Roasting</h3></div>') });
+    await silent('F12', { 'index.html': page('<ol class="steps"><li><span>01</span> Soak</li><li><span>02</span> Grind</li></ol><p>Open 01 to 31 March.</p>') });
+  });
+  test('F13 meta strings joined with middle dots', async () => {
+    await fires('F13', { 'index.html': page('<p>Essay · 12 min · 2026</p><p>Notes · 4 min · 2025</p><p>Review · 8 min · 2024</p>') });
+    await silent('F13', { 'index.html': page('<p>Essay · 12 min · 2026</p><p>Bramble Bakery · Kerr Street</p>') });
+  });
+  test('F14 "WORD — fragment" labels', async () => {
+    await fires('F14', { 'index.html': page('<p>FAST — under a second</p><p>SAFE — encrypted at rest</p>') });
+    await silent('F14', { 'index.html': page('<p>FAST — under a second</p><p>Monday — closed for baking</p>') });
+  });
+  test('F15 running text at weight 600 or more', async () => {
+    await fires('F15', { 'a.css': 'p { font-weight: 600; }' });
+    await silent('F15', { 'a.css': 'p { font-weight: 400; }\nh2 { font-weight: 700; }\n.lead strong { font-weight: 700; }' });
+  });
+  test('F16 capital display heads leaded under 1.0', async () => {
+    await fires('F16', { 'a.css': 'h1 { text-transform: uppercase; line-height: 0.9; }' });
+    await silent('F16', { 'a.css': 'h1 { text-transform: uppercase; line-height: 1.05; }\nh2 { line-height: 0.9; }' });
+  });
+  test('F17 running text leaded tighter than 1.3', async () => {
+    await fires('F17', { 'a.css': 'body { line-height: 1.2; }' });
+    await silent('F17', { 'a.css': 'body { line-height: 1.6; }\nh1 { line-height: 1.05; }' });
+  });
+  test('F18 justified text without hyphens', async () => {
+    await fires('F18', { 'a.css': 'p { text-align: justify; }' });
+    await silent('F18', { 'a.css': 'p { text-align: justify; hyphens: auto; }' });
+  });
+});
+
+describe('new checks: layout and motion (L8 to L10, M15, M16)', () => {
+  test('L8 a one-sided accent bar on a rounded box', async () => {
+    await fires('L8', { 'a.css': '.note { border-left: 4px solid var(--accent); border-radius: 8px; }' });
+    await fires('L8', { 'a.css': '.note { box-shadow: inset 3px 0 0 var(--accent); border-radius: 8px; }' });
+    await silent('L8', { 'a.css': 'blockquote { border-left: 3px solid var(--line); }\n.nav a[aria-current] { border-left: 3px solid; border-radius: 4px; }\n.box { border: 1px solid var(--line); border-radius: 8px; }' });
+  });
+  test('L9 two sticky bars at top: 0', async () => {
+    await fires('L9', { 'a.css': '.site-header { position: sticky; top: 0; }\n.section-head { position: sticky; top: 0; }' });
+    await silent('L9', { 'a.css': '.site-header { position: sticky; top: 0; }\n.section-head { position: sticky; top: var(--header-h); }\nthead th { position: sticky; top: 0; }' });
+  });
+  const split = (img, t) => `<section><div class="grid"><div>${img ? '<img src="a.jpg" alt="A" width="10" height="10">' : `<h2>${t}</h2><p>Text about ${t}.</p>`}</div><div>${img ? `<h2>${t}</h2><p>Text about ${t}.</p>` : '<img src="b.jpg" alt="B" width="10" height="10">'}</div></div></section>`;
+  test('L10 three picture-and-text splits in a row', async () => {
+    await fires('L10', { 'index.html': page(split(true, 'One') + split(false, 'Two') + split(true, 'Three')) });
+    await silent('L10', { 'index.html': page(split(true, 'One') + split(false, 'Two') + '<section><h2>Prices</h2><table><tr><td>Bread</td></tr></table></section>' + split(true, 'Three')) });
+  });
+  test('M15 the same hover everywhere; a photo zooming on hover', async () => {
+    await fires('M15', { 'a.css': '.card:hover { transform: translateY(-4px); }\n.btn:hover { transform: translateY(-4px); }\n.tile:hover { transform: translateY(-4px); }' });
+    const z = await fires('M15', { 'a.css': '.card:hover img { transform: scale(1.05); }' });
+    assert.match(z[0].message, /photo zooms/);
+    await silent('M15', { 'a.css': '.card:hover { transform: translateY(-2px); }\n.btn:hover { background: var(--accent-2); }\na:hover { text-decoration-thickness: 2px; }' });
+  });
+  test('M16 slides that change by themselves', async () => {
+    await fires('M16', { 'a.js': 'let i = 0;\nsetInterval(() => { slides[i].classList.remove("active"); i = (i + 1) % slides.length; slides[i].classList.add("active"); }, 5000);' });
+    await fires('M16', { 'a.js': "import Swiper from 'swiper';\nnew Swiper('.s', { autoplay: { delay: 3000 } });" });
+    await silent('M16', { 'a.js': 'let i = 0;\nconst t = setInterval(() => { i = (i + 1) % slides.length; show(i); }, 5000);\nroot.addEventListener("mouseenter", () => clearInterval(t));' });
+    await silent('M16', { 'a.js': "import Swiper from 'swiper';\nnew Swiper('.s', { autoplay: { delay: 3000, pauseOnMouseEnter: true } });\nsetInterval(saveDraft, 30000);" });
+  });
+});
+
+describe('new checks: access, launch, copy, images, one fact (A4, A10, A11, C1, C2, C8 to C10, I7 to I10, S3)', () => {
+  test('A4 zoom turned off in the viewport', async () => {
+    const f = await fires('A4', { 'index.html': page().replace('initial-scale=1', 'initial-scale=1, maximum-scale=1, user-scalable=no') });
+    assert.match(f[0].message, /turns off zoom/);
+    await silent('A4', { 'index.html': page().replace('initial-scale=1', 'initial-scale=1, maximum-scale=5') });
+  });
+  const launch = (head) => page('<p>' + 'A full page of real words about the bakery, its bread and the street it stands on. '.repeat(3) + '</p>', head);
+  test('A10 the launch layer', async () => {
+    const f = await fires('A10', { 'index.html': launch('') });
+    assert.match(f[0].message, /meta description, og:image, a favicon link/);
+    assert.equal(f[0].level, 'WARN');
+    await fires('A10', { 'index.html': launch('<meta name="description" content="Bread on Kerr Street."><meta property="og:image" content="/og.jpg"><link rel="icon" href="/i.svg">') });
+    const dup = '<meta name="description" content="Bread on Kerr Street."><meta property="og:image" content="/og.jpg"><meta property="og:image:alt" content="The counter"><link rel="icon" href="/i.svg">';
+    const d = await fires('A10', { 'index.html': launch(dup), 'about.html': launch(dup) }, { system: 'motion: quiet' });
+    assert.match(d[0].message, /same meta description/);
+  });
+  test('A10 not for a complete head, an app shell, or a dk-allow (it is not Floor)', async () => {
+    await silent('A10', { 'index.html': launch('<meta name="description" content="Bread on Kerr Street."><meta property="og:image" content="/og.jpg"><meta property="og:image:alt" content="The counter"><link rel="icon" href="/i.svg">') });
+    await silent('A10', { 'index.html': '<!doctype html><html lang="en"><head><title>App</title><script src="a.js" defer></script></head><body><main><p>Loading…</p></main></body></html>' });
+    const r = await check({ 'index.html': launch('<!-- dk-allow-file A10: a private preview, never shared -->') });
+    assert.ok(r.findings.find((x) => x.id === 'A10').allowed);
+  });
+  test('A11 a focus ring that fades in', async () => {
+    await fires('A11', { 'a.css': 'a { transition: color .2s, outline-offset .2s; }' });
+    await silent('A11', { 'a.css': 'a { transition: color .2s; }\n:focus-visible { outline: 2px solid; }' });
+  });
+  test('C1 the 2026 words', async () => {
+    await fires('C1', { 'index.html': page('<p>We delve into a rich tapestry of bespoke, robust and powerful flavours.</p>') });
+    await silent('C1', { 'index.html': page('<p>The Old Testament, a robin and a kingdom.</p>') });
+  });
+  test('C2 the placeholder cast in testimonials and logo rows', async () => {
+    await fires('C2', { 'index.html': page('<div class="testimonial"><p>"They fixed our roof in a single afternoon and cleaned up."</p><cite>Sarah Johnson</cite></div>') });
+    await fires('C2', { 'index.html': page('<div class="logos"><img src="a.svg" alt="Northwind"><img src="b.svg" alt="Kestrel"><span>Halcyon</span></div>') });
+    await fires('C2', { 'index.html': page('<p>Used by TechCorp every day.</p>') });
+  });
+  test('C2 the cast is fine outside those places, or as the site\'s own name', async () => {
+    await silent('C2', { 'index.html': page('<p>A kestrel hovered over the apex of the roof on halcyon days.</p><p class="note">Our baker Maria Garcia opens at 7.</p>') });
+    await silent('C2', { 'index.html': page('<div class="logos"><span>Zenith</span></div>').replace('<title>A test page</title>', '<title>Zenith Bakery</title>') });
+  });
+  test('C8 second-generation copy tells', async () => {
+    const cases = [
+      '<h2>Fresh bread. Every morning.</h2><h2>Real butter. No shortcuts.</h2>',
+      '<h2>Four projects, four very different problems</h2>',
+      '<p>It isn\'t a bakery, it\'s a habit. We bake rather than buy, and use butter instead of oil.</p>',
+      '<p>No forms, no back-and-forth. No apps, no waiting.</p>',
+      '<p>We are honest about flour and genuinely care.</p>',
+      '<p>We bake twice a day, ensuring every loaf is fresh.</p>',
+      '<p>We proof the dough for two days. The result? A crust that crackles.</p>',
+      '<p>Below, you\'ll find our opening hours.</p>',
+      '<p>Nestled in the heart of the old town.</p>',
+      '<p>Fresh bread may help you start the day.</p>',
+    ];
+    for (const c of cases) await fires('C8', { 'index.html': page(c) });
+  });
+  test('C8 not for plain copy', async () => {
+    await silent('C8', { 'index.html': page('<h2>Bread from 7am, soup by noon</h2><p>We bake sourdough and rye every morning. Questions about an order? Call the shop. The bread is not sliced. Open Tuesday to Saturday.</p><p>Our journey to the market takes ten minutes.</p>') });
+  });
+  test('C9 the fake send', async () => {
+    const f = await fires('C9', { 'a.js': "form.addEventListener('submit', (e) => {\n  e.preventDefault();\n  form.innerHTML = '<p>Thanks! We will be in touch.</p>';\n});" });
+    assert.equal(f[0].level, 'FAIL');
+    await silent('C9', { 'a.js': "form.addEventListener('submit', async (e) => {\n  e.preventDefault();\n  await fetch('/api/order', { method: 'POST', body: new FormData(form) });\n  form.innerHTML = '<p>Thanks, your order is in.</p>';\n});" });
+    await silent('C9', { 'a.js': "form.addEventListener('submit', (e) => { if (!ok()) { e.preventDefault(); err.textContent = 'Please check the phone number'; } });" });
+  });
+  test('C10 a stale copyright year', async () => {
+    const y = new Date().getFullYear();
+    await fires('C10', { 'index.html': page(`<footer><p>© ${y - 1} Bramble Bakery</p></footer>`) });
+    await silent('C10', { 'index.html': page(`<footer><p>© 2019–${y} Bramble Bakery</p><p>Baking since 1987.</p></footer>`) });
+  });
+  test('I7 a drawn browser bar', async () => {
+    await fires('I7', { 'index.html': page('<div class="browser-bar"><span></span><span></span><span></span></div>') });
+    await fires('I7', { 'index.html': page('<div class="window"><div class="bar"><i class="dot red"></i><i class="dot yellow"></i><i class="dot green"></i></div></div>') });
+    await silent('I7', { 'index.html': page('<figure><img src="shot.webp" alt="The dashboard" width="10" height="10"></figure><div class="dots"><button aria-label="1"></button></div>') });
+  });
+  test('I8 autoplay with sound, I9 a background video without a poster', async () => {
+    const f = await fires('I8', { 'index.html': page('<video autoplay loop src="a.mp4"></video>') });
+    assert.equal(f[0].level, 'FAIL');
+    await silent('I8', { 'index.html': page('<video autoplay muted loop playsinline src="a.mp4" poster="a.jpg"></video>') });
+    await fires('I9', { 'index.html': page('<video autoplay muted loop playsinline src="a.mp4"></video>') });
+    await silent('I9', { 'index.html': page('<video controls src="talk.mp4"></video>') });
+  });
+  test('I10 two icon libraries', async () => {
+    await fires('I10', { 'index.html': page('<i class="fa fa-star"></i><i class="bi-heart"></i>', '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">') });
+    await fires('I10', { 'a.jsx': "import { FaStar } from 'react-icons/fa';\nimport { MdHome } from 'react-icons/md';" });
+    await silent('I10', { 'a.jsx': "import { Star, Home } from 'lucide-react';" });
+  });
+  test('S3 one fact, one wording', async () => {
+    await fires('S3', { 'index.html': page('<p>Call +1 (416) 555-0148.</p>'), 'about.html': page('<p>Call 416-555-0199.</p>') }, { system: 'motion: quiet' });
+    await fires('S3', { 'index.html': page('<p>Open Tue–Sat, 7am–3pm.</p><footer><p>Tue–Sat 8am–4pm</p></footer>') });
+    await fires('S3', { 'index.html': page('<table><tr><td>House Blend</td><td>₹420</td></tr></table><select><option>House Blend - ₹450</option></select>') });
+    await fires('S3', { 'index.html': page('<a class="btn" href="/order">Order now</a><a class="btn" href="/order">Get started</a>') });
+  });
+  test('S3 not for one fact said the same way', async () => {
+    await silent('S3', { 'index.html': page('<p>Call +1 (416) 555-0148 or <a href="tel:+14165550148">tap to call</a>.</p><p>Open Tue–Sat, 7am–3pm.</p><footer><p>Tue–Sat 7am–3pm</p></footer><a class="btn" href="/order">Order coffee</a><a class="btn" href="/order">Order coffee →</a><a href="/order">Order</a>') });
+  });
+});
+
+// ---------- server templates and other stacks ----------
+
+describe('templates and stacks', () => {
+  const T = (name) => join(FIX, 'templates', name);
+  const expectOnly = async (name, want) => {
+    const r = await checkFiles([T(name)]);
+    assert.deepEqual(r.errors, []);
+    const got = r.findings.filter((f) => !f.allowed).map((f) => `${f.id} ${f.file.slice(f.file.indexOf('/check/templates/') + 17)}:${f.line}`);
+    assert.deepEqual(got, want, `${name}: ${got.join(' | ')}`);
+    return r;
+  };
+  test('Django: a layout with blocks and a page that extends it', async () => {
+    await expectOnly('django', ['A3 django/templates/menu.html:19']);
+  });
+  test('Rails ERB: layout, page and partial', async () => {
+    await expectOnly('erb', ['M1 erb/app/assets/stylesheets/application.css:14']);
+  });
+  test('Laravel Blade: layout component, @directives, CSS at-rules kept', async () => {
+    await expectOnly('blade', ['T2 blade/resources/css/app.css:15']);
+  });
+  test('Thymeleaf: th:text, th:alt, th:field, [[…]]', async () => {
+    await expectOnly('thymeleaf', ['A3 thymeleaf/src/main/resources/templates/index.html:28']);
+  });
+  test('Razor: @Model, @if blocks, @@media, asp-for labels', async () => {
+    await expectOnly('razor', ['A4 razor/Pages/Shared/_Layout.cshtml:2']);
+  });
+  test('Go templates', async () => {
+    await expectOnly('go', ['C3 go/templates/index.gohtml:26']);
+  });
+  test('Angular: {{ }}, [alt], [attr.aria-label], @if / @for blocks', async () => {
+    await expectOnly('angular', ['A3 angular/src/app/hero/hero.component.html:15']);
+  });
+  test('Shopify Liquid: {% stylesheet %} is read as CSS, {% schema %} ignored', async () => {
+    await expectOnly('liquid', ['M2 liquid/sections/featured.liquid:14']);
+  });
+  test('plain PHP: <?php ?> and <?= ?> blocks', async () => {
+    await expectOnly('php', ['C2 php/index.php:24']);
+  });
+  test('Pug / Slim / Haml are noted, not read; generated folders (.venv) are skipped', async () => {
+    const r = await checkFiles([T('pug')]);
+    assert.deepEqual(r.skipped.map((p) => p.split('/').pop()), ['index.pug']);
+    const { out } = await quietly(() => run([T('pug')]));
+    assert.match(out, /1 Pug \/ Slim \/ Haml file not read/);
+    const d = await checkFiles([T('django')]);
+    assert.ok(!d.findings.some((f) => f.file.includes('.venv')));
+  });
+  test('template expressions show as {…} in messages', async () => {
+    const r = await checkFiles([T('django')]);
+    assert.match(r.findings[0].message, /\{…\}/);
+  });
+
+  const quiet = ['A3', 'A6', 'A9', 'A7', 'C1', 'C2', 'C3', 'C4', 'C5', 'C7', 'F8', 'L4'];
+  const noFalseAlarms = async (name, text) => {
+    const r = await check({ [name]: text });
+    const bad = r.findings.filter((f) => quiet.includes(f.id));
+    assert.deepEqual(bad.map((f) => `${f.id} ${f.line} ${f.message}`), [], name);
+  };
+  const body = (o, c) => `<nav>${o}link.title${c}</nav>
+<a href="${o}link.url${c}">${o}link.title${c}</a>
+<a href="${o}a${c}">${o}b${c}</a><a href="${o}c${c}">${o}d${c}</a><a href="${o}e${c}">${o}f${c}</a>
+<img src="${o}photo.url${c}" alt="${o}photo.alt${c}" width="10" height="10">
+<h2>${o}section.title${c}</h2>
+<button type="submit">${o}label${c}</button>
+<p>${o}count${c}+ ${o}noun${c}</p>`;
+  test('template syntax is unknown text, never empty: Jinja, Twig, Nunjucks, Handlebars, Mustache, Go, Liquid', async () => {
+    for (const name of ['a.j2', 'a.jinja', 'a.twig', 'a.njk', 'a.hbs', 'a.mustache', 'a.gohtml', 'a.tmpl', 'a.liquid', 'a.html'])
+      await noFalseAlarms(name, `{# c #}{% if x %}\n${body('{{ ', ' }}')}\n{% endif %}`);
+    await noFalseAlarms('b.hbs', `{{!-- c --}}{{#each items}}${body('{{{', '}}}')}{{/each}}`);
+  });
+  test('template syntax is unknown text: ERB, EJS, EEx, JSP, PHP, HEEx, Smarty, templ', async () => {
+    for (const name of ['a.erb', 'a.html.erb', 'a.ejs', 'a.eex', 'a.leex']) await noFalseAlarms(name, `<%# c %><% if x %>${body('<%= ', ' %>')}<% end %>`);
+    await noFalseAlarms('a.jsp', `<%-- c --%><c:if test="\${x}">${body('${', '}')}</c:if><a href="#"><c:out value="\${t}"/></a>`);
+    await noFalseAlarms('a.php', `<?php $x = 1; ?>${body('<?= ', ' ?>')}`);
+    await noFalseAlarms('a.heex', `<%# c %>${body('{@', '}')}<.link navigate={~p"/x"}>Home</.link><a href="/x"><.icon name="hero-x"/></a>`);
+    await noFalseAlarms('a.tpl', `{* c *}{if $x}${body('{$', '}')}{/if}`);
+    await noFalseAlarms('a.templ', `package views\n\ntempl Card(t string) {\n  ${body('{ ', ' }')}\n  if t != "" {\n    <p>{ t }</p>\n  }\n}\n`);
+  });
+  test('Blade components and Razor tag helpers are unknown content', async () => {
+    await noFalseAlarms('a.blade.php', `{{-- c --}}@foreach($xs as $x)${body('{{ ', ' }}')}@endforeach<a href="/"><x-logo/></a>`);
+    await noFalseAlarms('a.cshtml', `@model M\n@foreach (var x in Model.Xs) {\n${body('@(', ')')}\n}\n<a href="/"><partial name="_Logo" /></a>`);
+  });
+  test('a real problem in a template is still found, on the right line', async () => {
+    const t = '{% extends "base.html" %}\n{% block content %}\n<h1>{{ title }}</h1>\n<img src="{{ img }}">\n{% endblock %}\n';
+    const f = await fires('A3', { 'page.html': t });
+    assert.equal(f[0].line, 4);
+    await fires('A3', { 'p.html.erb': '<h1><%= t %></h1>\n<%= image_tag x %>\n<img src="<%= y %>">' });
+    await fires('C3', { 'v.blade.php': '<h1>{{ $t }}</h1>\n<button>Go 🚀</button>' });
+  });
+  test('partials never get the full-document checks; a layout with <html> does', async () => {
+    await silent('A4', { 'card.html': '{% for c in cards %}<h1>{{ c }}</h1><h1>x</h1>{% endfor %}' });
+    await silent('A5', { 'card.html': '<h1>{{ a }}</h1><h1>{{ b }}</h1>' });
+    await silent('A5', { 'base.html': '<!doctype html><html lang="{{ l }}"><head><title>{% block t %}{% endblock %}</title></head><body><header><nav><a href="/">Home</a> <a href="/a">About us and our story</a></nav></header>{% block content %}{% endblock %}<footer>Address, phone and the opening hours of the shop on Kerr Street</footer></body></html>' });
+    const f = await fires('A4', { 'base.html.erb': '<!DOCTYPE html>\n<html>\n<head><title><%= t %></title></head><body><main><%= yield %></main></body></html>' });
+    assert.equal(f[0].line, 2);
+  });
+  test('Lit html`…` and css`…`, Angular inline template: `…`', async () => {
+    const lit = "import { LitElement, html, css } from 'lit';\nclass Card extends LitElement {\n  static styles = css`\n    :host { transition: all .2s; }\n  `;\n  render() {\n    return html`<h2>${this.title}</h2>\n      <img src=${this.src}>\n      <a href=${this.href}>${this.label}</a>`;\n  }\n}\n";
+    const r = await check({ 'card.js': lit });
+    assert.equal(of(r, 'A3')[0].line, 8);
+    assert.equal(of(r, 'M1')[0].line, 4);
+    assert.equal(of(r, 'A6').length, 0);
+    const ng = "@Component({\n  selector: 'app-x',\n  template: `\n    <h2>{{ title }}</h2>\n    <button (click)=\"go()\"><svg><path d=\"\"/></svg></button>\n  `,\n})\nexport class X {}\n";
+    const a = await fires('A3', { 'x.component.ts': ng });
+    assert.equal(a[0].line, 5);
+  });
+  test('Less, indented Sass and Stylus', async () => {
+    await fires('T2', { 'a.less': '@dusk: #667eea;\n@plum: #764ba2;\n.col-@{i} { color: @dusk; }\n.hero { background: linear-gradient(@dusk, @plum); }\n' });
+    const s = await fires('M1', { 'a.sass': '$ink: #222\n.card\n  color: $ink\n  &:hover\n    transition: all .2s\n' });
+    assert.equal(s[0].line, 5);
+    await fires('M1', { 'a.styl': '.card\n  transition: all .2s\n' });
+    await fires('M1', { 'b.styl': '.card {\n  transition: all .2s;\n}\n' });
+    await silent('T1', { 'a.less': '@ink: #222;\n.card { color: @ink; }\n' });
+    await fires('M1', { 'C.vue': '<template><div class="card">x</div></template>\n<style lang="sass">\n.card\n  transition: all .2s\n</style>\n' });
   });
 });
 
@@ -514,7 +865,7 @@ describe('F fonts and type', () => {
 
   test('F7 line length', async () => {
     await fires('F7', { 'a.css': 'p { max-width: 90ch; }' });
-    await fires('F7', { 'index.html': page('<p>' + 'This sentence is long enough to need a reading width on any wide screen. '.repeat(5) + '</p>') });
+    await fires('F7', { 'index.html': page('<p>' + 'This sentence is long enough to need a reading width on any wide screen. '.repeat(5) + '</p>'), 'a.css': 'body { margin: 0; }' });
   });
   test('F7 not with a measure', async () => {
     await silent('F7', { 'a.css': 'p { max-width: 65ch; }', 'index.html': page('<p>' + 'This sentence is long enough to need a reading width on any wide screen. '.repeat(5) + '</p>') });
@@ -751,8 +1102,9 @@ describe('L layout', () => {
 
 describe('A access', () => {
   test('A1 no focus-visible style anywhere', async () => {
-    const f = await fires('A1', { 'index.html': page('<a href="/menu">See the menu</a>') });
+    const f = await fires('A1', { 'index.html': page('<a href="/menu">See the menu</a>'), 'a.css': 'body { margin: 0; }' });
     assert.equal(f[0].level, 'FAIL');
+    await silent('A1', { 'partial.html': '<a href="/menu">See the menu</a>' }); // no stylesheet read: unknown
   });
   test('A1 not with a focus-visible style', async () => {
     await silent('A1', { 'index.html': page('<a href="/menu">See the menu</a>'), 'a.css': ':focus-visible { outline: 2px solid var(--accent); }' });

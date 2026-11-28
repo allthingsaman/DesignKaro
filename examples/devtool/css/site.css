@@ -98,7 +98,8 @@ code, kbd, pre { font-family: var(--font-mono); font-size: 0.94em; }
   overflow-wrap: anywhere;
   padding-block: var(--space-xs);
 }
-.prompt { color: var(--accent); font-weight: 500; user-select: none; }
+/* The prompt glyph is quiet: amber is kept for what a person does, blue for what a machine measured. */
+.prompt { color: var(--text-3); font-weight: 500; user-select: none; }
 .cmd__copy {
   grid-area: copy;
   display: none;
@@ -196,7 +197,8 @@ p code, dd code, figcaption code { white-space: nowrap; }
 .commands__grid { display: grid; gap: var(--space-xl); }
 .commands .term { display: flex; flex-direction: column; }
 .commands .term__body { flex: 1; }
-.term__lines--plain .ln { display: block; padding-left: 0; text-indent: 0; color: var(--text); }
+/* The jq sample prints latencies: measured values, so they take the instrument blue. */
+.term__lines--plain .ln { display: block; padding-left: 0; text-indent: 0; color: var(--cool); }
 
 @media (min-width: 60rem) {
   .commands__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -258,7 +260,8 @@ ul.route__hosts {
 }
 .route figcaption { margin-top: var(--space-l); max-width: 36ch; color: var(--text-2); }
 
-.hostlist { margin: 0; font-family: var(--font-mono); border-top: var(--rule) solid var(--line); }
+/* The names are labels, so they are in the text face; flags and config names inside them are <code>. */
+.hostlist { margin: 0; border-top: var(--rule) solid var(--line); }
 .hostlist > div {
   display: grid; grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3xs);
@@ -267,7 +270,8 @@ ul.route__hosts {
 }
 .hostlist dt { color: var(--host); font-weight: 500; }
 .hostlist dd { margin: 0; color: var(--text-2); }
-.hostlist dd code { font-size: 1em; color: var(--text); }
+.hostlist dt code { font-size: 1em; }
+.hostlist dd code { color: var(--text); }
 
 @media (min-width: 40rem) {
   .hostlist > div { grid-template-columns: 11ch minmax(0, 1fr); column-gap: 2ch; }
@@ -292,7 +296,7 @@ ul.route__hosts {
 .plans__team { background: var(--bg-2); }
 .plans__list { display: grid; gap: var(--space-2xs); }
 .plans__list li { padding-left: 1.25em; text-indent: -1.25em; }
-.plans__list li::before { content: "+"; display: inline-block; width: 1.25em; text-indent: 0; color: var(--accent); font-family: var(--font-mono); }
+.plans__list li::before { content: "+"; display: inline-block; width: 1.25em; text-indent: 0; color: var(--text-3); font-family: var(--font-mono); }
 .plans__slot { min-height: 4.5rem; margin-top: var(--space-xs); }
 .plans__list + .plans__slot { margin-top: var(--space-s); }
 .plans__action { padding-top: var(--space-xs); }
@@ -307,7 +311,7 @@ ul.route__hosts {
     border-bottom: var(--rule) solid var(--line);
     vertical-align: top;
   }
-  .plans thead th { padding-block: var(--space-s); font-size: var(--step--1); font-weight: var(--weight-body); color: var(--text-3); }
+  .plans thead th { padding-block: var(--space-s); font-size: var(--step--1); font-weight: 500; color: var(--text-3); }
   .plans tr > :first-child { padding-left: var(--space-m); }
   .plans tbody th { width: 22%; }
   .plans__price { width: 22%; }
@@ -330,14 +334,19 @@ ul.route__hosts {
 .btn:not(.btn--quiet)[data-slot] { background: var(--accent); color: var(--on-accent); border-color: var(--on-accent); }
 .btn--quiet[data-slot] { background: transparent; color: var(--text); }
 
-/* ---------- Install band ---------- */
+/* ---------- Install band: the one section turned to paper (--band, --on-band ink) ----------
+   The commands stay on graphite wells, like code on a printed page. */
 
-.install { padding-block: calc(var(--section) * 0.8); border-top: var(--rule) solid var(--line); }
+.install { padding-block: calc(var(--section) * 0.8); }
 .install__grid { display: grid; gap: var(--space-xl); }
 .install__head { display: grid; gap: var(--space-s); }
-.install__head p { color: var(--text-2); }
+.install__head p { color: var(--on-band); }
 .install__cmds { display: grid; gap: var(--space-xs); }
-.install .cmd { background: var(--bg); }
+.install .cmd { background: var(--bg-2); color: var(--text); border-color: var(--bg-2); }
+/* Amber is too pale on paper: on the band, links thicken on hover and the focus ring is ink. */
+.band a:hover { color: var(--on-band); text-decoration-thickness: 2px; }
+.band :focus-visible { outline-color: var(--on-band); }
+.band .cmd :focus-visible { outline-color: var(--accent); }
 .install__links { display: flex; flex-wrap: wrap; gap: 0 var(--space-xl); margin-top: var(--space-s); }
 
 @media (min-width: 60rem) {

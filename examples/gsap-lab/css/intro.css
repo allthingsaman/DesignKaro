@@ -1,0 +1,22 @@
+/* Page intros: the flash-free hero */
+.hero { padding-block: var(--space-4xl) var(--space-3xl); border-bottom: var(--rule) solid var(--line); }
+.hero__inner { display: grid; gap: var(--space-l) var(--space-3xl); }
+@media (min-width: 60rem) {
+  .hero__inner { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: end; }
+  .hero__title { grid-column: 1; grid-row: 1 / span 2; }
+  .hero__lede, .hero__actions { grid-column: 2; }
+}
+.hero__title {
+  font-size: var(--step-6); max-width: 16ch;
+  text-wrap: wrap;                       /* balance would fight SplitText's lines; the <br>s set them */
+}
+.hero__lede { color: var(--text-2); font-size: var(--step-1); }
+.hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-l); margin-top: var(--space-s); }
+.hero__link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+/* Held back only while the script splits it (the inline script in <head> adds the class). */
+html.motion-wait .hero__title { visibility: hidden; }
+
+.cases { display: grid; gap: var(--space-xl); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.cases__item { display: grid; gap: var(--space-s); align-content: start; padding-top: var(--space-m); border-top: var(--rule) solid var(--line-2); }
+.cases__item p { color: var(--text-2); }
