@@ -11,7 +11,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findBrowser } from '../scripts/lib/browser.mjs';
 import { seams, verdict, findFfmpeg } from '../scripts/lib/seams.mjs';
-import { browserLock } from './helpers/browser-lock.mjs';
+import { browserLock, QUEUE } from './helpers/browser-lock.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DK = join(ROOT, 'scripts', 'dk.mjs');
@@ -37,7 +37,7 @@ test('seam verdicts follow the limits', () => {
   assert.equal(verdict(null), 'check by eye');
 });
 
-test('dk shots: the right checks fire on the messy and layout pages and none on the clean one', { skip, timeout: 300000 }, async () => {
+test('dk shots: the right checks fire on the messy and layout pages and none on the clean one', { skip, timeout: QUEUE }, async () => {
   const out = mkdtempSync(join(tmpdir(), 'dk-shots-test-'));
   const release = await browserLock();
   let res;
@@ -98,7 +98,7 @@ test('dk shots: the right checks fire on the messy and layout pages and none on 
   rmSync(out, { recursive: true, force: true });
 });
 
-test('dk shots: a clean page alone exits 0, --share makes a 1200 × 630 picture and the tags, text output ends with the count', { skip, timeout: 120000 }, async () => {
+test('dk shots: a clean page alone exits 0, --share makes a 1200 × 630 picture and the tags, text output ends with the count', { skip, timeout: QUEUE }, async () => {
   const out = mkdtempSync(join(tmpdir(), 'dk-shots-test-'));
   const release = await browserLock();
   let res;
@@ -117,7 +117,7 @@ test('dk shots: a clean page alone exits 0, --share makes a 1200 × 630 picture 
   rmSync(out, { recursive: true, force: true });
 });
 
-test('dk footage seams: a smooth join is ok and a cut is a jump', { skip, timeout: 120000 }, async () => {
+test('dk footage seams: a smooth join is ok and a cut is a jump', { skip, timeout: QUEUE }, async () => {
   const out = mkdtempSync(join(tmpdir(), 'dk-seams-test-'));
   const logs = [];
   const log = console.log;

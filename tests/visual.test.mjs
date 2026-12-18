@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findBrowser } from '../scripts/lib/browser.mjs';
-import { browserLock } from './helpers/browser-lock.mjs';
+import { browserLock, QUEUE } from './helpers/browser-lock.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DK = join(ROOT, 'scripts', 'dk.mjs');
@@ -29,7 +29,7 @@ function runDk(args) {
   });
 }
 
-test('dk shots: R20, R21 and R22 fire on their fixtures, at the right widths; hit areas, lists and app screens stay quiet', { skip, timeout: 400000 }, async () => {
+test('dk shots: R20, R21 and R22 fire on their fixtures, at the right widths; hit areas, lists and app screens stay quiet', { skip, timeout: QUEUE }, async () => {
   const out = mkdtempSync(join(tmpdir(), 'dk-visual-test-'));
   const release = await browserLock();
   let res;

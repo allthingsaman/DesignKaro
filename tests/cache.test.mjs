@@ -16,7 +16,7 @@ import { findBrowser } from '../scripts/lib/browser.mjs';
 import { targetsFrom } from '../scripts/lib/shots.mjs';
 import { changingAddress, freshness, about, siteOf, addressKey, buildManifest, weakAddresses, changedFiles, assetChecks, loadBefore } from '../scripts/lib/assets.mjs';
 import { redactUrl, makeRedactor, withoutSecrets, secretParamValues, parseCookie, parseHeader, argList } from '../scripts/lib/secrets.mjs';
-import { browserLock } from './helpers/browser-lock.mjs';
+import { browserLock, QUEUE } from './helpers/browser-lock.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DK = join(ROOT, 'scripts', 'dk.mjs');
@@ -226,7 +226,7 @@ test('pages: #routes get their own folders, keys never name a folder, names neve
 
 // ---------------------------------------------------------------- in a browser
 
-test('dk shots: R19 on a fixed ?v=1 address, R18 with --compare after the CSS changes, neither once the address has a hash; --returning names the saved copy', { skip, timeout: 300000 }, async () => {
+test('dk shots: R19 on a fixed ?v=1 address, R18 with --compare after the CSS changes, neither once the address has a hash; --returning names the saved copy', { skip, timeout: QUEUE }, async () => {
   let css = 'h1 { color: #1a1a1a; font: 700 40px/1.2 system-ui; }';
   let hashed = false;
   const log = [];
@@ -293,7 +293,7 @@ test('dk shots: R19 on a fixed ?v=1 address, R18 with --compare after the CSS ch
   }
 });
 
-test('dk shots: a hash-route app behind a cookie and a header; two routes, two folders, no secret in any output', { skip, timeout: 300000 }, async () => {
+test('dk shots: a hash-route app behind a cookie and a header; two routes, two folders, no secret in any output', { skip, timeout: QUEUE }, async () => {
   const COOKIE = 'pk-cookie-6f1d0b2e9a';
   const HEADER = 'hdr-secret-41c8e07b5d';
   const URLKEY = 'url-key-93c7e1a4d5';

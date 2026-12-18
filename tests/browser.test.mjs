@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch, findBrowser } from '../scripts/lib/browser.mjs';
 import { serve, parseRange } from '../scripts/lib/serve.mjs';
-import { browserLock } from './helpers/browser-lock.mjs';
+import { browserLock, QUEUE } from './helpers/browser-lock.mjs';
 
 const site = mkdtempSync(join(tmpdir(), 'dk-browser-test-'));
 const secretDir = mkdtempSync(join(tmpdir(), 'dk-secret-'));
@@ -118,7 +118,7 @@ test('a CHROME_PATH that points nowhere gives a plain error', async () => {
 const noBrowser = (() => { const f = findBrowser(); return !f || f.missing; })();
 const skip = noBrowser ? 'no Chrome, Edge, Chromium or Brave on this computer' : false;
 
-test('browser: pages, scripts, errors, emulation, screenshots and a clean close', { skip, timeout: 120000 }, async (t) => {
+test('browser: pages, scripts, errors, emulation, screenshots and a clean close', { skip, timeout: QUEUE }, async (t) => {
   const release = await browserLock();
   const browser = await launch();
   const { pid, profile } = { pid: browser.pid, profile: browser.profile };

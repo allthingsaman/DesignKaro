@@ -6,9 +6,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const LOCK = join(tmpdir(), 'designkaro-test-browser.lock');
+
+// A test that takes the lock may first wait for every other browser test (about eight minutes of work in
+// all on this laptop), and node:test counts that wait against its timeout: so every such test, and the
+// wait itself, gets this long. A real hang still fails, only later.
+export const QUEUE = 15 * 60 * 1000;
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 
-export async function browserLock({ waitMs = 300000 } = {}) {
+export async function browserLock({ waitMs = QUEUE } = {}) {
   const start = Date.now();
   for (;;) {
     try {
