@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.3.0 (December 2026)
+
+Scroll pages, checked as a visitor scrolls them, and footage that scrubs as smoothly on a phone as on a
+computer.
+
+- **`dk shots` scrolls like a person.** Half a screen at a time, waiting for scroll scenes to settle,
+  so scrubbed counters and pinned stages are in their real state in every picture. Each pinned stage
+  that fills the window gets four pictures down its scroll (`desktop-stage1-1.png` to `-4.png`), and
+  `--stops 30,33,36` adds pictures at chosen points of the page.
+- **Five new browser checks, 27 in all:** a pinned stage that never pins or never moves (R23), a dark
+  page with the browser's light canvas under it (R24), a video that cannot play or will not start by
+  itself (R25), pictures or videos taken from another site (R26), and a page the mouse wheel and Page
+  Down cannot scroll (R27). The empty-area check (R14) now leaves out pinned stages and pictures placed
+  straight in `main`. On the six example sites the findings are the same as in 1.2.0.
+- **Still frames for the footage engine.** `dk footage frames` turns a clip into WebP frames (and a
+  720-wide phone set) with frame-exact cuts and colours matched to the video; the engine draws them on a
+  canvas, so scrubbing never waits on a video seek (smoother on phones, iPhones above all). Frames load
+  coarse to fine; a part with both falls back to its video if the frames fail. `dk footage demo --frames`
+  makes the test page.
+- **Holds and focus points.** `data-hold` stops the footage while a part's text is up, easing in and out,
+  with joins still matching its speed; `data-focus` and `data-focus-phone` keep the subject in view when
+  the screen crops the picture, gliding between parts across a join.
+- **Recipes and guides:** a route drawn by the scroll with a count that keeps pace with the line, a focus
+  line for the horizontal section (both tested in the GSAP lab), a name set edge to edge by measuring it,
+  and the hand-over at the end of a pinned stage.
+
 ## 1.2.0 (November 2026)
 
 From the first real audit of a running web app. DesignKaro's fixes were right, but the owner's browser

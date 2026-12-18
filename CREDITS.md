@@ -13,6 +13,13 @@ you to their authors. Where material was adapted, its licence notice is kept bel
   ignoring height-only resizes on phones, encode settings for fast seeking, checking joins between clips
   on both sides, style-consistent generation of a set of shots. DesignKaro's engine is a new
   implementation.
+- **ai-studio-skill** by Scrolltide (the skill under MIT; its library builds are all rights reserved, and
+  none of them is used here): ideas for scroll pages, taken as ideas only. Checking a page at points down
+  its scroll and at chosen stops, catching a pinned stage that never moves, a dark page's light canvas
+  and a scroll left locked; still frames on a canvas instead of seeking a video, loaded coarse to fine;
+  holds and focus points; handing a pinned stage over with a block of the next section's colour; a focus
+  line for a sideways strip; a counter that reads the same timeline as the line it describes; a name set
+  edge to edge by measuring it. DesignKaro's checks, engine code and recipes are its own.
 - **claudedesignskills** by the Claude Skills Project (MIT): its library guides helped map what not to
   do, and a few engineering details (spring damping ratio, `will-change` timing, ScrollTrigger hygiene,
   Lottie and canvas budgets).
