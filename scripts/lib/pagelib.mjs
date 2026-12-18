@@ -372,6 +372,50 @@ export function pageLib() {
     return n;
   }
 
+  // Pinned stages (R23; R14 leaves their sections out): an element with position: sticky (stuck to the
+  // top) at least half a screen tall whose parent lets it stay pinned for at least half a screen of
+  // scrolling, and GSAP's pinned elements (the child of a .pin-spacer). For each: the scroll range it
+  // should hold for (document scrollY) and whether it fills the screen. Headers, navs and dialogs are
+  // left out.
+  function stageCandidates() {
+    const vh = innerHeight; const vw = D.documentElement.clientWidth;
+    const op = opacityChain();
+    const out = [];
+    const fills = (r) => r.width >= vw * 0.9 && r.height >= vh * 0.9;
+    for (const el of D.body ? D.body.querySelectorAll('*') : []) {
+      const s = cs(el);
+      if (s.position !== 'sticky' || s.visibility !== 'visible' || op(el) < 0.1) continue;
+      if (el.closest('header, nav, thead, dialog, [role="toolbar"], [role="banner"], [role="dialog"]')) continue;
+      const top = parseFloat(s.top);
+      if (Number.isNaN(top)) continue; // stuck to the bottom (top: auto): not a stage
+      const now = el.getBoundingClientRect();
+      if (now.height < vh * 0.5 || now.width < 2) continue;
+      let p = el.parentElement;
+      while (p && p !== D.body && cs(p).display === 'contents') p = p.parentElement;
+      if (!p) continue;
+      // Where it sits in the page when it is not stuck: position: relative lays it out the same way.
+      const keep = el.style.getPropertyValue('position'); const prio = el.style.getPropertyPriority('position');
+      el.style.setProperty('position', 'relative', 'important');
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('position', keep, prio);
+      const ps = cs(p); const pr = p.getBoundingClientRect();
+      const travel = pr.bottom - parseFloat(ps.paddingBottom) - parseFloat(ps.borderBottomWidth) - r.bottom;
+      if (travel < vh * 0.5) continue;
+      const start = Math.max(0, r.top + scrollY - top);
+      out.push({ el, parent: p, start, end: start + travel, fills: fills(now), gsap: false });
+    }
+    for (const sp of D.querySelectorAll('.pin-spacer')) {
+      const el = sp.firstElementChild;
+      if (!el) continue;
+      const sr = sp.getBoundingClientRect(); const r = el.getBoundingClientRect();
+      const travel = sr.height - r.height;
+      if (travel < vh * 0.5 || r.height < vh * 0.5) continue;
+      const start = Math.max(0, sr.top + scrollY);
+      out.push({ el, parent: sp, start, end: start + travel, fills: fills(r), gsap: true });
+    }
+    return out;
+  }
+
   return {
     // R1: is the document wider than the window, and which element sticks out furthest?
     overflowX() {
@@ -732,14 +776,18 @@ export function pageLib() {
       const out = [];
       const C = 8;
       setMemo = new Map();
+      const stages = stageCandidates();
       for (const sec of new Set(D.querySelectorAll('main > *, section, article, header'))) {
         const R = sec.getBoundingClientRect();
         if (R.height < 200 || R.width < 200 || repeatedSet(sec)) continue;
+        if (/^(IMG|VIDEO|CANVAS|SVG|PICTURE|IFRAME|OBJECT|EMBED|FIGURE)$/i.test(sec.tagName)) continue; // a picture placed straight in main is content, not a section
         const ss = cs(sec);
         if (ss.visibility !== 'visible' || op(sec) < 0.1 || /url\(/.test(ss.backgroundImage)) continue;
         if (R.right <= 0 || R.left >= vw || clippedAway(sec, R)) continue; // off to the side (a sideways track)
-        // GSAP's pin spacer is scroll distance, not blank design: skip it and anything holding one
+        // GSAP's pin spacer is scroll distance, not blank design: skip it and anything holding one.
+        // The same for a section that pins a stage with position: sticky.
         if (sec.classList.contains('pin-spacer') || sec.querySelector('.pin-spacer')) continue;
+        if (stages.some((st) => sec.contains(st.el))) continue;
         const boxes = [];
         let photo = false; let hiddenText = false;
         const contentful = (el) => [...el.querySelectorAll('*')].some((d) => ownText(d) > 0 || /^(IMG|VIDEO|SVG|CANVAS|PICTURE|IFRAME|INPUT|SELECT|TEXTAREA|BUTTON)$/i.test(d.tagName));
@@ -1170,6 +1218,118 @@ export function pageLib() {
       }
       const ns = [...D.querySelectorAll('noscript')].map((x) => x.textContent.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()).find(Boolean) || '';
       return { chars, scripts: D.scripts.length, noscript: ns.length > 60 ? `${ns.slice(0, 59)}…` : ns };
+    },
+
+    // Is anything on this page driven by the scroll (a scroll library, the footage engine, a pinned
+    // stage, a canvas filling half the screen)? Then screenshots wait longer after each move.
+    scrollScene() {
+      const de = D.documentElement;
+      const fs = globalThis.FootageScroll;
+      const canvas = [...D.querySelectorAll('canvas')].some((c) => { const r = c.getBoundingClientRect(); return r.width * r.height >= innerWidth * innerHeight * 0.5; });
+      return !!(globalThis.ScrollTrigger || globalThis.Lenis || globalThis.lenis || de.classList.contains('lenis')
+        || (fs && fs.instances && fs.instances.length) || canvas || stageCandidates().length);
+    },
+
+    // R23: the pinned stages (stageCandidates), tagged with data-dk-stage so pinState() finds them again.
+    pinnedStages() {
+      return stageCandidates().slice(0, 6).map((c, i) => {
+        c.el.setAttribute('data-dk-stage', String(i));
+        const label = c.parent.getAttribute('aria-label') || c.el.getAttribute('aria-label') || firstHeading(c.el);
+        return {
+          i, where: name(c.gsap ? c.el : c.parent), text: String(label || '').replace(/\s+/g, ' ').trim().slice(0, 36),
+          start: Math.round(c.start), end: Math.round(c.end), screens: Math.round(((c.end - c.start) / innerHeight) * 10) / 10,
+          fills: c.fills, gsap: c.gsap,
+        };
+      });
+    },
+
+    // R23: is stage i stuck in its place now (its top where its CSS `top` puts it)?
+    pinState(i) {
+      const el = D.querySelector(`[data-dk-stage="${i}"]`);
+      if (!el) return null;
+      const want = parseFloat(cs(el).top) || 0;
+      const at = el.getBoundingClientRect().top;
+      return { pinned: Math.abs(at - want) <= 2, at: Math.round(at), want: Math.round(want) };
+    },
+    clearStageTags() { for (const el of D.querySelectorAll('[data-dk-stage]')) el.removeAttribute('data-dk-stage'); return true; },
+
+    // R24: the colour the browser paints before the page draws, and past the ends of the scroll (the
+    // canvas: html's background, else body's, else white, or dark under color-scheme: dark), against
+    // the page's own ground: a filled element covering 90% of the whole document (a wrapper), and what
+    // the first screen shows: at 25 points, the first fill (at least half opaque) found from the
+    // element there upwards. Points over pictures, video, canvas or gradients are left out.
+    groundCheck() {
+      const de = D.documentElement;
+      let fill = null; let from = '';
+      for (const el of [de, D.body].filter(Boolean)) {
+        const c = parseColor(cs(el).backgroundColor);
+        if (c[3] > 0) { fill = c; from = el.tagName.toLowerCase(); break; }
+      }
+      const scheme = cs(de).colorScheme || 'normal';
+      const darkDefault = /\bdark\b/.test(scheme) && (!/\blight\b/.test(scheme) || matchMedia('(prefers-color-scheme: dark)').matches);
+      const base = darkDefault ? [18, 18, 18, 1] : [255, 255, 255, 1];
+      const ground = fill ? over(fill, base) : base;
+      let dark = 0; let light = 0;
+      const carriers = new Map();
+      for (let y = 0.1; y < 1; y += 0.2) {
+        for (let x = 0.1; x < 1; x += 0.2) {
+          const at = D.elementFromPoint(innerWidth * x, innerHeight * y);
+          let c = null; let pic = false; let who = null;
+          for (let a = at; a; a = a.parentElement) {
+            if (/^(IMG|VIDEO|CANVAS|PICTURE|SVG|IFRAME)$/i.test(a.tagName)) { pic = true; break; }
+            const s = cs(a);
+            if (/url\(|gradient/.test(s.backgroundImage)) { pic = true; break; }
+            const bg = parseColor(s.backgroundColor);
+            if (bg[3] >= 0.5) { c = over(bg, ground); who = a; break; }
+          }
+          if (pic) continue;
+          const L = lum(c || ground);
+          if (L < 0.1) {
+            dark++;
+            if (who && who !== de && who !== D.body) carriers.set(who, (carriers.get(who) || 0) + 1);
+          } else if (L > 0.4) light++;
+        }
+      }
+      const top = [...carriers].sort((a, b) => b[1] - a[1])[0];
+      // A wrapper that carries the page's ground: the outermost filled element covering 90% of the document.
+      const docW = Math.max(de.scrollWidth, innerWidth); const docH = Math.max(de.scrollHeight, D.body ? D.body.scrollHeight : 0, innerHeight);
+      let wrapper = null;
+      for (const el of D.body ? D.body.querySelectorAll('*') : []) {
+        const r = el.getBoundingClientRect();
+        if (r.width < docW * 0.9 || r.height < docH * 0.9) continue;
+        const bg = parseColor(cs(el).backgroundColor);
+        if (bg[3] < 0.5) continue;
+        wrapper = { where: name(el), lum: lum(over(bg, ground)), color: hex(over(bg, ground)) };
+        break;
+      }
+      return { ground: hex(ground), from, groundLum: lum(ground), dark, light, carrier: top ? name(top[0]) : null, wrapper };
+    },
+
+    // R25: videos that cannot play, and autoplay videos that browsers will not start.
+    videos() {
+      const why = { 1: 'loading was stopped', 2: 'a network error', 3: 'the file could not be decoded', 4: 'the file or its format is not supported' };
+      const out = [];
+      for (const v of D.querySelectorAll('video')) {
+        const src = v.currentSrc || v.getAttribute('src') || v.querySelector('source[src]')?.getAttribute('src') || '';
+        if (!src) continue; // nothing asked for yet (a script loads it later)
+        const problems = [];
+        if (v.error) problems.push(`cannot play: ${why[v.error.code] || `error ${v.error.code}`}`);
+        else if (v.networkState === 3) problems.push('none of its sources can be played');
+        else if (v.autoplay && v.readyState < 2) problems.push(`set to autoplay but still not ready to play (readyState ${v.readyState})`);
+        if (v.autoplay && !v.muted) problems.push('autoplay without muted: browsers block it');
+        if (v.autoplay && !v.playsInline) problems.push('autoplay without playsinline: iPhones will not play it in the page');
+        if (problems.length) out.push({ where: name(v), src: src.split(/[?#]/)[0].split('/').pop().slice(0, 60), problems });
+      }
+      return out;
+    },
+
+    // R27: what may hold the scroll (the details of the finding).
+    scrollLock() {
+      const de = D.documentElement;
+      return {
+        html: cs(de).overflowY, body: D.body ? cs(D.body).overflowY : '',
+        classes: [...de.classList, ...(D.body ? D.body.classList : [])].filter((k) => /load|lock|open|menu|modal|no-?scroll|stopped|freeze/i.test(k)).slice(0, 4),
+      };
     },
   };
 }

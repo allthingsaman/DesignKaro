@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A picture from another site (test fixture)</title>
+<!-- R26: the picture is loaded from another host (localhost when the page is on 127.0.0.1, and the
+     other way round), set by a script, so the source code alone would not show it. Nothing else. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: #fbfaf7; color: #1c1c1c; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 64px 24px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 16px; }
+  img { display: block; width: 240px; height: 240px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Our counter, this morning</h1>
+  <p>The picture below comes from somewhere else.</p>
+  <img id="pic" alt="A plain test square" width="240" height="240">
+</main>
+<script>
+  const other = location.hostname === 'localhost' ? '127.0.0.1' : 'localhost';
+  document.getElementById('pic').src = location.protocol + '//' + other + ':' + location.port + '/ok.svg';
+</script>
+</body>
+</html>

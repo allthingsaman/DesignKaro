@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SVG · DesignKaro GSAP lab</title>
-  <meta name="description" content="SVG recipes tested in a real browser: a diagram drawn once with DrawSVG, a train following a real route with MotionPath, and one play and pause icon that changes shape with MorphSVG.">
+  <meta name="description" content="SVG recipes tested in a real browser: a diagram drawn once with DrawSVG, a train following a real route with MotionPath, the same route drawn by the scroll with a counter that keeps pace, and one play and pause icon that changes shape with MorphSVG.">
   <meta name="theme-color" content="#16181c">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,7 +46,7 @@
     <section class="lab-intro">
       <div class="container">
         <h1>Lines that explain something, drawn once.</h1>
-        <p>Three recipes, each for one real drawing: a diagram, a route and an icon. Never for decoration.</p>
+        <p>Four recipes, each for one real drawing: a diagram, a route two ways and an icon. Never for decoration.</p>
         <p class="file">Recipes: <code>references/gsap/svg.md</code></p>
       </div>
     </section>
@@ -120,6 +120,39 @@
         <div class="recipe__notes">
           <p><strong>Reduced motion and no JavaScript:</strong> the line and all seven stations are drawn; there is no train and no button.</p>
           <p><strong>Keyboard:</strong> the button runs, pauses and runs the train again with Enter or Space; its words say what it will do.</p>
+        </div>
+      </div>
+    </section>
+    <section class="recipe" id="scroll-route" aria-labelledby="scroll-route-title">
+      <div class="container">
+        <header class="recipe__head">
+          <h2 id="scroll-route-title">A route drawn by the scroll</h2>
+          <p>The same line, drawn as you scroll past it. The line, the train and the count of stations all read one scrubbed timeline, so the count goes up exactly when the line reaches a station, and scrolling back takes all three back together.</p>
+          <p>The count here is of stations; on a real site it can be the kilometres, minutes or years at each stop, moving evenly between them.</p>
+        </header>
+        <figure class="journey route">
+          <div class="journey__frame">
+          <svg class="journey__map route__map" viewBox="-30 0 990 250" role="img" aria-labelledby="scroll-route-caption">
+            <path class="j-line" d="M40 190 H190 L250 130 H470 L530 70 H900"/>
+            <path class="j-line route__drawn" d="M40 190 H190 L250 130 H470 L530 70 H900"/>
+            <g class="j-stations">
+              <g class="j-station"><circle cx="40" cy="190" r="7"/><text x="40" y="226">Churchgate</text></g>
+              <g class="j-station"><circle cx="190" cy="190" r="7"/><text x="190" y="226">Mumbai Central</text></g>
+              <g class="j-station"><circle cx="330" cy="130" r="7"/><text x="330" y="166">Dadar</text></g>
+              <g class="j-station"><circle cx="470" cy="130" r="7"/><text x="470" y="166">Bandra</text></g>
+              <g class="j-station"><circle cx="610" cy="70" r="7"/><text x="610" y="40">Andheri</text></g>
+              <g class="j-station"><circle cx="750" cy="70" r="7"/><text x="750" y="40">Goregaon</text></g>
+              <g class="j-station"><circle cx="900" cy="70" r="7"/><text x="900" y="40">Borivali</text></g>
+            </g>
+            <rect class="j-train" x="-15" y="-7" width="30" height="14" rx="7"/>
+          </svg>
+          </div>
+          <figcaption id="scroll-route-caption">Mumbai's Western line again, the same seven stations from Churchgate to Borivali in their real order. A schematic: the bends and spacing are not to scale.</figcaption>
+          <p class="route__count" aria-hidden="true" hidden><span class="route__n">1</span> of 7 stations</p>
+        </figure>
+        <div class="recipe__notes">
+          <p><strong>Reduced motion and no JavaScript:</strong> the whole line is drawn, with every station; no train and no count.</p>
+          <p><strong>Budget:</strong> the site's one scroll story. It needs no pin: the drawing follows the figure through the window.</p>
         </div>
       </div>
     </section>

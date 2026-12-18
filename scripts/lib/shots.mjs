@@ -1,10 +1,12 @@
 // dk shots <file|folder|url> [--out dir] [--pages a.html,b.html|'#/,#/queue'] [--dark] [--share] [--json]
-//          [--compare <before shots folder>] [--returning] [--cookie name=value]… [--header 'Name: value']…
-// Opens each page in a real browser: desktop 1440 × 900 and phone 390 × 844 (first screen and full
-// page), reduced motion and JavaScript off (full page), plus squint views of the first screens and,
-// with --share, a 1200 × 630 share picture; a 360 × 780 phone is checked without pictures. Saves the
-// pictures and runs checks R1–R22 from docs/checks.md. One browser per run, reused for every page,
-// always closed.
+//          [--stops 30,33,36] [--compare <before shots folder>] [--returning] [--cookie name=value]…
+//          [--header 'Name: value']…
+// Opens each page in a real browser: desktop 1440 × 900 and phone 390 × 844 (first screen, full page
+// and screen-sized pieces, reached by scrolling step by step), reduced motion and JavaScript off (full
+// page), plus squint views of the first screens, four pictures down every pinned stage that fills the
+// screen, with --stops extra pictures at those points of the scroll and, with --share, a 1200 × 630
+// share picture; a 360 × 780 phone is checked without pictures. Saves the pictures and runs checks
+// R1–R27 from docs/checks.md. One browser per run, reused for every page, always closed.
 
 import { existsSync, statSync, readdirSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { resolve, dirname, basename, join, relative, isAbsolute } from 'node:path';
@@ -165,16 +167,17 @@ let SCHEME = null;
 const P = (opts) => (SCHEME ? { ...opts, colorScheme: SCHEME } : opts);
 
 // Screen-sized pieces of a long page (name-1.png, name-2.png…), so each can be read at full size.
-async function pieces(page, shot, prefix, height, notes, max = 16) {
+async function pieces(page, shot, prefix, height, notes, scene, max = 16) {
   const total = await page.evaluate('Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0)');
   const all = Math.ceil(total / height);
   const n = Math.min(max, all);
   if (n < 2) return;
   if (all > max) notes.push(`${prefix}: ${max} of ${all} screen-sized pieces saved; the rest of the page is only in ${prefix}-full.png`);
-  // Scroll-driven sections (GSAP ScrollTrigger scrub and snap) need time to settle after each jump.
-  const settle = (await page.evaluate('typeof window.ScrollTrigger !== "undefined"').catch(() => false)) ? 1100 : 250;
+  // Scroll-driven sections (a scrubbed timeline, smoothing, a pinned scene) get there step by step
+  // and need time to settle after each move.
+  const settle = scene ? SCENE_SETTLE : 250;
   for (let i = 0; i < n; i++) {
-    await page.scrollTo(i * height);
+    await stepTo(page, i * height);
     await sleep(settle);
     await shot(page, `${prefix}-${i + 1}.png`, false);
   }
@@ -291,6 +294,162 @@ Object.assign(TODO, {
   R22: 'give the text room: let it take its own line above the buttons (flex-wrap, or stack the row on phones), shorten it, or size it down; never squeeze a title under about 6 characters wide',
 });
 
+// ---------------------------------------------------------------- scroll pages: R23–R27, --stops
+
+Object.assign(TODO, {
+  R23: 'a stage that never pins: something above it breaks position: sticky, almost always overflow: hidden, auto or scroll on an ancestor (use overflow-x: clip instead); a stage that stays the same picture: check its scene runs (a script error, frames or video that never loaded, a scene that only listens to the mouse wheel), and if it is meant to hold still, make the section shorter: scrolling with nothing changing reads as broken',
+  R24: 'set the page\'s ground on html in the first CSS the page loads (html { background: … }), not only on a wrapper; on a site that is dark all over, add color-scheme: dark too',
+  R25: 'export the video as H.264 MP4 (plus WebM if you like) with ffmpeg or dk footage encode, check its path; an autoplay video needs muted and playsinline (and a poster)',
+  R26: 'save the pictures and video with the site\'s own files (or on its own CDN), so they cannot vanish, change or slow the page; if a host listed is the site\'s own CDN or an embed it chose, say so at hand-over',
+  R27: 'find what holds the scroll and release it: a class like is-loading or menu-open left on html or body (overflow: hidden), a smooth-scroll library that was stopped, or a wheel listener that calls preventDefault',
+});
+
+const SCENE_SETTLE = 1100; // ms after each move on a page the scroll drives (smoothing, scrubbed timelines)
+const SAME = 0.001; // two pictures with under 0.1% of their pixels changed show the same thing
+
+// Scrolls to y half a screen at a time, two frames per step, so whatever the scroll drives (a film, a
+// drawn line, a counter) passes through the positions in between, as on a real visit.
+async function stepTo(page, y) {
+  return page.evaluate(async (to) => {
+    const from = scrollY;
+    const steps = Math.max(1, Math.min(60, Math.ceil(Math.abs(to - from) / (innerHeight * 0.5))));
+    const frame = () => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 60); });
+    for (let i = 1; i <= steps; i++) {
+      window.scrollTo({ top: from + ((to - from) * i) / steps, left: 0, behavior: 'instant' });
+      await frame();
+    }
+    return scrollY;
+  }, y);
+}
+
+// How different each picture is from the one before it: both drawn 320px wide in a blank page, the
+// share of pixels whose colour moved by more than 16 of 255 on any channel (0 = identical).
+async function differences(browser, files) {
+  const bufs = files.map((f) => readFileSync(f));
+  if (bufs.every((b) => b.equals(bufs[0]))) return bufs.slice(1).map(() => 0);
+  const page = await browser.newPage({ width: 400, height: 300 });
+  try {
+    return await page.evaluate(async (list) => {
+      const load = (src) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error('a picture did not load')); i.src = src; });
+      const data = (await Promise.all(list.map(load))).map((img) => {
+        const w = 320; const h = Math.max(1, Math.round((img.naturalHeight * w) / img.naturalWidth));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const x = cv.getContext('2d', { willReadFrequently: true });
+        x.drawImage(img, 0, 0, w, h);
+        return x.getImageData(0, 0, w, h).data;
+      });
+      const out = [];
+      for (let k = 1; k < data.length; k++) {
+        const a = data[k - 1]; const b = data[k];
+        if (a.length !== b.length) { out.push(1); continue; }
+        let n = 0;
+        for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > 16) n++;
+        out.push(n / (a.length / 4));
+      }
+      return out;
+    }, bufs.map((b) => `data:image/png;base64,${b.toString('base64')}`));
+  } finally { await page.close(); }
+}
+
+// R23: every pinned stage (up to three). Halfway through its scroll, is it really pinned? And when it
+// fills the screen: four pictures at 12.5, 37.5, 62.5 and 87.5% of its scroll (saved as
+// <prefix>-stage<n>-<1..4>.png), which must not all show the same thing.
+async function stageChecks(browser, page, shot, outDir, prefix, notes) {
+  let stages;
+  try {
+    await installPageLib(page);
+    stages = (await page.evaluate('__designkaro.pinnedStages()')).slice(0, 3);
+  } catch (e) { notes.push(`${prefix} pinned-stage check (R23): ${e.message}`); return []; }
+  const found = [];
+  for (const [k, st] of stages.entries()) {
+    const len = st.end - st.start;
+    if (!st.gsap) {
+      await stepTo(page, Math.round(st.start + len / 2));
+      await sleep(200);
+      const ps = await page.evaluate((i) => __designkaro.pinState(i), st.i); // eslint-disable-line no-undef
+      if (ps && !ps.pinned) { found.push({ ...st, kind: 'never', at: ps.at, want: ps.want }); continue; }
+    }
+    if (!st.fills) continue;
+    const files = [];
+    for (const [j, f] of [0.125, 0.375, 0.625, 0.875].entries()) {
+      await stepTo(page, Math.round(st.start + len * f));
+      await sleep(SCENE_SETTLE);
+      const file = `${prefix}-stage${k + 1}-${j + 1}.png`;
+      await shot(page, file, false);
+      files.push(join(outDir, file));
+    }
+    const diffs = await differences(browser, files).catch((e) => { notes.push(`${prefix} stage pictures: ${e.message}`); return null; });
+    if (diffs && diffs.every((d) => d < SAME)) found.push({ ...st, kind: 'stuck', files: [`${prefix}-stage${k + 1}-1.png to -4.png`] });
+  }
+  await page.evaluate('__designkaro.clearStageTags()').catch(() => {});
+  await page.scrollTo(0);
+  return found;
+}
+
+// --stops 30,33,36: a picture at each of these points of the scroll (% of how far the page scrolls).
+async function stopShots(page, shot, prefix, stops, scene) {
+  for (const s of stops) {
+    const max = await page.evaluate('Math.max(0, (document.scrollingElement || document.documentElement).scrollHeight - innerHeight)');
+    await stepTo(page, Math.round((max * s) / 100));
+    await sleep(scene ? SCENE_SETTLE : 250);
+    await shot(page, `${prefix}-at-${s}.png`, false);
+  }
+  await page.scrollTo(0);
+}
+
+// R27: can a visitor scroll the page? A real turn of the mouse wheel in the middle of the first
+// screen and then Page Down, on a page taller than the window. If neither moves it, the scroll is
+// held (programmatic scrolling still works under overflow: hidden, so only real input tells).
+async function scrollHeld(page) {
+  const room = await page.evaluate('Math.max(0, (document.scrollingElement || document.documentElement).scrollHeight - innerHeight)');
+  if (room < 100) return null;
+  await page.scrollTo(0);
+  await page.wheel(Math.round(page.viewport.width / 2), Math.round(page.viewport.height / 2), 360);
+  await sleep(700);
+  let y = await page.evaluate('scrollY');
+  if (y < 1) {
+    await page.press('PageDown');
+    await sleep(700);
+    y = await page.evaluate('scrollY');
+  }
+  const lock = y < 1 ? await page.evaluate('__designkaro.scrollLock()') : null;
+  await page.scrollTo(0);
+  await sleep(200);
+  return lock ? { room: Math.round(room), ...lock } : null;
+}
+
+// R26: the site of a host, roughly: its last two labels (three for co.uk, com.au, co.in and the
+// like). An IP address or a single-word host (localhost) is its own site.
+function siteOf(host) {
+  const h = String(host).toLowerCase().replace(/\.$/, '');
+  if (/^[\d.]+$/.test(h) || h.includes(':') || !h.includes('.')) return h;
+  const p = h.split('.');
+  const n = p.length >= 3 && /^[a-z]{2}$/.test(p[p.length - 1]) && /^(co|com|org|net|gov|ac|edu|ne|or|go)$/.test(p[p.length - 2]) ? 3 : 2;
+  return p.slice(-n).join('.');
+}
+// Hosts that serve a site's own files (CDNs, storage, CMS media), embeds a site chooses (video, maps,
+// avatars) and analytics pixels. Image-search thumbnails are never the site's own.
+const OWN_HOSTS = /(^|\.)(cloudinary\.com|imgix\.(net|com)|cloudfront\.net|amazonaws\.com|googleapis\.com|blob\.core\.windows\.net|vercel-storage\.com|supabase\.co|shopify\.com|shopifycdn\.(com|net)|wp\.com|sanity\.io|ctfassets\.net|storyblok\.com|prismic\.io|datocms-assets\.com|b-cdn\.net|r2\.dev|imagedelivery\.net|jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|githubusercontent\.com|ytimg\.com|youtube\.com|youtube-nocookie\.com|vimeocdn\.com|vimeo\.com|gstatic\.com|openstreetmap\.org|mapbox\.com|gravatar\.com|googletagmanager\.com|google-analytics\.com|doubleclick\.net|facebook\.com|bing\.com|linkedin\.com|clarity\.ms|hotjar\.com|stripe\.com|paypalobjects\.com)$/i;
+const NEVER_OWN = /^encrypted-tbn\d*\.gstatic\.com$/i;
+
+function otherSiteMedia(requests, pageUrl) {
+  let site;
+  try { site = siteOf(new URL(pageUrl).hostname); } catch { return []; }
+  const hosts = new Map();
+  for (const r of requests) {
+    if (r.type !== 'Image' && r.type !== 'Media') continue;
+    if (r.status >= 400 || r.status === 0) continue; // broken files are R6 and R10
+    let u;
+    try { u = new URL(r.url); } catch { continue; }
+    if (!/^https?:$/.test(u.protocol) || siteOf(u.hostname) === site) continue;
+    if (OWN_HOSTS.test(u.hostname) && !NEVER_OWN.test(u.hostname)) continue;
+    const h = hosts.get(u.hostname) || { host: u.hostname, n: 0, example: u.pathname.split('/').pop().slice(0, 50) || '/' };
+    h.n++;
+    hosts.set(u.hostname, h);
+  }
+  return [...hosts.values()].sort((a, b) => b.n - a.n);
+}
+
 // "390px ×64, 1440px ×70": each width once, smallest first, with how often it came up.
 function widthsText(list) {
   const n = new Map();
@@ -387,7 +546,7 @@ function visualFindings(add, byWidth) {
 
 // ---------------------------------------------------------------- one page
 
-async function shootPage(browser, target, outDir, { share = false } = {}) {
+async function shootPage(browser, target, outDir, { share = false, stops = [] } = {}) {
   const findings = [];
   const shots = [];
   const notes = [];
@@ -401,6 +560,8 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
   const squints = [];
   let shareInfo = null;
   let sticky = null;
+  let held = null;
+  const stages = {};
   const page = await browser.newPage(P(DESKTOP));
   try {
     try { await page.goto(target.url); } catch (e) {
@@ -418,11 +579,14 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
     // The settled first screen: fold cuts, the headline's length, the squint view and the share picture.
     await installPageLib(page);
     firstScreen.desktop = { cut: await page.evaluate('__designkaro.foldCut()'), h1: await page.evaluate('__designkaro.headlineLines()') };
+    firstScreen.ground = await page.evaluate('__designkaro.groundCheck()').catch(() => null); // R24
     await page.screenshot(join(outDir, 'desktop-1-squint.png'));
     squints.push(join(outDir, 'desktop-1-squint.png'));
     if (share) shareInfo = await sharePicture(page, join(outDir, 'share.png'), target.url, !!target.file);
+    held = await scrollHeld(page).catch((e) => { notes.push(`scroll check (R27): ${e.message}`); return null; });
     await scrollThrough(page);
     await installPageLib(page);
+    const scene = await page.evaluate('__designkaro.scrollScene()').catch(() => false);
     const failedUrls = page.failedRequests.map((r) => r.url);
     desk = {
       overflow: await page.evaluate('__designkaro.overflowX()'),
@@ -437,6 +601,7 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
       fonts: await fontCheck(page),
       empty: await page.evaluate('__designkaro.emptyAreas()'),
       edges: await page.evaluate('__designkaro.textEdges()'),
+      videos: await page.evaluate('__designkaro.videos()').catch(() => []),
     };
     base = {
       url: await page.evaluate('location.href').catch(() => page.url), // after any redirect
@@ -448,7 +613,9 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
     };
     target.assets = await page.assets().catch(() => null); // CSS and JS with hashes and cache headers: R18, R19 (assets.mjs)
     await shot(page, 'desktop-full.png', true);
-    await pieces(page, shot, 'desktop', DESKTOP.height, notes);
+    await pieces(page, shot, 'desktop', DESKTOP.height, notes, scene);
+    if (stops.length) await stopShots(page, shot, 'desktop', stops, scene);
+    stages[1440] = await stageChecks(browser, page, shot, outDir, 'desktop', notes); // R23
     desk.visual = await visualChecks(page, notes, 'desktop'); // R20–R22
     // Last, because it clicks links and moves focus around the page.
     sticky = await stickyCheck(page).catch((e) => { notes.push(`sticky-header check: ${e.message}`); return null; });
@@ -479,6 +646,7 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
     squints.push(join(outDir, 'phone-1-squint.png'));
     await scrollThrough(phonePage);
     await installPageLib(phonePage);
+    const phoneScene = await phonePage.evaluate('__designkaro.scrollScene()').catch(() => false);
     phone = {
       overflow: await phonePage.evaluate('__designkaro.overflowX()'),
       overflowAgain: await confirmOverflow(phonePage),
@@ -486,7 +654,9 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
       textOverflow: await phonePage.evaluate('__designkaro.textOverflow()'),
     };
     await shot(phonePage, 'phone-full.png', true);
-    await pieces(phonePage, shot, 'phone', PHONE.height, notes);
+    await pieces(phonePage, shot, 'phone', PHONE.height, notes, phoneScene);
+    if (stops.length) await stopShots(phonePage, shot, 'phone', stops, phoneScene);
+    stages[390] = await stageChecks(browser, phonePage, shot, outDir, 'phone', notes); // R23
     phone.visual = await visualChecks(phonePage, notes, 'phone'); // R20–R22
   } catch (e) { notes.push(`phone run: ${e.message}`); } finally { await phonePage.close(); }
 
@@ -682,6 +852,61 @@ async function shootPage(browser, target, outDir, { share = false } = {}) {
   // R20 text overlap, R21 sticky stacking, R22 words broken mid-word (at 360px, 390px and 1440px)
   visualFindings(add, { 360: small, 390: phone?.visual, 1440: desk.visual });
 
+  // R23 pinned stages that never pin, or stay the same picture all the way through (1440px and 390px)
+  const stageMap = new Map();
+  for (const w of [1440, 390]) {
+    for (const st of stages[w] || []) {
+      const k = `${st.kind}|${st.where}|${st.text}`;
+      const seen = stageMap.get(k);
+      if (seen) { seen.widths.push(Number(w)); seen.files.push(...(st.files || [])); } else stageMap.set(k, { ...st, files: [...(st.files || [])], widths: [Number(w)] });
+    }
+  }
+  for (const st of stageMap.values()) {
+    const what = `the pinned section ${st.where}${st.text ? ` "${st.text}"` : ''}`;
+    if (st.kind === 'never') {
+      add('WARN', 'R23', `${what} never pins at ${widthsText(st.widths)}: it scrolls away instead of holding for its ${st.screens} screen${st.screens === 1 ? '' : 's'}`,
+        [`halfway through, its top is at ${st.at}px instead of ${st.want}px (at ${st.widths[st.widths.length - 1]}px)`]);
+    } else {
+      add('WARN', 'R23', `${what} shows the same picture all the way through its ${st.screens} screen${st.screens === 1 ? '' : 's'} of scrolling at ${widthsText(st.widths)}`,
+        [`four pictures down its scroll are alike: ${st.files.join(', ')}`]);
+    }
+  }
+
+  // R24 a dark page on a light canvas: a light flash on every load and at the ends of the scroll. Either
+  // the page's dark ground is on a wrapper while html or body is light, or html and body have no
+  // colour at all and the first screen is mostly dark.
+  const g = firstScreen.ground;
+  if (g && g.groundLum > 0.5) {
+    const onWrapper = g.wrapper && g.wrapper.lum < 0.1;
+    const unset = !g.from && g.dark >= 17 && g.dark >= 3 * g.light;
+    if (onWrapper || unset) {
+      const why = g.from ? `${g.from} has the background ${g.ground}` : `html and body have no background colour, so it is ${g.ground}`;
+      add('WARN', 'R24', `the page is dark, but the browser paints ${g.ground} before it (${why}): a light flash on every load, and light past the ends of the scroll on phones and trackpads`,
+        [onWrapper ? `the dark ground (${g.wrapper.color}) is on ${g.wrapper.where}` : `the first screen is dark${g.carrier ? `, mostly from ${g.carrier}` : ''}`]);
+    }
+  }
+
+  // R25 videos that cannot play, or autoplay that browsers will not start
+  if (desk.videos?.length) {
+    add('WARN', 'R25', `${desk.videos.length} video${desk.videos.length > 1 ? 's' : ''} that cannot play or will not start by itself`,
+      desk.videos.slice(0, 5).map((v) => `${v.where} (${v.src}): ${v.problems.join('; ')}`));
+  }
+
+  // R26 pictures and video from other sites
+  const foreign = otherSiteMedia(base.requests, base.url);
+  if (foreign.length) {
+    const n = foreign.reduce((t, h) => t + h.n, 0);
+    add('WARN', 'R26', `${n} picture${n > 1 ? 's or videos' : ' or video'} load${n > 1 ? '' : 's'} from other sites (${foreign.length} host${foreign.length > 1 ? 's' : ''})`,
+      foreign.slice(0, 5).map((h) => `${h.host}: ${h.n} file${h.n > 1 ? 's' : ''}, e.g. ${h.example}`));
+  }
+
+  // R27 the scroll is held
+  if (held) {
+    const details = [`html overflow-y: ${held.html}; body overflow-y: ${held.body}`];
+    if (held.classes.length) details.push(`classes on html or body that may hold it: ${held.classes.join(', ')}`);
+    add('WARN', 'R27', `the page is ${held.room}px taller than the window, but neither the mouse wheel nor Page Down scrolls it at 1440px`, details);
+  }
+
   if (base.timedOut) notes.push('the page was still loading after 10 s; the pictures show it as it was then');
   return { findings, shots, notes, transfer: base.transfer, share: shareInfo ? { path: shareInfo.path, tags: shareInfo.tags, existing: shareInfo.existing } : null };
 }
@@ -766,7 +991,8 @@ function print(results, total, browserName) {
 }
 
 const USAGE = `usage: dk shots <file|folder|url> [--out <dir>] [--pages a.html,b.html | '#/,#/queue'] [--dark] [--share] [--json]
-                [--compare <before shots folder>] [--returning] [--cookie name=value]… [--header 'Name: value']…`;
+                [--stops 30,33,36] [--compare <before shots folder>] [--returning] [--cookie name=value]…
+                [--header 'Name: value']…`;
 
 export async function run(argv) {
   const args = parseArgs(argv, ['json', 'dark', 'share', 'returning']);
@@ -787,6 +1013,12 @@ export async function run(argv) {
   const redactor = makeRedactor([...secretParamValues(input), ...secretParamValues(typeof args.pages === 'string' ? args.pages : ''),
     ...cookies.map((k) => k.value), ...Object.values(headers)]);
   const say = (msg) => console.error(c.red('dk shots: ') + redactor.text(msg));
+  let stops = [];
+  if (args.stops != null) {
+    stops = String(args.stops === true ? '' : args.stops).split(',').map((v) => v.trim()).filter(Boolean).map(Number);
+    if (!stops.length || stops.some((v) => !(v >= 0 && v <= 100))) { say('--stops needs points of the scroll from 0 to 100, e.g. --stops 30,33,36'); return 2; }
+    stops = [...new Set(stops)].slice(0, 12);
+  }
   let plan;
   try { plan = targetsFrom(input, args.pages); } catch (e) { say(e.message); return 2; }
   let before = null;
@@ -815,7 +1047,7 @@ export async function run(argv) {
       if (progress) process.stderr.write(c.dim(`  ${t.label}: desktop, 1280 × 800, phone, 360px phone, reduced motion, JavaScript off…\n`));
       const outDir = join(outRoot, SCHEME ? `${t.name}-dark` : t.name);
       try {
-        const r = await shootPage(browser, t, outDir, { share: !!args.share });
+        const r = await shootPage(browser, t, outDir, { share: !!args.share, stops });
         // Returning visitors: assets.json, R19 and, with --compare, R18 (assets.mjs).
         const cache = assetChecks({ target: t, outDir, before, redact: redactor.text, onlyPage: plan.pages.length === 1, shown });
         if (args.returning && t.assets) {

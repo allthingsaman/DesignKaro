@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A stuck scroll stage (test fixture)</title>
+<!-- R23: a section four screens tall pins a full-screen stage that never changes while it is
+     scrolled through (its scene script is missing). Nothing else to find. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: #fbfaf7; color: #1c1c1c; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; }
+  .intro, .after { max-width: 720px; margin: 0 auto; padding: 64px 24px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 16px; }
+  h2 { font-size: 32px; line-height: 1.2; margin: 0 0 12px; }
+  .stage { height: 400svh; }
+  .stage__pin { position: sticky; top: 0; height: 100svh; display: grid; place-content: center; padding: 24px;
+    background: #10161f; color: #eef2f7; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <section class="intro">
+    <h1>The orbit, one screen at a time</h1>
+    <p>Below, a stage is pinned for three screens of scrolling. A scene should play on it as you scroll.</p>
+  </section>
+  <section class="stage" aria-label="The orbit scene">
+    <div class="stage__pin">
+      <h2>Earthrise</h2>
+      <p>The scene that should move here never does.</p>
+    </div>
+  </section>
+  <section class="after">
+    <h2>After the stage</h2>
+    <p>The page carries on below the pinned section, in its own light colours.</p>
+  </section>
+</main>
+</body>
+</html>

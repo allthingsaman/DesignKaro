@@ -63,6 +63,10 @@ tl.to({}, { duration: 0.5 }).addLabel("end");                // hold the last st
   snaps to the end and the one after scrolls on.
 - Animate the steps, never the pinned element. Put the ScrollTrigger on the timeline, never on tweens
   inside it. Give a way past: a "Skip past the chapter" link at its head.
+- **The hand-over at the end:** when the pin lets go, the next section scrolls in under it. Give the
+  pinned section the next section's background, or a block of that colour below its last step, so no
+  hard line or band of a third colour crosses the screen. The `dk shots` stage pictures show the pin's
+  last moments.
 - **React:** the same code in `useGSAP(() => {…}, { scope: chapterRef })`; the class added in the code
   is removed by returning a cleanup function.
 - **Reduced motion / phones / no JavaScript:** a plain list of steps, all shown, nothing pinned.
@@ -163,9 +167,49 @@ track.addEventListener("focusin", (e) => {
 - **Reduced motion / phones / no JavaScript:** the steps stack as a grid; the skip link still skips.
 - **Access:** the skip link before the section; the focus handler above, so Tab never lands on a link
   that is out of sight.
+- **Variant: a focus line.** For steps read one at a time (a film strip, a timeline): the step whose
+  centre is nearest a line across the window is at full strength, the others dim with their distance
+  from it, and a counter names the step on the line. It replaces the fade-in above:
+
+  ```js
+  const FOCUS = 0.5;                                    // the line, as a share of the window's width
+  const steps = gsap.utils.toArray(".strip__panel", track), now = strip.querySelector(".strip__now");
+  let mid = [], current = -1;
+  const measure = () => {                               // step centres from the track's left edge, at x = 0
+    const x = gsap.getProperty(track, "x"), left = viewport.getBoundingClientRect().left;
+    mid = steps.map((s) => { const r = s.getBoundingClientRect(); return r.left + r.width / 2 - left - x; });
+  };
+  const focus = () => {
+    const x = gsap.getProperty(track, "x"), w = viewport.clientWidth, line = w * FOCUS;
+    let best = 0;
+    steps.forEach((s, i) => {
+      const d = Math.abs(mid[i] + x - line);
+      s.style.setProperty("--dim", Math.min(1, d / (w * 0.6)).toFixed(3));
+      if (d < Math.abs(mid[best] + x - line)) best = i;
+    });
+    if (best !== current) { current = best; now.textContent = `Step ${best + 1} of ${steps.length}`; }
+  };
+  strip.classList.add("has-focus");
+  measure(); focus();
+  move.eventCallback("onUpdate", focus);                // the track's own tween: no second trigger
+  ScrollTrigger.addEventListener("refresh", () => { measure(); focus(); });   // remove it on revert
+  ```
+  ```css
+  .strip.is-horizontal.has-focus .strip__panel { opacity: calc(1 - 0.3 * var(--dim, 0)); }   /* 0.7 at most: see below */
+  /* half the window less half a step at each end, or the first and last steps never reach the line */
+  .strip.is-horizontal.has-focus .strip__track { padding-inline: calc((100% - min(26rem, 72vw)) / 2); }
+  ```
+  Dim, never blur or shrink, and only as far as the text stays at 4.5:1: measured on the lab's dark
+  colours, half strength gave the body text 3.3:1 and 0.7 gives 5.1:1. Work out the floor for the
+  site's own colours (`dk shots` R3 only sees the page as it loads). The counter is `aria-hidden` (the
+  list is already numbered) and only written when the step changes. Positions are measured on refresh, never
+  on every frame.
 - **Verified in the lab: yes.** Track at x 0 / −928 / −1,856 px at 0 / 50 / 100% of a 1,856 px pin
   (1:1); steps faded in towards the middle and were still hidden at the right edge; no sideways page scroll; the
-  skip link landed on the next heading; Tab to the link in step 3 scrolled it to the middle of the window.
+  skip link landed on the next heading; Tab to the link in step 3 scrolled it to the middle of the window. The
+  focus-line variant (`scroll.html?focus`): steps 1 to 7 came to full strength in turn, the counter
+  naming each, the others at 0.7 to 0.92 by distance; the plain page kept its fade-in and no counter;
+  phones stacked the steps with no counter and no dimming.
 
 ## Batch reveals for a grid
 

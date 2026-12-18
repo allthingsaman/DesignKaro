@@ -114,10 +114,12 @@ img.footage__poster {
   background: var(--footage-bg-2);
 }
 
-/* One layer per clip: the poster underneath, the video on top once it has shown a real frame. */
+/* One layer per clip: the poster underneath, the video (or the canvas of still frames) on top once it
+   has shown a real frame. */
 .footage__layer { position: absolute; inset: 0; }
 .footage__layer > img,
-.footage__layer > video {
+.footage__layer > video,
+.footage__layer > canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -126,8 +128,10 @@ img.footage__poster {
   object-fit: cover;
   object-position: var(--footage-position);
 }
-.footage__layer > video { opacity: 0; }
-.footage__layer.is-ready > video { opacity: 1; }
+.footage__layer > video,
+.footage__layer > canvas { opacity: 0; }
+.footage__layer.is-ready > video,
+.footage__layer.is-ready > canvas { opacity: 1; }
 .footage__layer.is-ready > img { visibility: hidden; }
 
 /* The parts and joins: the engine sets their heights (their scroll lengths). */

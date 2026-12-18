@@ -96,6 +96,7 @@ test('recipes: the book has every group, each with at least one recipe', () => {
   }
   const scroll = list.find((r) => r.file === 'scroll.md').recipes;
   assert.deepEqual(scroll, ['Pinned chapter', 'One-at-a-time viewer', 'Horizontal section', 'Batch reveals for a grid', 'Scrubbed progress line']);
+  assert.ok(list.find((r) => r.file === 'svg.md').recipes.includes('A route drawn by the scroll, with a count that keeps pace'));
   // Every recipe (not the never list) says it was verified in the lab.
   for (const r of list.filter((x) => x.file !== 'never.md')) {
     const text = readFileSync(new URL(`../references/gsap/${r.file}`, import.meta.url), 'utf8');

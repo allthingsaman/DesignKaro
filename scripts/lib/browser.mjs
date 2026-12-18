@@ -13,7 +13,8 @@
 //   await browser.close();                     // always kills the process and removes the temp profile
 //
 // Extras used by the checks: page.send(method, params) for raw CDP calls, page.waitForQuiet(ms, cap),
-// page.click(x, y) and page.press('Tab', { shift }) for real input, screenshot(path, { clip }).
+// page.click(x, y), page.wheel(x, y, deltaY) and page.press('Tab', { shift }) for real input,
+// screenshot(path, { clip }).
 //
 // For sites behind a login or a key, and for the returning-visitor checks:
 //   browser.cookies = [{ name, value }];   // set for the address of every page.goto (path /)
@@ -632,9 +633,14 @@ class Page {
     await this.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
   }
 
-  // A real key press. Only the keys the checks need: Tab, Shift+Tab, Enter, Escape.
+  // A real turn of the mouse wheel at a point in the window (deltaY in CSS pixels, down is positive).
+  async wheel(x, y, deltaY) {
+    await this.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY });
+  }
+
+  // A real key press. Only the keys the checks need: Tab, Shift+Tab, Enter, Escape, Page Down.
   async press(key, { shift = false } = {}) {
-    const codes = { Tab: 9, Enter: 13, Escape: 27 };
+    const codes = { Tab: 9, Enter: 13, Escape: 27, PageDown: 34 };
     const base = { key, code: key, windowsVirtualKeyCode: codes[key], nativeVirtualKeyCode: codes[key], modifiers: shift ? 8 : 0 };
     if (shift) await this.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Shift', code: 'ShiftLeft', windowsVirtualKeyCode: 16, modifiers: 8 });
     await this.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...base, ...(key === 'Enter' ? { text: '\r' } : {}) });

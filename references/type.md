@@ -71,6 +71,53 @@ ratio on phones, a larger one on desktop). Use it, do not invent sizes.
 - **Widows and orphans:** `text-wrap: pretty` on paragraphs; a `&nbsp;` between the last two words of a
   short headline when it breaks badly.
 
+## A name set edge to edge
+
+For a poster look (Slab, Signal, Reel) or a sign-off at the foot of a page: the name in the display face,
+exactly as wide as its box. A `vw` size is a guess (every face and every name is a different width), so
+it overflows on one screen and falls short on the next. Measure it instead:
+
+```html
+<p class="fit"><span>Sunrise Bakery</span></p>
+```
+```css
+.fit { white-space: nowrap; line-height: 0.9; font-size: 9vw; }   /* a guess on the small side, until measured */
+.fit > span { display: inline-block; }
+```
+```js
+// Each .fit line as wide as its box: set it at a probe size, measure, scale, and measure again until it
+// fits (faces with optical sizes change shape with the size, so one pass is not enough). Again when the
+// fonts arrive and when the box changes width.
+function fit(box) {
+  const text = box.firstElementChild, room = box.clientWidth - 1;   // a pixel inside; keep padding off .fit
+  if (room <= 0) return;
+  const max = innerHeight * 0.6;                                    // a short name stops at 60% of the window's height
+  let size = 100;
+  for (let pass = 0; pass < 5; pass++) {
+    text.style.fontSize = size + "px";
+    const w = text.getBoundingClientRect().width;
+    if (w <= room + 1 && (w >= room - 1 || size >= max)) break;
+    size = Math.min(size * room / w, max);
+  }
+}
+const boxes = document.querySelectorAll(".fit");
+const widths = new WeakMap();
+const ro = new ResizeObserver((entries) => entries.forEach((e) => {
+  const w = Math.round(e.contentRect.width);
+  if (widths.get(e.target) !== w) { widths.set(e.target, w); fit(e.target); }   // height changes do not refit
+}));
+boxes.forEach((b) => ro.observe(b));
+document.fonts.ready.then(() => boxes.forEach(fit));
+```
+
+- Letter-spacing in `em`, never `px`, so it scales with the size. The letters' side bearings leave a hair
+  of space at each end; that is right.
+- Only for a short name or a word or two, once per site. It is the brand, not a heading: give the page
+  its real `<h1>` elsewhere, or make this the `<h1>` if it is the name.
+- Without JavaScript the `vw` guess shows, so keep that guess a little small rather than too wide.
+- Checked in Chrome with three faces (one with optical sizes) at 1440 and 390 pixels wide and after a
+  resize: always 1 to 2 pixels inside the box, never past it.
+
 ## Loading fonts
 
 - Google Fonts: `preconnect` to fonts.googleapis.com and fonts.gstatic.com, one stylesheet link with all

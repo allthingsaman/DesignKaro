@@ -54,7 +54,8 @@ Apple's team rendered about 1,600 still frames for that page.
 **What DesignKaro does the same way:**
 - **Your footage plays with the scroll.** You film your product, your kitchen or your venue.
   `dk footage encode` prepares the video, and DesignKaro's own engine plays it forward and back as the
-  visitor scrolls.
+  visitor scrolls. For the smoothest scrubbing on phones, `dk footage frames` turns a part into still
+  frames that the engine draws one by one, and a part can stand still while its text is read.
 - **Pinned chapters, line-by-line text and sideways galleries** come from a book of animation recipes.
   Each recipe has been tested in a real browser.
 
@@ -215,7 +216,7 @@ it. Then it waits for your yes.
   in what order, which hero, menu and footer), so your sites never come out as one template.
 - **22 kinds of site:** what visitors of each kind need, from restaurants to coaching classes to real
   estate.
-- **114 automatic checks:** 92 read the code, 22 run in a real browser. They catch AI defaults, broken
+- **119 automatic checks:** 92 read the code, 27 run in a real browser. They catch AI defaults, broken
   basics, contrast, phones, overlapping text, motion safety and careless copy, and whether people who
   visited before will get your new files.
 - **Guides** for type, colour, dark mode, photos, words, buttons and forms, menus and dialogs, phones,

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A working scroll stage (test fixture)</title>
+<!-- Nothing to find: a dark page (its ground set on html) with a pinned full-screen stage whose
+     heading, distance and line follow the scroll. Also the page for the extra --stops shots. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: #0b0f14; color: #e8edf2; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; }
+  .intro, .after { max-width: 720px; margin: 0 auto; padding: 64px 24px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 16px; }
+  h2 { font-size: 32px; line-height: 1.2; margin: 0 0 12px; }
+  .stage { height: 400svh; }
+  .stage__pin { position: sticky; top: 0; height: 100svh; display: grid; place-content: center; gap: 16px; padding: 24px; text-align: center; }
+  .km { font-size: 56px; font-variant-numeric: tabular-nums; margin: 0; }
+  .line { width: min(640px, 80vw); height: 6px; background: #2a3440; }
+  .line > span { display: block; height: 100%; background: #9cc3e6; transform-origin: left; transform: scaleX(0); }
+</style>
+</head>
+<body>
+<main>
+  <section class="intro">
+    <h1>Four days to the Moon</h1>
+    <p>Scroll through the flight below: the distance and the line follow you.</p>
+  </section>
+  <section class="stage" aria-label="The flight">
+    <div class="stage__pin">
+      <h2 class="leg">Leaving Earth</h2>
+      <p class="km">0 km</p>
+      <div class="line" aria-hidden="true"><span></span></div>
+    </div>
+  </section>
+  <section class="after">
+    <h2>After the flight</h2>
+    <p>The page carries on below the pinned section.</p>
+  </section>
+</main>
+<script>
+  const stage = document.querySelector('.stage');
+  const legs = ['Leaving Earth', 'The coast', 'Lunar orbit', 'Landing'];
+  const leg = stage.querySelector('.leg'), km = stage.querySelector('.km'), bar = stage.querySelector('.line > span');
+  const draw = () => {
+    const r = stage.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+    leg.textContent = legs[Math.min(legs.length - 1, Math.floor(p * legs.length))];
+    km.textContent = Math.round(p * 384400).toLocaleString('en-US') + ' km';
+    bar.style.transform = 'scaleX(' + p + ')';
+  };
+  addEventListener('scroll', draw, { passive: true });
+  draw();
+</script>
+</body>
+</html>

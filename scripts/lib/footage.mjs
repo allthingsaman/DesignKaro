@@ -2,7 +2,9 @@
 //
 //   dk footage encode <video> [--out <dir>] [--phone] [--phone-src <portrait video>] [--crf <n>]
 //                             [--name <base>] [--from <s>] [--to <s>] [--fps <n>]
-//   dk footage demo [--out <dir>]
+//   dk footage frames <video> [--out <dir>] [--phone] [--phone-src <portrait video>] [--name <base>]
+//                             [--from <s>] [--to <s>] [--fps <n>] [--width <px>] [--quality <1-100>]
+//   dk footage demo [--out <dir>] [--frames]
 //   dk footage seams <file|url> ...          (scripts/lib/seams.mjs)
 //
 // ffmpeg and ffprobe run through child_process.spawn without a shell (FFMPEG_PATH / FFPROBE_PATH
@@ -10,8 +12,8 @@
 // few frames, no audio and the index at the front of the file, and never a picture bigger than the
 // source.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, statSync, copyFileSync, writeFileSync, rmSync, mkdtempSync } from 'node:fs';
-import { join, basename, extname, resolve, relative, dirname } from 'node:path';
+import { existsSync, mkdirSync, statSync, copyFileSync, writeFileSync, rmSync, mkdtempSync, readdirSync, renameSync } from 'node:fs';
+import { join, basename, extname, resolve, relative, dirname, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { parseArgs, c, fail, SKILL_DIR } from './util.mjs';
 
@@ -214,6 +216,152 @@ async function encodeCommand(argv) {
   }
 }
 
+/* ---------- Still frames ---------- */
+
+// Budgets for one set of frames: the whole set, the average frame, and the count.
+const FRAME_BUDGET = { desktop: 12 * MB, phone: 6 * MB };
+const FRAME_AVG = { desktop: 40 * 1024, phone: 25 * 1024 };
+const MAX_FRAMES = 600;
+const FRAME_FILE = /^(\d{4,})\.webp$/;
+
+// One set of numbered WebP frames (0001.webp …) from a video, cut and sized like encodeClip.
+// The frames go to the WebP encoder as RGB (decoded with the video's own matrix), and the encoder makes
+// the BT.601 YUV that every WebP decoder assumes. Measured on an even colour: within 2 levels of the
+// video, where a YUV-to-YUV matrix change in the scale filter was 3 off and no change 5 off.
+async function frameSet(input, dir, o) {
+  const src = o.info;
+  const size = fitSize(src.width, src.height, o.box[0], o.box[1]);
+  const outFps = Math.min(o.fps || 24, src.fps);
+  const pre = [], tail = [];
+  const f0 = Math.round((Number(o.from) || 0) * src.fps);
+  if (f0 > 0) pre.push('-ss', ((f0 - 0.5) / src.fps).toFixed(6));
+  if (o.to != null) {
+    const f1 = Math.round(Number(o.to) * src.fps);
+    if (f1 <= f0) throw new Error('--to must come after --from');
+    tail.push('-frames:v', String(Math.round(((f1 - f0) / src.fps) * outFps) + 1));
+  }
+  const matrix = /^(bt470bg|smpte170m)$/.test(src.colorSpace) ? 'bt601' : 'bt709';
+  const vf = [...(outFps < src.fps - 0.01 ? [`fps=${outFps}`] : []),
+    `scale=${size.width}:${size.height}:flags=lanczos:in_color_matrix=${matrix}:in_range=tv`, 'format=bgra'];
+  // Write into a fresh folder beside the set, then move the frames in: a failed run leaves the old set
+  // as it was, and frames past the new end (left by an earlier, longer run) can be told apart.
+  const fresh = join(dirname(dir), `.${basename(dir)}-new`);
+  rmSync(fresh, { recursive: true, force: true });
+  mkdirSync(fresh, { recursive: true });
+  let count = 0, bytes = 0, stale = 0;
+  try {
+    await ffmpeg([...pre, '-i', input, '-map', '0:v:0', '-an', '-sn', '-dn', '-map_metadata', '-1',
+      '-vf', vf.join(','), ...tail, '-c:v', 'libwebp', '-quality', String(o.quality), '-compression_level', '6',
+      '-f', 'image2', '-start_number', '1', join(fresh, '%04d.webp')]);
+    const made = readdirSync(fresh).filter((f) => FRAME_FILE.test(f));
+    while (made.includes(`${String(count + 1).padStart(4, '0')}.webp`)) count++;
+    if (count < 2) throw new Error(`${basename(input)} gave ${count} frame${count === 1 ? '' : 's'}: check --from and --to`);
+    mkdirSync(dir, { recursive: true });
+    for (let i = 1; i <= count; i++) {
+      const f = `${String(i).padStart(4, '0')}.webp`;
+      renameSync(join(fresh, f), join(dir, f));
+      bytes += statSync(join(dir, f)).size;
+    }
+    for (const f of readdirSync(dir)) {
+      const m = FRAME_FILE.exec(f);
+      if (m && Number(m[1]) > count) { rmSync(join(dir, f)); stale++; }
+    }
+  } finally {
+    rmSync(fresh, { recursive: true, force: true });
+  }
+  const name = (i) => join(dir, `${String(i).padStart(4, '0')}.webp`);
+  return { dir, pattern: join(dir, '%04d.webp'), count, fps: +outFps.toFixed(3), width: size.width, height: size.height,
+    bytes, stale, poster: name(1), last: name(count), duration: count / outFps,
+    keptSize: size.width >= src.width - 1 && (src.width < o.box[0] || src.height < o.box[1]) };
+}
+
+// Turn a video into still frames for the footage engine: <out>/<name>/0001.webp … and, with --phone,
+// a 720-wide <out>/<name>-phone/ set (from --phone-src if given). The first frame is the poster.
+export async function frames(input, opt = {}) {
+  if (!existsSync(input)) throw new Error(`no such file: ${input}`);
+  const out = resolve(opt.out || 'media');
+  const name = opt.name || basename(input, extname(input));
+  const src = await probe(input);
+  const width = Number(opt.width ?? 1600), quality = Number(opt.quality ?? 72), fps = Number(opt.fps ?? 24);
+  const result = { name, out, source: src, sets: [], warnings: [] };
+  if (src.hdr) result.warnings.push(`${basename(input)} is HDR: export an SDR version first (in your editor or Photos), or its colours will look flat on the page.`);
+  const jobs = [{ kind: 'desktop', input, info: src, stem: name, quality, box: [width, width] }];
+  if (opt.phone || opt.phoneSrc) {
+    const pin = opt.phoneSrc || input;
+    const info = pin === input ? src : await probe(pin);
+    if (info.width > info.height) {
+      result.warnings.push('the phone frames are landscape, so a phone held upright crops their sides. Frame a portrait version and pass it with --phone-src, or set data-focus-phone on the part.');
+    }
+    jobs.push({ kind: 'phone', input: pin, info, stem: `${name}-phone`, quality: Math.max(1, quality - 2), box: [720, 1280] });
+  }
+  for (const job of jobs) {
+    const dir = join(out, job.stem);
+    if (resolve(dir) === resolve(dirname(job.input))) throw new Error(`${dir} is the source's own folder: pass --out or --name`);
+    const set = { kind: job.kind, ...(await frameSet(job.input, dir, { ...job, fps, from: opt.from, to: opt.to })) };
+    result.sets.push(set);
+    const avg = set.bytes / set.count;
+    if (set.bytes > FRAME_BUDGET[job.kind]) {
+      result.warnings.push(`the ${job.kind} frames come to ${kb(set.bytes)}, over the ${FRAME_BUDGET[job.kind] / MB} MB budget for one part: ` +
+        'shorten the part, lower the frame rate (--fps 20), or use a video clip (dk footage encode) for this one.');
+    } else if (avg > FRAME_AVG[job.kind]) {
+      result.warnings.push(`the ${job.kind} frames average ${kb(avg)} each, over ${kb(FRAME_AVG[job.kind])}: ` +
+        `lower --quality (${job.quality} now) or ${job.kind === 'phone' ? 'shorten the part' : '--width'}.`);
+    }
+    if (set.count > MAX_FRAMES) {
+      result.warnings.push(`the ${job.kind} set has ${set.count} frames: above ${MAX_FRAMES} a phone holds too many pictures at once. Split it into parts, or lower --fps.`);
+    }
+  }
+  const [d, p] = result.sets;
+  if (p && p.count !== d.count) {
+    result.warnings.push(`the phone set has ${p.count} frames and the desktop set ${d.count}: the page needs data-count-phone (printed below), and the two only line up if both sources are the same take.`);
+  }
+  return result;
+}
+
+// The data- attributes for a part or join that uses still frames; url() maps a file to the page's path.
+function frameAttrs(r, url) {
+  const [d, p] = r.sets;
+  const pat = (s) => url(s.pattern);
+  return [`data-frames="${pat(d)}"`, p && `data-frames-phone="${pat(p)}"`, `data-count="${d.count}"`,
+    p && p.count !== d.count && `data-count-phone="${p.count}"`, `data-fps="${d.fps}"`,
+    `data-poster="${url(d.poster)}"`, p && `data-poster-phone="${url(p.poster)}"`].filter(Boolean).join(' ');
+}
+
+function framesReport(r) {
+  const s = r.source;
+  console.log(`${c.bold(r.name)}  ${c.dim(`source ${s.width}×${s.height}, ${+s.fps.toFixed(2)} fps, ${s.duration.toFixed(2)} s`)}`);
+  const rel = (f) => { const x = relative(process.cwd(), f); return x && !x.startsWith('..') ? x : f; };
+  for (const k of r.sets) {
+    console.log(`  ${(rel(k.dir) + '/').padEnd(34)} ${`${k.width}×${k.height}`.padEnd(10)} ${String(k.count).padStart(4)} frames at ${k.fps} fps` +
+      `  ${kb(k.bytes)} (${kb(k.bytes / k.count)} a frame)` + (k.keptSize ? c.dim('  (kept at the source size: never enlarged)') : ''));
+    if (k.stale) console.log(c.dim(`  removed ${k.stale} frame${k.stale === 1 ? '' : 's'} left past the end by an earlier run`));
+  }
+  console.log(c.dim(`  the first frame is the poster; the last one (${basename(r.sets[0].last)}) is where a join starts.`));
+  for (const w of r.warnings) console.log(c.yellow('  WARN ') + w);
+  const url = (f) => `${basename(r.out)}/${relative(r.out, f).split(sep).join('/')}`;
+  console.log(`\n  ${c.dim('attributes for the part or join (paths as the page will load them):')}\n  ${frameAttrs(r, url)}`);
+}
+
+async function framesCommand(argv) {
+  const a = parseArgs(argv, ['phone']);
+  const input = a._[0];
+  if (!input) return fail('which video? dk footage frames <video> [--out media] [--phone] [--fps 24] [--width 1600] [--quality 72]');
+  for (const k of ['fps', 'from', 'to', 'width', 'quality']) {
+    if (a[k] != null && !(Number(a[k]) >= 0)) return fail(`--${k} needs a number`);
+  }
+  if (a.quality != null && !(Number(a.quality) >= 1 && Number(a.quality) <= 100)) return fail('--quality is from 1 to 100');
+  if (a.width != null && Number(a.width) < 320) return fail('--width needs at least 320');
+  if (a.fps != null && !(Number(a.fps) >= 1)) return fail('--fps needs at least 1');
+  try {
+    const r = await frames(resolve(input), { out: a.out, phone: !!a.phone, phoneSrc: a['phone-src'] && resolve(a['phone-src']),
+      name: a.name, from: a.from, to: a.to, fps: a.fps, width: a.width, quality: a.quality });
+    framesReport(r);
+    return 0;
+  } catch (e) {
+    return fail(e.message, 1);
+  }
+}
+
 /* ---------- The demo ---------- */
 
 // Three synthetic "takes", each with a frame counter that moves, so a join can be judged by eye.
@@ -265,20 +413,25 @@ const PARTS = [
     text: 'With reduced motion turned on, or with JavaScript off, no video loads at all. Each part shows its first frame as a still picture, with its text beside it.' },
 ];
 
+// A file in the demo's media folder, as the page loads it.
+const mediaUrl = (r, f) => `media/${relative(r.out, f).split(sep).join('/')}`;
+
 function attrs(r) {
+  if (r.sets) return frameAttrs(r, (f) => mediaUrl(r, f));
   const d = r.clips.find((k) => k.kind === 'desktop'), p = r.clips.find((k) => k.kind === 'phone');
-  const u = (f) => `media/${basename(f)}`;
+  const u = (f) => mediaUrl(r, f);
   return `data-src="${u(d.file)}" data-src-phone="${u(p.file)}" data-poster="${u(d.poster)}" data-poster-phone="${u(p.poster)}" data-duration="${d.duration.toFixed(3)}"`;
 }
 
-function demoPage(parts, joins) {
+// The frames demo holds part 2 still for half a screen while its text is up.
+function demoPage(parts, joins, { frames: useFrames = false } = {}) {
   const blocks = [];
   parts.forEach((r, i) => {
-    const d = r.clips[0], p = r.clips[1], info = PARTS[i];
-    blocks.push(`  <article class="footage__part" ${attrs(r)} data-scroll="1.6">
+    const [d, p] = r.sets || r.clips, info = PARTS[i];
+    blocks.push(`  <article class="footage__part" ${attrs(r)} data-scroll="1.6"${useFrames && i === 1 ? ' data-hold="0.5"' : ''}>
     <picture class="footage__poster">
-      <source media="${PHONE_QUERY}" srcset="media/${basename(p.poster)}" width="${p.width}" height="${p.height}">
-      <img src="media/${basename(d.poster)}" alt="${info.alt}" width="${d.width}" height="${d.height}"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">
+      <source media="${PHONE_QUERY}" srcset="${mediaUrl(r, p.poster)}" width="${p.width}" height="${p.height}">
+      <img src="${mediaUrl(r, d.poster)}" alt="${info.alt}" width="${d.width}" height="${d.height}"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">
     </picture>
     <div class="footage__text">
       <h2>${info.heading}</h2>
@@ -335,7 +488,7 @@ function demoPage(parts, joins) {
 <main>
   <header class="intro wrap">
     <h1>Footage that follows the scroll</h1>
-    <p>A test page for DesignKaro's footage engine. Three short synthetic clips and two joins play as you scroll, each frame marked with its clip and frame number, so every handover can be checked by eye.</p>
+    <p>A test page for DesignKaro's footage engine. Three short synthetic clips and two joins play as you scroll, each frame marked with its clip and frame number, so every handover can be checked by eye.${useFrames ? ' Here every frame is a still picture drawn on a canvas, and the middle part stands still for half a screen while its text is up.' : ''}</p>
   </header>
 
 <section class="footage" data-footage aria-label="Footage demo">
@@ -350,13 +503,13 @@ ${blocks.join('\n')}
       <li>Scroll slowly through each handover: the picture carries on without a jump or a flash.</li>
       <li>Flick fast past a handover: the footage catches up smoothly and never shows the wrong clip.</li>
       <li>Turn on reduced motion in your system settings and reload: still pictures only.</li>
-      <li>Open the page on a phone: the portrait clips load instead of the wide ones.</li>
+      <li>Open the page on a phone: the portrait ${useFrames ? 'frames' : 'clips'} load instead of the wide ones.</li>
       <li>Run <code>dk footage seams</code> on this page for screenshots on both sides of every handover.</li>
     </ul>
   </section>
 </main>
 <footer class="wrap">
-  <p>Made by <code>dk footage demo</code> from ffmpeg test patterns.</p>
+  <p>Made by <code>dk footage demo${useFrames ? ' --frames' : ''}</code> from ffmpeg test patterns.</p>
 </footer>
 <script src="footage-scroll.js" defer></script>
 </body>
@@ -364,8 +517,10 @@ ${blocks.join('\n')}
 `;
 }
 
-export async function demo(outDir) {
-  const out = resolve(outDir || 'footage-demo');
+// With frames, every part and join is a set of still frames (30 a second, so the counter in the
+// picture matches the frame number) instead of a video clip.
+export async function demo(outDir, { frames: useFrames = false } = {}) {
+  const out = resolve(outDir || (useFrames ? 'footage-demo-frames' : 'footage-demo'));
   const media = join(out, 'media');
   mkdirSync(media, { recursive: true });
   const tmp = mkdtempSync(join(tmpdir(), 'dk-footage-'));
@@ -376,25 +531,40 @@ export async function demo(outDir) {
       const wide = join(tmp, `take-${n}.mp4`), tall = join(tmp, `take-${n}-phone.mp4`);
       await makeSource(n, 1280, 720, wide);
       await makeSource(n, 720, 1280, tall);
-      parts.push(await encode(wide, { out: media, name: `part-${n}`, phone: true, phoneSrc: tall }));
+      parts.push(useFrames
+        ? { ...(await frames(wide, { out: media, name: `part-${n}`, phoneSrc: tall, fps: 30 })), takes: { desktop: wide, phone: tall } }
+        : await encode(wide, { out: media, name: `part-${n}`, phone: true, phoneSrc: tall }));
     }
     const joins = [];
     for (let i = 0; i < parts.length - 1; i++) {
       console.log(c.dim(`  join ${i + 1} of 2 ...`));
       const files = {};
       for (const kind of ['desktop', 'phone']) {
-        const a = parts[i].clips.find((k) => k.kind === kind), b = parts[i + 1].clips.find((k) => k.kind === kind);
         const lastPng = join(tmp, 'a.png'), firstPng = join(tmp, 'b.png');
-        await still(a.file, lastPng, 'last', a.duration);
-        await still(b.file, firstPng, 'first');
+        let size;
+        if (useFrames) {
+          // Frames keep every frame of the take, so the take's own last and first frames are the joins' ends.
+          const a = parts[i].takes[kind], b = parts[i + 1].takes[kind];
+          await still(a, lastPng, 'last', (await probe(a)).duration);
+          await still(b, firstPng, 'first');
+          size = parts[i].sets.find((k) => k.kind === kind);
+        } else {
+          const a = parts[i].clips.find((k) => k.kind === kind), b = parts[i + 1].clips.find((k) => k.kind === kind);
+          await still(a.file, lastPng, 'last', a.duration);
+          await still(b.file, firstPng, 'first');
+          size = a;
+        }
         files[kind] = join(tmp, `join-${kind}.mp4`);
-        await makeJoin(lastPng, firstPng, a.width, a.height, files[kind]);
+        await makeJoin(lastPng, firstPng, size.width, size.height, files[kind]);
       }
-      joins.push(await encode(files.desktop, { out: media, name: `join-${i + 1}-${i + 2}`, phone: true, phoneSrc: files.phone }));
+      const name = `join-${i + 1}-${i + 2}`;
+      joins.push(useFrames
+        ? await frames(files.desktop, { out: media, name, phoneSrc: files.phone, fps: 30 })
+        : await encode(files.desktop, { out: media, name, phone: true, phoneSrc: files.phone }));
     }
     copyFileSync(join(SKILL_DIR, 'assets', 'footage-scroll.js'), join(out, 'footage-scroll.js'));
     copyFileSync(join(SKILL_DIR, 'assets', 'footage-scroll.css'), join(out, 'footage-scroll.css'));
-    writeFileSync(join(out, 'index.html'), demoPage(parts, joins));
+    writeFileSync(join(out, 'index.html'), demoPage(parts, joins, { frames: useFrames }));
     return { out, parts, joins };
   } finally {
     rmSync(tmp, { recursive: true, force: true });
@@ -402,10 +572,10 @@ export async function demo(outDir) {
 }
 
 async function demoCommand(argv) {
-  const a = parseArgs(argv);
+  const a = parseArgs(argv, ['frames']);
   try {
-    console.log('Making the footage demo (three clips, two joins, each in a wide and a phone version) ...');
-    const r = await demo(a.out);
+    console.log(`Making the footage demo (three clips, two joins, each in a wide and a phone version${a.frames ? ', as still frames' : ''}) ...`);
+    const r = await demo(a.out, { frames: !!a.frames });
     const page = join(r.out, 'index.html');
     console.log(`\n${c.green('done')}  ${page}`);
     console.log(`  Open it in a browser (double-clicking the file works), or serve the folder, e.g.\n` +
@@ -572,13 +742,19 @@ function usage() {
         --from/--to cut frame-exactly (the --to frame is kept, so the next piece can start on it).
   plan  [--parts 4] [--style "..."] [--phone] [--legs] [--out <file>]
         a fill-in plan for generating footage when the owner has none (.designkaro/footage-plan.md)
-  demo  [--out footage-demo]      three test clips, two joins and a page that uses the engine
+  frames <video> [--out media] [--phone] [--phone-src <portrait video>] [--name <base>]
+                 [--from <s>] [--to <s>] [--fps 24] [--width 1600] [--quality 72]
+        every frame as a WebP picture (<out>/<name>/0001.webp …; with --phone a 720-wide set too),
+        for parts that must scrub smoothly on phones; never enlarged. Prints the data- attributes.
+  demo  [--out footage-demo] [--frames]
+        three test clips, two joins and a page that uses the engine (--frames: as still frames)
   seams <file|url>                screenshots on both sides of every join, with a similarity score`);
 }
 
 export async function run(args) {
   const [sub, ...rest] = args;
   if (sub === 'encode') return encodeCommand(rest);
+  if (sub === 'frames') return framesCommand(rest);
   if (sub === 'plan') return planCommand(rest);
   if (sub === 'demo') return demoCommand(rest);
   if (sub === 'seams') return (await import('./seams.mjs')).seams(rest);

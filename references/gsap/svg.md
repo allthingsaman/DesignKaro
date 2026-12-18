@@ -71,6 +71,59 @@ for (let i = 1; i < stops.length; i++) {
   passed, turned on both 45° bends, stopped on Pause, resumed with Enter, ended exactly at Borivali with
   all seven stations lit, and "Run it again" started over.
 
+## A route drawn by the scroll, with a count that keeps pace
+
+**For** a real route or a process with stops that the visitor follows down the page (a trail, a
+delivery, a line on a map), with a count that means something: kilometres, minutes, years. **Not for**
+a decorative line snaking down the page, or a count with no real values behind it. **Budget:** the
+site's one scroll story; it needs no pin.
+
+```js
+const line = map.querySelector(".route__drawn"), marker = map.querySelector(".marker");
+const stops = gsap.utils.toArray(".stop", map);
+const values = stops.map((s) => +s.dataset.km);                    // the real value at each stop
+const at = /* each stop's place along the line, 0 to 1, read from the drawing as in the recipe above */;
+// The value at any point of the line: exact at every stop, moving evenly between two stops.
+const valueAt = (p) => {
+  let i = 0;
+  while (i < at.length - 2 && p > at[i + 1]) i++;
+  return values[i] + (values[i + 1] - values[i]) * gsap.utils.clamp(0, 1, (p - at[i]) / (at[i + 1] - at[i]));
+};
+let shown = null;
+const show = (p) => {
+  const v = valueAt(p).toFixed(1);
+  if (v === shown) return;                                         // touch the page only when it changes
+  shown = v; count.textContent = v;
+  stops.forEach((s, i) => s.classList.toggle("is-passed", at[i] <= p + 1e-6));
+};
+const path = { path: line, align: line, alignOrigin: [0.5, 0.5], autoRotate: true };
+const tl = gsap.timeline({
+  defaults: { ease: "none", duration: 1 },                          // "none": line, marker and count stay in step
+  scrollTrigger: { trigger: map, start: "top 75%", end: "bottom 35%", scrub: 0.5 },
+  onUpdate: () => show(tl.progress()),
+});
+tl.fromTo(line, { drawSVG: "0%" }, { drawSVG: "100%" }, 0)
+  .fromTo(marker, { motionPath: { ...path, start: 0, end: 0 } }, { motionPath: { ...path, start: 0, end: 1 } }, 0);
+show(0);
+```
+
+- **One timeline, `ease: "none"`, and the count read from its progress.** A count tweened on its own
+  (its own duration, ease or trigger) drifts away from the line: it says 21 km while the line is still
+  short of the stop marked 21. Scrolling back takes the line, the marker and the count back together.
+- The values are real: from the owner or a cited source, and in the caption too. With no real values,
+  count the stops instead (`Math.floor` of the stop numbers: "3 of 7 stations"); never invent
+  distances. On a schematic map the count moves evenly between stops, so say "not to scale".
+- Draw the line twice: a faint copy underneath shows the way ahead, the drawn one covers it.
+- **Phones:** the same sideways frame as the MotionPath recipe; check that the drawing still fits the
+  scroll between `start` and `end` (a taller frame needs a later `end`).
+- **Reduced motion / no JavaScript:** the line drawn in full with every stop; no marker; the count
+  rendered `hidden` (the total is in the caption). **Access:** the count is `aria-hidden` (it changes as
+  you scroll); the caption says the route and its total in words.
+- **Verified in the lab: yes.** Sampled at 34 points down the scroll and back up: the train's centre
+  sat on the drawn end every time (0.00 px apart), and the count and the lit stations changed between
+  the two samples either side of each station (station 2 sits at 16.5% of the line: 1 at 15.5%, 2 at
+  20.5%); the whole line drew, 0 to 100%. Reduced motion: the full line, no train, no count.
+
 ## One icon changing state (MorphSVG)
 
 **For** one icon with two states the visitor switches: play/pause, menu/close, sound on/off. **Not for**

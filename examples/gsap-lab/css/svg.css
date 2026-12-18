@@ -29,6 +29,11 @@
 .journey__icon path { fill: currentColor; }
 .journey__now { color: var(--text-2); font-family: var(--font-mono); }
 .journey__station { color: var(--text); }
+/* The route drawn by the scroll: the faint line is the track ahead, the drawn line covers it. */
+.route__drawn { stroke: var(--accent); }
+.route__count { color: var(--text-2); font-family: var(--font-mono); }
+.route__count[hidden] { display: none; }
+.route__n { color: var(--text); }
 /* Phones get the same map at a readable size; it scrolls sideways inside its own frame. */
 @media (max-width: 40rem) {
   .journey__frame { overflow-x: auto; padding-bottom: var(--space-xs); }

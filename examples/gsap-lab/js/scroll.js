@@ -85,13 +85,46 @@
           pin: true, scrub: 0.5, refreshPriority: 1, invalidateOnRefresh: true,
         },
       });
-      // Each step fades in as it reaches the middle (containerAnimation: positions along the track).
-      gsap.utils.toArray(".strip__panel", track).forEach((panel) => {
-        gsap.fromTo(panel.querySelector(".strip__body"), { opacity: 0 }, {
-          opacity: 1, ease: "none",
-          scrollTrigger: { trigger: panel, containerAnimation: move, start: "left 85%", end: "left 45%", scrub: true },
+      const stripSteps = gsap.utils.toArray(".strip__panel", track);
+      if (new URLSearchParams(location.search).has("focus")) {
+        // Variant (scroll.html?focus): a focus line. The step nearest the line is at full strength, the
+        // others dim with their distance from it, and the counter names the step on the line.
+        const FOCUS = 0.5;                                // the line, as a share of the viewport's width
+        const now = strip.querySelector(".strip__now");
+        let mid = [], current = -1;
+        const measure = () => {                           // step centres from the track's left edge, at x = 0
+          const x = gsap.getProperty(track, "x"), left = viewport.getBoundingClientRect().left;
+          mid = stripSteps.map((s) => { const r = s.getBoundingClientRect(); return r.left + r.width / 2 - left - x; });
+        };
+        const focus = () => {
+          const x = gsap.getProperty(track, "x"), w = viewport.clientWidth, line = w * FOCUS;
+          let best = 0;
+          stripSteps.forEach((s, i) => {
+            const d = Math.abs(mid[i] + x - line);
+            s.style.setProperty("--dim", Math.min(1, d / (w * 0.6)).toFixed(3));
+            if (d < Math.abs(mid[best] + x - line)) best = i;
+          });
+          if (best !== current) { current = best; now.textContent = `Step ${best + 1} of ${stripSteps.length}`; }
+        };
+        const onRefresh = () => { measure(); focus(); };
+        strip.classList.add("has-focus");
+        measure(); focus();
+        move.eventCallback("onUpdate", focus);
+        ScrollTrigger.addEventListener("refresh", onRefresh);
+        cleanup.push(() => {
+          ScrollTrigger.removeEventListener("refresh", onRefresh);
+          strip.classList.remove("has-focus");
+          stripSteps.forEach((s) => s.style.removeProperty("--dim"));
         });
-      });
+      } else {
+        // Each step fades in as it reaches the middle (containerAnimation: positions along the track).
+        stripSteps.forEach((panel) => {
+          gsap.fromTo(panel.querySelector(".strip__body"), { opacity: 0 }, {
+            opacity: 1, ease: "none",
+            scrollTrigger: { trigger: panel, containerAnimation: move, start: "left 85%", end: "left 45%", scrub: true },
+          });
+        });
+      }
       // Keyboard: a link inside a step that is off to the side brings its step into view.
       const onFocus = (e) => {
         const panel = e.target.closest(".strip__panel");

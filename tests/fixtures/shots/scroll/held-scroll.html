@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" class="is-loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A page that cannot scroll (test fixture)</title>
+<!-- R27: a loading class locks the scroll (overflow: hidden on html and body) and nothing ever
+     removes it, so most of this tall page can never be reached. Nothing else to find. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: #fbfaf7; color: #1c1c1c; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; }
+  .is-loading, .is-loading body { overflow: hidden; }
+  main { max-width: 720px; margin: 0 auto; padding: 64px 24px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 16px; }
+  h2 { font-size: 26px; line-height: 1.2; margin: 40px 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Opening hours, prices and the map</h1>
+  <p>Scroll down for everything a visitor needs before they come in.</p>
+  <h2>Opening hours</h2><p>Monday to Saturday, nine in the morning to seven in the evening.</p>
+  <h2>Sundays</h2><p>Closed on Sundays, except the last Sunday of the month, ten to two.</p>
+  <h2>Haircut</h2><p>A haircut is four hundred rupees, washed and dried.</p>
+  <h2>Shave</h2><p>A shave is two hundred rupees, with a hot towel.</p>
+  <h2>Beard trim</h2><p>A beard trim is one hundred and fifty rupees.</p>
+  <h2>Children</h2><p>Children under ten pay half, on weekdays before four.</p>
+  <h2>Where we are</h2><p>Shop 4, Station Road, next to the post office.</p>
+  <h2>Parking</h2><p>Two-wheelers park in front; cars at the station lot.</p>
+  <h2>Booking</h2><p>Walk in, or call the shop to keep a chair for you.</p>
+  <h2>Payment</h2><p>Cash and UPI. No cards for now.</p>
+</main>
+</body>
+</html>

@@ -163,7 +163,7 @@ Then build, unless the user asked to see the plan first. They can redirect at an
 - Motion beyond CSS: [`gsap.md`](references/gsap.md) (cinematic level; tested recipes in `references/gsap/`,
   listed by `dk.mjs gsap recipes`; never write GSAP from memory when a recipe exists),
   [`page-transitions.md`](references/page-transitions.md),
-  [`footage-scroll.md`](references/footage-scroll.md) (scroll-scrubbed video from the user's own footage),
+  [`footage-scroll.md`](references/footage-scroll.md) (scroll-scrubbed video or still frames from the user's own footage),
   [`3d.md`](references/3d.md) (only when the product is 3D).
 
 ### 6. Check, look, fix
@@ -173,11 +173,14 @@ Then build, unless the user asked to see the plan first. They can redirect at an
 2. `node <skill-dir>/scripts/dk.mjs shots <site folder>`: desktop, phone, reduced motion and no-JavaScript
    screenshots plus browser checks (sideways scroll down to 360px, text running into text or buttons,
    sticky parts piling up, words broken mid-word, contrast, hidden content, broken images, console
-   errors, tap targets), saved in `<site>/.designkaro/shots/<page>/`. **Open the screenshots and look at
+   errors, tap targets, pinned stages that never pin or never move, a light flash under a dark page,
+   videos that will not play, pictures taken from other sites, a scroll left locked), saved in
+   `<site>/.designkaro/shots/<page>/`. **Open the screenshots and look at
    them** with a designer's eye: hierarchy, spacing, alignment, crop, rhythm, what feels generic. Long
    pages also come as screen-sized pieces (`desktop-1.png`, `phone-1.png`…): read those, not the tall
-   full-page files. A site with a dark version: run it again with `--dark`. Pinned or scrubbed sections can
-   be caught mid-fade in the pieces: judge those from a settled screenshot. Fix what you see; a browser
+   full-page files. A site with a dark version: run it again with `--dark`. A pinned stage also gets four
+   pictures down its scroll (`desktop-stage1-1.png` to `-4.png`): the scene should move through them. To
+   catch a hold or a panel fully in view, add `--stops 30,33,36` (points of the scroll, in percent). Fix what you see; a browser
    (R) finding that stays cannot carry a `dk-allow`: explain it at hand-over.
 3. For a whole site, ask a fresh helper for a review with [`references/review.md`](references/review.md)
    (it sees only the screenshots and the brief) and act on its verdict.

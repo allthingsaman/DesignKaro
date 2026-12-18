@@ -62,6 +62,39 @@ node <skill-dir>/scripts/dk.mjs footage encode drone.mp4 --out site/media --name
   shorten the part, raise `--crf`, or `--fps 30`. A whole story should stay under about 25 MB.
 - ffmpeg is needed (`dk doctor` checks). `dk footage demo` makes a test page with synthetic clips.
 
+### Still frames instead of a video
+
+A part (or a join) can be a set of still pictures instead of a clip: every frame is a WebP file and
+the engine draws the one the scroll asks for on a canvas. There is no video seek to wait for, so it
+scrubs evenly on phones, where seeking a video is slow and uneven (iPhones above all).
+
+| | Video clip (`encode`) | Still frames (`frames`) |
+|---|---|---|
+| Smoothness | good on computers; uneven on some phones | the same everywhere |
+| Size | small: 8 MB budget for 12 s of 1080p | larger: 12 MB budget, about 10 s at 24 fps |
+| Best for | long parts, slow footage, many parts | short parts, fast moves, a hero part, phones first |
+
+```
+node <skill-dir>/scripts/dk.mjs footage frames drone.mp4 --out site/media --name 01 --from 0 --to 8 --phone --phone-src drone-portrait.mp4
+```
+
+- **Desktop set** `<out>/<name>/0001.webp …`: at most 1600 wide (`--width`), 24 frames a second
+  (`--fps`, never more than the source), WebP `--quality 72`. **Phone set** `<out>/<name>-phone/`
+  (with `--phone`): at most 720 wide. Never enlarged; cuts are frame-exact like `encode`.
+- The colours are converted for WebP (which browsers decode as BT.601), so frames and video clips of
+  the same take match at a handover.
+- The first frame is the poster: point `data-poster` and the `<img>` at `<name>/0001.webp`, so the
+  poster and the first frame are one download.
+- **Budgets:** 12 MB and 40 KB a frame on average for the desktop set, 6 MB and 25 KB for the phone
+  set, at most 600 frames; the tool warns above them. Over budget: shorten the part, `--fps 20`,
+  lower `--quality` or `--width`, or use a clip for this part.
+- A rerun to the same folder replaces the frames and removes any left past the new end.
+- The command prints the attributes: `data-frames`, `data-frames-phone`, `data-count`, `data-fps`,
+  `data-poster`, `data-poster-phone` (and `data-count-phone` if the two sets differ). A part can
+  have both `data-src` and `data-frames`: the frames win, and if they fail to load the video plays. Mixing is fine: frames for the hero part,
+  clips for the rest.
+- `dk footage demo --frames` makes the test page with frames instead of clips.
+
 ## 4. The HTML pattern
 
 The HTML carries everything: the headings, the text and a poster picture per part. With JavaScript off
@@ -117,6 +150,8 @@ or reduced motion on, the section is a calm stack of pictures and text. Copy `fo
 |---|---|---|---|
 | Part length | `data-scroll` on a part | `1.5` | Viewport heights of scroll for the part. Longer = slower footage. |
 | Dwell | `data-linger` on a part or the section | `0.3` | 0 to 1: the footage slows in the middle of the part, where its text sits, and moves a little faster at the edges. Keep it at 0.6 or less. |
+| Hold | `data-hold` on a part or the section | `0` | Viewport heights of scroll where the footage stands still in the middle of the part, while its text is up (it replaces the dwell). Try `0.5`; at most 0.8 of the part. The footage eases into and out of the stop and moves faster at the part's ends, so a join beside a held part is shorter. |
+| Focus point | `data-focus`, `data-focus-phone` on a part | `--footage-position` | The point of the picture kept in view when the screen crops it, as in `object-position` (`"60% 35%"`). A join glides from one part's point to the next. Set it whenever the subject is not in the centre. |
 | Join length | `data-scroll` on a join | worked out | Leave it out: the engine sets it so the footage moves at the same speed on both sides of the join. |
 | Dissolve | `data-fade` on the section | `0.3` | Viewport heights over which a part fades into the next when there is no join. |
 | Seam blend | `data-seam` on the section | `0.05` | The short blend at a join. |
@@ -138,7 +173,21 @@ or reduced motion on, the section is a calm stack of pictures and text. Copy `fo
 5. **Reduced motion on:** no video downloads at all (Network panel), just the posters and text.
 6. **JavaScript off:** every heading, paragraph and poster is there and readable (`dk shots` checks it).
 7. `FootageScroll.instances[0].state()` in the console shows the current part, its time and which
-   clips are loaded; `running` turns false when nothing moves.
+   clips are loaded (`frames` shows how many still frames each set has loaded); `running` turns
+   false when nothing moves.
+8. `dk shots` checks the stage: if the footage never moves across the section's scroll (R23), or
+   the stage scrolls away instead of staying in place, it says so, with four pictures down the
+   section's scroll. `--stops 30,33,36` adds pictures at chosen points of the page (in percent), to
+   catch a hold or a text panel fully in view.
+
+### The hand-over at the end (the apron)
+
+When the last part ends, the stage scrolls up and the next section comes in under it. If the
+footage ends dark and the next section is light, a hard line crosses the screen. Make the colour
+under the stage the next section's colour: set `background` on the `.footage` section to the next
+section's background, and end the last part on a frame close to it (a fade to the sky, a wall, the
+table). For a pinned GSAP chapter, the same rule: its last layer carries a block of the next
+section's colour below it, so the chapter climbs away and the page carries on with no seam.
 
 ## 7. What not to do
 

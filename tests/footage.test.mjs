@@ -1,6 +1,6 @@
 // Tests for the scrubbed-footage engine's math (assets/footage-scroll.js, loaded in a bare VM, so no
-// browser is needed), for `dk footage plan`, and for `dk footage encode` (skipped when ffmpeg is
-// missing). The clips are tiny (320 x 180, 2 s) and ffmpeg runs one call at a time.
+// browser is needed), for `dk footage plan`, and for `dk footage encode` and `dk footage frames`
+// (skipped when ffmpeg is missing). The clips are tiny (320 x 180, 2 s) and ffmpeg runs one call at a time.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -156,6 +156,106 @@ test('a part\'s text is clear in the middle and gone at the screen edge', () => 
   close(M.textOpacity(0.5 - 0.25 / 3, 3), M.textOpacity(0.25, 1), 1e-12);
 });
 
+test('hold keeps both ends, stands still across the middle and eases into and out of the stop', () => {
+  const h = 1e-6;
+  for (const H of [0.2, 0.5, 0.8]) {
+    const a = (1 - H) / 2;
+    assert.equal(M.hold(0, H), 0);
+    assert.equal(M.hold(1, H), 1);
+    let prev = -Infinity;
+    for (let i = 0; i <= 1000; i++) {
+      const v = M.hold(i / 1000, H);
+      assert.ok(v >= prev - 1e-12, `not monotone at ${i / 1000}, H=${H}`);
+      prev = v;
+    }
+    for (const x of [a, a + (1 - 2 * a) * 0.3, 0.5, 1 - a]) assert.equal(M.hold(x, H), 0.5, `flat at ${x}, H=${H}`);
+    close((M.hold(h, H) - M.hold(0, H)) / h, M.edgeSlope(0, H), 1e-4, 'start slope');
+    close((M.hold(1, H) - M.hold(1 - h, H)) / h, M.edgeSlope(0, H), 1e-4, 'end slope');
+    close((M.hold(a, H) - M.hold(a - h, H)) / h, 0, 1e-3, 'it comes to rest, not to a sudden stop');
+  }
+  assert.equal(M.hold(0.5, 5), 0.5, 'H is capped');
+  close(M.hold(0.05, 5), M.hold(0.05, 0.8), 1e-12, 'at 0.8');
+});
+
+test('edgeSlope: a held part runs faster at its ends than a lingering one', () => {
+  close(M.edgeSlope(0.3, 0), 1.6, 1e-12);
+  close(M.edgeSlope(0.3, 0.5), 4, 1e-12, 'a hold ignores linger');
+  close(M.edgeSlope(0, 2), 10, 1e-12, 'capped at H = 0.8');
+});
+
+test('plan turns data-hold (viewport heights) into a share of the part, and joins still match its speed', () => {
+  // A hold speeds a part's ends up (2 / (1 - H)), so a join beside it is shorter; these joins are long
+  // enough to stay above the 0.2-screen floor, where the speed can match exactly.
+  const held = STORY.map((s, i) => (i === 2 ? { ...s, hold: 0.8, linger: undefined } : i === 3 ? { ...s, duration: 2 } : s));
+  const pl = M.plan(held, VH, O);
+  for (const j of [1, 3]) assert.ok(pl.segs[j].len > 0.2 * VH + 1, `join ${j} is above the floor`);
+  close(pl.segs[2].H, 0.8 / 2, 1e-12, '0.8 of a 2-screen part');
+  assert.equal(pl.segs[0].H, 0);
+  assert.equal(M.plan([{ join: false, scroll: 1, duration: 4, hold: 3 }], VH, O).segs[0].H, 0.8, 'capped');
+  assert.equal(M.plan([{ join: false, scroll: 1.5, duration: 4 }], VH, { ...O, hold: 0.75 }).segs[0].H, 0.5, 'the section default');
+  const e = 1e-6;
+  const rate = (i, side) => {
+    const p = pl.segs[i];
+    const d = side ? M.shape(p, 1) - M.shape(p, 1 - e) : M.shape(p, e) - M.shape(p, 0);
+    return (p.dur * d) / (e * p.len);
+  };
+  for (const j of [1, 3]) {
+    close(rate(j, 0) / rate(j - 1, 1), 1, 1e-3, `into join ${j}`);
+    close(rate(j + 1, 0) / rate(j, 1), 1, 1e-3, `out of join ${j}`);
+  }
+  // the held part's footage stands still while its middle scrolls by
+  const p = pl.segs[2];
+  assert.equal(M.shape(p, 0.45), M.shape(p, 0.55));
+});
+
+test('parseFocus reads object-position style points and refuses anything else', () => {
+  assert.deepEqual([...M.parseFocus('50% 30%')], [0.5, 0.3]);
+  assert.deepEqual([...M.parseFocus(' 0 100 ')], [0, 1]);
+  assert.deepEqual([...M.parseFocus('150% -5%')], [1, 0]);
+  for (const bad of ['center', '', undefined, '50%', 'left top']) assert.equal(M.parseFocus(bad), null, String(bad));
+});
+
+test('frameUrl numbers frames from 1, as ffmpeg writes them', () => {
+  assert.equal(M.frameUrl('media/01/%04d.webp', 0), 'media/01/0001.webp');
+  assert.equal(M.frameUrl('f%03d.webp', 480), 'f481.webp');
+  assert.equal(M.frameUrl('frames/%d.webp', 9), 'frames/10.webp');
+  assert.equal(M.frameUrl('a/%04d.webp', 12344), 'a/12345.webp', 'wider than the padding');
+});
+
+test('loadOrder asks for the wanted frames first, then every 32nd, 16th … and every frame once', () => {
+  const order = M.loadOrder(100, [40, 0, 99, 40, 250, -1]);
+  assert.deepEqual([...order].slice(0, 6), [40, 0, 99, 32, 64, 96]);
+  assert.deepEqual([...order].sort((x, y) => x - y), Array.from({ length: 100 }, (_, i) => i), 'each frame once');
+  // after the coarse pass, the gaps halve: every 16th comes before any odd frame
+  assert.ok(order.indexOf(16) < order.indexOf(8) && order.indexOf(8) < order.indexOf(1));
+  assert.deepEqual([...M.loadOrder(2, [])], [0, 1]);
+});
+
+test('nearest finds the closest loaded frame, the earlier one on a tie', () => {
+  const imgs = new Array(10);
+  assert.equal(M.nearest(imgs, 4), -1);
+  imgs[2] = imgs[6] = 1;
+  assert.equal(M.nearest(imgs, 2), 2);
+  assert.equal(M.nearest(imgs, 3), 2);
+  assert.equal(M.nearest(imgs, 4), 2, 'tie');
+  assert.equal(M.nearest(imgs, 5), 6);
+  assert.equal(M.nearest(imgs, 9), 6);
+  assert.equal(M.nearest(imgs, 0), 2);
+});
+
+test('cover fills the canvas like object-fit: cover and places it like object-position', () => {
+  const mid = M.cover(1600, 900, 800, 800, 0.5, 0.5);
+  close(mid.h, 800, 1e-9);
+  close(mid.w, 1600 * 800 / 900, 1e-9);
+  close(mid.x, (800 - mid.w) / 2, 1e-9);
+  close(mid.y, 0, 1e-9);
+  close(M.cover(1600, 900, 800, 800, 0, 0.5).x, 0, 1e-9, 'left edge kept');
+  close(M.cover(1600, 900, 800, 800, 1, 0.5).x, 800 - mid.w, 1e-9, 'right edge kept');
+  const tall = M.cover(720, 1280, 1440, 900, 0.5, 0.3);
+  close(tall.w, 1440, 1e-9);
+  close(tall.y, (900 - tall.h) * 0.3, 1e-9);
+});
+
 /* ---------- dk footage encode (needs ffmpeg) ---------- */
 
 const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0 && spawnSync('ffprobe', ['-version']).status === 0;
@@ -237,6 +337,107 @@ test('--from/--to cut frame-exactly and keep the --to frame', { skip: !hasFfmpeg
     assert.equal(best(framePng(file, 0, join(dir, 'head.png')), [14, 15, 16]), 15, 'starts on frame 15');
     assert.equal(best(framePng(file, 15, join(dir, 'tail.png')), [29, 30, 31]), 30, 'ends on frame 30');
   } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+/* ---------- dk footage frames (needs ffmpeg) ---------- */
+
+// The average colour of a picture, as a browser would show it (WebP decodes with the BT.601 matrix).
+function meanRgb(file) {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', file, '-vf', 'scale=in_color_matrix=bt601:in_range=tv,format=rgb24',
+    '-f', 'rawvideo', '-'], { maxBuffer: 1 << 26 });
+  assert.equal(r.status, 0, String(r.stderr));
+  const px = r.stdout, sum = [0, 0, 0];
+  for (let i = 0; i < px.length; i++) sum[i % 3] += px[i];
+  return sum.map((v) => v / (px.length / 3));
+}
+
+test('frames writes numbered WebP frames, a phone set, never enlarges and keeps the video\'s colours', { skip: !hasFfmpeg && 'ffmpeg not found' }, async () => {
+  const { frames, ffmpeg } = await import('../scripts/lib/footage.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'dk-footage-test-'));
+  try {
+    const src = join(dir, 'src.mp4');
+    await ffmpeg(['-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=30:d=2', '-c:v', 'libx264', '-preset', 'ultrafast',
+      '-crf', '10', '-pix_fmt', 'yuv420p', src]);
+    const media = join(dir, 'media');
+    const r = await frames(src, { out: media, name: 'f', phone: true, fps: 30 });
+    const [d, p] = r.sets;
+    assert.equal(d.count, 60);
+    assert.equal(p.count, 60);
+    for (const s of r.sets) {
+      assert.equal(s.width, 320, `${s.kind} was enlarged`);
+      assert.equal(s.height, 180, `${s.kind} was enlarged`);
+    }
+    assert.ok(existsSync(join(media, 'f', '0001.webp')) && existsSync(join(media, 'f', '0060.webp')));
+    assert.ok(!existsSync(join(media, 'f', '0061.webp')));
+    assert.ok(existsSync(join(media, 'f-phone', '0060.webp')));
+    assert.equal(d.poster, join(media, 'f', '0001.webp'));
+    assert.ok(r.warnings.some((w) => /landscape/.test(w)), 'warns that the phone frames are landscape');
+    assert.ok(ssim(d.poster, framePng(src, 0, join(dir, 'first.png'))) > 0.9, 'the first frame is frame 0');
+    // the default is 24 frames a second, never more than the source has
+    assert.equal((await frames(src, { out: media, name: 'g' })).sets[0].count, 48);
+    assert.equal((await frames(src, { out: media, name: 'h', fps: 60 })).sets[0].fps, 30);
+
+    // An even BT.709 colour comes out the same colour in the WebP frames (as a browser decodes them).
+    // (The colour source starts as BT.601 video and a YUV-to-YUV scale does not re-map it: go through RGB.)
+    const flat = join(dir, 'flat.mp4');
+    await ffmpeg(['-f', 'lavfi', '-i', 'color=c=0x3366cc:s=64x64:r=24:d=0.5,format=rgb24,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+      '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '4', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709',
+      '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', flat]);
+    const video = meanRgb(framePng(flat, 0, join(dir, 'flat.png')));   // the clip as a browser shows it (BT.709)
+    const rgb = meanRgb((await frames(flat, { out: media, name: 'flat' })).sets[0].poster);
+    // within 3 levels (WebP rounds a little); left in BT.709, red would be 5 too high
+    video.forEach((want, i) => close(rgb[i], want, 3, `channel ${'RGB'[i]}`));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('frames: --from/--to cut frame-exactly, and a shorter rerun removes the frames left past its end', { skip: !hasFfmpeg && 'ffmpeg not found' }, async () => {
+  const { frames, ffmpeg } = await import('../scripts/lib/footage.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'dk-footage-test-'));
+  try {
+    const src = join(dir, 'src.mp4');
+    await ffmpeg(['-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=30:d=2', '-c:v', 'libx264', '-preset', 'ultrafast',
+      '-crf', '10', '-pix_fmt', 'yuv420p', src]);
+    const media = join(dir, 'media');
+    const r = await frames(src, { out: media, name: 'cut', from: 0.5, to: 1, fps: 30 });
+    const s = r.sets[0];
+    assert.equal(s.count, 16, 'frames 15 to 30, both kept');
+    const best = (frame, around) => around.map((k) => [k, ssim(frame, framePng(src, k, join(dir, `s${k}.png`)))])
+      .sort((a, b) => b[1] - a[1])[0][0];
+    assert.equal(best(s.poster, [14, 15, 16]), 15, 'starts on frame 15');
+    assert.equal(best(s.last, [29, 30, 31]), 30, 'ends on frame 30');
+    const again = (await frames(src, { out: media, name: 'cut', from: 0.5, to: 0.8, fps: 30 })).sets[0];
+    assert.equal(again.count, 10);
+    assert.equal(again.stale, 6);
+    assert.ok(!existsSync(join(media, 'cut', '0011.webp')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('frames command: checks its options and prints the attributes', { skip: !hasFfmpeg && 'ffmpeg not found' }, async () => {
+  const { run, ffmpeg } = await import('../scripts/lib/footage.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'dk-footage-test-'));
+  const log = console.log, err = console.error, said = [];
+  console.log = console.error = (...a) => said.push(a.join(' '));
+  try {
+    const src = join(dir, 'src.mp4');
+    await ffmpeg(['-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=30:d=1', '-c:v', 'libx264', '-preset', 'ultrafast',
+      '-crf', '10', '-pix_fmt', 'yuv420p', src]);
+    assert.equal(await run(['frames']), 2);
+    for (const bad of [['--quality', '0'], ['--quality', '101'], ['--width', '100'], ['--fps', '0'], ['--fps', 'many']]) {
+      assert.equal(await run(['frames', src, ...bad]), 2, bad.join(' '));
+    }
+    assert.equal(await run(['frames', join(dir, 'nope.mp4')]), 1);
+    said.length = 0;
+    assert.equal(await run(['frames', src, '--out', join(dir, 'media'), '--phone']), 0);
+    const text = said.join('\n').replace(/\x1b\[[0-9;]*m/g, '');
+    assert.match(text, /data-frames="media\/src\/%04d\.webp" data-frames-phone="media\/src-phone\/%04d\.webp" data-count="24" data-fps="24" data-poster="media\/src\/0001\.webp" data-poster-phone="media\/src-phone\/0001\.webp"/);
+  } finally {
+    console.log = log; console.error = err;
     rmSync(dir, { recursive: true, force: true });
   }
 });

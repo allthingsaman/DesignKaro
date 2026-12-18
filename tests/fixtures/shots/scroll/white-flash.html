@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A dark page on a white ground (test fixture)</title>
+<!-- R24: the page looks dark, but its dark colour is on a wrapper; html and body have none, so the
+     browser paints white first (and at the ends of the scroll). Nothing else to find. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; }
+  .app { min-height: 100vh; background: #0d1117; color: #e6edf3; }
+  main { max-width: 720px; margin: 0 auto; padding: 64px 24px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 16px; }
+</style>
+</head>
+<body>
+<div class="app">
+<main>
+  <h1>Night shift notes</h1>
+  <p>Everything here is dark, except the first moment the page loads.</p>
+  <p>The ground colour lives on a wrapper instead of on html or body.</p>
+</main>
+</div>
+</body>
+</html>

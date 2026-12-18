@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A pin that never pins (test fixture)</title>
+<!-- R23: the stage is position: sticky inside a wrapper with overflow-x: hidden, so the wrapper is
+     what it sticks to, and it scrolls away with the page instead of holding. Nothing else to find. -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: #fbfaf7; color: #1c1c1c; }
+  body { margin: 0; font: 17px/1.6 system-ui, sans-serif; }
+  .page { overflow-x: hidden; }
+  .intro, .after { max-width: 720px; margin: 0 auto; padding: 64px 24px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 16px; }
+  h2 { font-size: 32px; line-height: 1.2; margin: 0 0 12px; }
+  .stage { height: 300svh; }
+  .stage__pin { position: sticky; top: 0; height: 100svh; display: grid; place-content: center; padding: 24px;
+    background: #1d2b24; color: #eef5f0; text-align: center; }
+</style>
+</head>
+<body>
+<div class="page">
+<main>
+  <section class="intro">
+    <h1>Three steps to a finished floor</h1>
+    <p>The panel below is meant to hold still while you read each step.</p>
+  </section>
+  <section class="stage" aria-label="The three steps">
+    <div class="stage__pin">
+      <h2>Measure, cut, lay</h2>
+      <p>Each step should stay on screen while the page scrolls.</p>
+    </div>
+  </section>
+  <section class="after">
+    <h2>After the steps</h2>
+    <p>The page carries on below the steps.</p>
+  </section>
+</main>
+</div>
+</body>
+</html>

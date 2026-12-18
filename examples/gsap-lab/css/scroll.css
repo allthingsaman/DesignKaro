@@ -74,6 +74,13 @@
 }
 .strip.is-horizontal .strip__panel { width: min(26rem, 72vw); }
 .strip.is-horizontal .strip__body { min-height: 18rem; }
+/* The focus-line variant (scroll.html?focus): steps off the line dim to 0.7 at most, which keeps
+   their body text at 5.1:1 on these colours (half strength measured 3.3:1, under AA's 4.5:1). */
+.strip__now { display: none; }
+.strip.is-horizontal.has-focus .strip__now { display: block; font-family: var(--font-mono); color: var(--text-2); }
+.strip.is-horizontal.has-focus .strip__panel { opacity: calc(1 - 0.3 * var(--dim, 0)); }
+/* Half the window less half a step at each end, so the first and last steps can reach the line. */
+.strip.is-horizontal.has-focus .strip__track { padding-inline: calc((100% - min(26rem, 72vw)) / 2); }
 
 /* ---------------------------------------------------------------- batch-revealed grid */
 .looks-grid { display: grid; gap: var(--space-xl) var(--space-l); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
