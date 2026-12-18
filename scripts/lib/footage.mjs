@@ -82,17 +82,18 @@ export function fitSize(w, h, maxW, maxH) {
 
 // One still from a clip. `which` is 'first' or 'last': 'last' decodes to the very end and keeps the
 // final frame, the exact frame the engine shows when a part ends.
-// - A .webp poster (what visitors see before the video paints) is lossy, converted from the clip's
-//   BT.709 colours to the BT.601 that WebP decoders assume, so poster and video match on the swap.
+// - A .webp poster (what visitors see before the video paints) is lossy. It goes to the WebP encoder as
+//   RGB (decoded with the clip's BT.709 matrix), and the encoder makes the BT.601 YUV that WebP decoders
+//   assume, so poster and video match on the swap: 3 to 5 levels off in all on even colours, where a
+//   YUV-to-YUV matrix change in the scale filter was 6 to 7 off (red and blue both low).
 // - `exact` (the -last.webp handoff still, and .png) is lossless RGB: the true frame, for building
 //   join clips and judging seams. The page never loads it.
 export async function still(clip, outFile, which = 'first', duration = 0, exact = false) {
   const webp = /\.webp$/i.test(outFile), lossy = webp && !exact;
   const rgb = 'scale=in_color_matrix=bt709:in_range=tv,format=rgb24';
-  const to601 = 'scale=out_color_matrix=bt601:out_range=tv,format=yuv420p';
   const codec = lossy ? ['-c:v', 'libwebp', '-quality', '88'] : webp ? ['-c:v', 'libwebp', '-lossless', '1'] : [];
   if (which === 'first') {
-    const vf = lossy ? 'scale=in_color_matrix=bt709:in_range=tv:out_color_matrix=bt601:out_range=tv,format=yuv420p' : rgb;
+    const vf = lossy ? 'scale=in_color_matrix=bt709:in_range=tv,format=bgra' : rgb;
     await ffmpeg(['-i', clip, '-an', '-vf', vf, '-frames:v', '1', '-f', 'image2', ...codec, outFile]);
     return;
   }
@@ -102,7 +103,7 @@ export async function still(clip, outFile, which = 'first', duration = 0, exact 
   try {
     await ffmpeg([...(duration > 1.5 ? ['-sseof', '-1'] : []), '-i', clip, '-an', '-vf', rgb,
       '-update', '1', '-f', 'image2', '-c:v', 'ppm', raw]);
-    await ffmpeg(['-i', raw, ...(lossy ? ['-vf', to601] : []), '-frames:v', '1', '-f', 'image2', ...codec, outFile]);
+    await ffmpeg(['-i', raw, ...(lossy ? ['-vf', 'format=bgra'] : []), '-frames:v', '1', '-f', 'image2', ...codec, outFile]);
   } finally {
     rmSync(raw, { force: true });
   }
@@ -226,8 +227,9 @@ const FRAME_FILE = /^(\d{4,})\.webp$/;
 
 // One set of numbered WebP frames (0001.webp …) from a video, cut and sized like encodeClip.
 // The frames go to the WebP encoder as RGB (decoded with the video's own matrix), and the encoder makes
-// the BT.601 YUV that every WebP decoder assumes. Measured on an even colour: within 2 levels of the
-// video, where a YUV-to-YUV matrix change in the scale filter was 3 off and no change 5 off.
+// the BT.601 YUV that every WebP decoder assumes. Measured on four even colours: at most 3 levels off on
+// any channel and 3 to 5 in all, where a YUV-to-YUV matrix change in the scale filter was 6 to 7 off
+// (and leaving the matrix alone, red alone 5 off).
 async function frameSet(input, dir, o) {
   const src = o.info;
   const size = fitSize(src.width, src.height, o.box[0], o.box[1]);

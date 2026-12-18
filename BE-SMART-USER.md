@@ -100,6 +100,7 @@ Run these in a terminal (`dk` is `node ~/.claude/skills/designkaro/scripts/dk.mj
 | The list of photos, links and facts still missing | `dk slots ./my-site` |
 | Check your colours' contrast | `dk looks contrast ./my-site/css/tokens.css` (checks dark too) |
 | The picture shown when someone shares your link | `dk shots ./my-site --share` (makes `share.png`, lists the tags) |
+| Pictures of a scroll story at chosen points | `dk shots ./my-site --stops 30,50,70` (percent of the way down the page) |
 | A page structure for a new idea | `dk deal --kind "yoga studio"` |
 | Your look's colours and sizes for an app or Tailwind | `dk tokens clay --format tailwind4` (or `flutter`, `swiftui`, `compose`, `scss`…) |
 | See if everything is installed | `dk doctor` |

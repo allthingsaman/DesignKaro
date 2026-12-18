@@ -36,7 +36,13 @@ what the business is, where it is, and when it roasts.
 
 | A film festival (cinematic: the programme plays as you scroll) |
 |---|
-| ![A film festival site: the dates set huge on a dark page, the speakers in a row beneath](docs/images/conference.webp) |
+| ![A film festival site, scrolled: the dates set huge on a dark page, then the programme holds still and changes session by session while a playhead steps along a time ruler, from day one to day two](docs/images/conference.gif) |
+
+**Scroll stories from its lab of tested animations** (recorded in a real browser while the page scrolls):
+
+| A route drawn by the scroll | A sideways section with a focus line |
+|---|---|
+| ![A train line drawn as the page scrolls: the train rides the end of the line and the count goes from 1 of 7 to 7 of 7 stations exactly as it reaches each one](docs/images/route.gif) | ![Seven steps sliding sideways while the section holds still: the step nearest the middle is at full strength, the others dimmer, and a counter reads Step 1 of 7 to Step 7 of 7](docs/images/focus.gif) |
 
 **Any language:** the same AI-made page, served by a Python Flask app and redesigned inside its own
 Jinja templates. Every route and form field stayed the same.
@@ -90,7 +96,8 @@ everything fading in as you scroll. DesignKaro:
   around its menu and hours, a portfolio around the work, a creator around the videos;
 - **treats motion as a budget:** still, quiet (the default) or cinematic, never animation everywhere;
 - **checks the result in a real browser:** sideways scrolling, contrast, phones, reduced motion, pages
-  without JavaScript, broken images, tiny tap targets.
+  without JavaScript, broken images, tiny tap targets, and scroll stories (a pinned section that never
+  moves, a dark page that flashes white, a page that will not scroll).
 
 ## The looks
 
@@ -188,6 +195,7 @@ Claude runs these for you; you can run them too (`node ~/.claude/skills/designka
 - [docs/checks.md](docs/checks.md): every check, in plain words
 - [docs/architecture.md](docs/architecture.md): how DesignKaro is built
 - [docs/what-it-can-do.md](docs/what-it-can-do.md): everything it can do, with real-world examples
+- [docs/images/make-gifs.mjs](docs/images/make-gifs.mjs): records the moving pictures above again (`node docs/images/make-gifs.mjs`; needs ffmpeg)
 - [examples/](examples/): sample sites made while testing it, including a Python (Flask) redesign, plus a lab of tested animations (all fictional)
 - [CREDITS.md](CREDITS.md): what inspired it
 - Tests: `npm test` (or `node --test "tests/*.test.mjs"`)

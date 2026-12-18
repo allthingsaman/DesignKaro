@@ -320,6 +320,31 @@ test('encode writes scrub-ready clips, posters and the exact last frame', { skip
   }
 });
 
+test('the posters keep the video\'s colours (as a browser decodes each)', { skip: !hasFfmpeg && 'ffmpeg not found' }, async () => {
+  const { encode, ffmpeg } = await import('../scripts/lib/footage.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'dk-footage-test-'));
+  try {
+    // An even BT.709 teal (the colour source starts as BT.601 video: go through RGB first).
+    const flat = join(dir, 'flat.mp4');
+    await ffmpeg(['-f', 'lavfi', '-i', 'color=c=0x2a9d8f:s=64x64:r=24:d=1,format=rgb24,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+      '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '4', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709',
+      '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', flat]);
+    const r = await encode(flat, { out: join(dir, 'media'), name: 'flat' });
+    const k = r.clips[0];
+    const n = frameCount(k.file);
+    const off = (poster, frame) => {
+      const want = meanRgb(framePng(k.file, frame, join(dir, `f${frame}.png`))), got = meanRgb(poster);
+      return want.reduce((sum, v, i) => sum + Math.abs(v - got[i]), 0);
+    };
+    // Measured: WebP made from RGB is 3 to 5 levels off in all (the three channels added up); a
+    // YUV-to-YUV matrix change in the scale filter was 6 to 7 off, red and blue both low.
+    const first = off(k.poster, 0);
+    assert.ok(first <= 5, `the poster is ${first.toFixed(1)} levels off the first frame`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('--from/--to cut frame-exactly and keep the --to frame', { skip: !hasFfmpeg && 'ffmpeg not found' }, async () => {
   const { encode, ffmpeg } = await import('../scripts/lib/footage.mjs');
   const dir = mkdtempSync(join(tmpdir(), 'dk-footage-test-'));

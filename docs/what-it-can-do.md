@@ -156,10 +156,22 @@ The cinematic level uses GSAP, the animation library used on many award-winning 
 from DesignKaro's tested recipes, so it avoids the usual bugs: a section that traps slow scrollers, text
 cut off by its mask, a headline that flashes before it animates.
 
-![The cinematic conference example: the dates set huge on a dark page. Further down, the programme pins and changes session by session as you scroll](images/conference.webp)
+![The cinematic conference example, scrolled: the dates set huge on a dark page, then the programme holds still and changes session by session while a playhead steps along a time ruler](images/conference.gif)
 
-*The cinematic example, a fictional film festival. Further down, the programme holds still and changes
-session by session as you scroll; with motion turned off, it is a plain list.*
+*The cinematic example, a fictional film festival, recorded as it scrolls. The programme holds still and
+changes session by session; with motion turned off, it is a plain list.*
+
+Two more scroll stories from its lab of tested animations:
+
+![A train line drawn as the page scrolls: the train rides the end of the line and the station count goes up exactly as it reaches each station](images/route.gif)
+
+*A route drawn by the scroll. The line, the train and the count follow one timeline, so scrolling back
+takes all three back together.*
+
+![Seven steps sliding sideways while the section holds still: the step on the focus line is at full strength and the rest are dimmer](images/focus.gif)
+
+*A sideways section with a focus line. The step nearest the middle is at full strength, the others dim
+with their distance from it, and a counter names the step on the line.*
 
 ---
 
