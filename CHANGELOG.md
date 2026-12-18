@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.1 (December 2026)
+
+- **Posters keep the video's colours.** The WebP poster of each footage part now reaches the encoder as
+  RGB, the same way as the still frames, so it no longer shifts a little from the video (on an even teal
+  it was 7 levels off in all; now 5 or less, and a test checks it).
+- **The README moves.** The film festival's programme, a route drawn by the scroll and a sideways section
+  with a focus line are now GIFs recorded in a real browser while the page scrolls.
+  `node docs/images/make-gifs.mjs` records them again (it needs ffmpeg).
+- The README lists the scroll-story checks, and BE-SMART-USER.md shows `dk shots --stops`.
+
 ## 1.3.0 (December 2026)
 
 Scroll pages, checked as a visitor scrolls them, and footage that scrubs as smoothly on a phone as on a
